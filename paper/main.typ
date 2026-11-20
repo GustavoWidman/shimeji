@@ -20,15 +20,23 @@
       location: [São Paulo, Brazil],
       email: "joao.oliveira@sou.inteli.edu.br",
     ),
+    (
+      name: "Bryan Kano Ferreira",
+      department: [Orientador],
+      organization: [Instituto de Tecnologia e Liderança (Inteli)],
+      location: [São Paulo, Brasil],
+      email: "bryan.ferreira@prof.inteli.edu.br",
+    ),
   ),
   index-terms: ([LSH], [KS X 3262], [hash functions], [SIMD], [Rust]),
   bibliography: bibliography("refs.bib", style: "ieee"),
 )
 
-#set text(font: "TeX Gyre Termes", lang: "en")
-#show raw: set text(font: "TeX Gyre Cursor")
+#set text(font: "Times New Roman", lang: "en")
+#show raw: set text(font: "Courier New")
 #show table.cell: set text(size: 8pt)
-#set table(inset: (x: 4pt, y: 2pt))
+#set table(inset: (x: 3pt, y: 2pt))
+#set math.equation(numbering: none)
 #show figure.where(kind: table): set figure.caption(position: top)
 
 #include "sections/intro.typ"
