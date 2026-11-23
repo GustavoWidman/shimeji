@@ -14,7 +14,8 @@ LSH is a family of wide-pipe Merkle–Damgård hash functions. Korean
 cryptography uses it where other standards use SHA-2, in PBKDF2 and in the
 hash-based signature schemes K-XMSS, K-SPHINCS+ and K-LMS. Its optimized
 implementations are written in C (KISA's reference code), C++ (Crypto++) and
-Go (go-krypto). crates.io, the Rust package registry, lists none in Rust.
+Go (go-krypto). The Rust implementations, among them the allcrypt and lsh256
+crates, are portable code without SIMD.
 
 shimeji implements both functions and all six digest lengths in Rust. The
 paper describes the implementation and measures it against the C, C++ and Go
