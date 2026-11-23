@@ -34,6 +34,8 @@
 
 #set text(font: "TeX Gyre Termes", lang: "en")
 #show raw: set text(font: "TeX Gyre Cursor")
+// Keeps C++ and Crypto++ from breaking between their plus signs.
+#show regex("\\w+\\+\\+"): box
 #show table.cell: set text(size: 8pt)
 #set table(inset: (x: 3pt, y: 2pt))
 #set math.equation(numbering: none)
