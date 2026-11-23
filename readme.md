@@ -7,7 +7,7 @@ Gustavo Wagon Widman and João Victor Wandermurem, Computer Engineering,
 Instituto de Tecnologia e Liderança (Inteli), São Paulo, Brazil. Advised by
 Bryan Kano Ferreira.
 
-The paper is [Fast LSH-256 and LSH-512 in Pure Rust on ARM and x86](<Fast LSH-256 and LSH-512 in Pure Rust on ARM and x86.pdf>). Its typst sources are in `paper/`.
+The paper is [PAPER.pdf](PAPER.pdf). Its typst sources are in `paper/`.
 
 ## Overview
 
@@ -70,7 +70,7 @@ Rust toolchain and clang for the harness.
 cargo test --workspace --release
 
 # the paper
-typst compile --root paper paper/main.typ "Fast LSH-256 and LSH-512 in Pure Rust on ARM and x86.pdf"
+typst compile --root paper paper/main.typ PAPER.pdf
 
 # download the reference code and test vectors again, then check them
 # against refs/SHA256SUMS
@@ -85,7 +85,7 @@ tests/      known-answer tests
 harness/    KISA's C code, built side by side, and the differential test
 refs/       KISA's LSH code and the Crypto++ test vectors, pinned, with checksums
 paper/      typst sources and bibliography of the paper
-Fast LSH-256 and LSH-512 in Pure Rust on ARM and x86.pdf   the compiled paper
+PAPER.pdf   the compiled paper
 flake.nix   the nix development shell
 ```
 
