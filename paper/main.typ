@@ -22,9 +22,9 @@
     ),
     (
       name: "Bryan Kano Ferreira",
-      department: [Orientador],
+      department: [Advisor],
       organization: [Instituto de Tecnologia e Liderança (Inteli)],
-      location: [São Paulo, Brasil],
+      location: [São Paulo, Brazil],
       email: "bryan.ferreira@prof.inteli.edu.br",
     ),
   ),
