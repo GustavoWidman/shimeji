@@ -32,8 +32,8 @@
   bibliography: bibliography("refs.bib", style: "ieee"),
 )
 
-#set text(font: "Times New Roman", lang: "en")
-#show raw: set text(font: "Courier New")
+#set text(font: "TeX Gyre Termes", lang: "en")
+#show raw: set text(font: "TeX Gyre Cursor")
 #show table.cell: set text(size: 8pt)
 #set table(inset: (x: 3pt, y: 2pt))
 #set math.equation(numbering: none)
