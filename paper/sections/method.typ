@@ -6,7 +6,7 @@
 #let hi = n.machines.i9.header
 #let go-clock(lo, hi) = lengths.filter(l => l >= lo and l <= hi).map(l => n.machines.i9.go_clock_ghz.at(str(l)))
 
-We measured on two machines (@tab:machines). The Apple M6 has three kinds of core, and macOS cannot pin a thread to one. The harness therefore runs at the user-interactive quality of service, which macOS schedules on its fastest cores. It records the core of every repetition and keeps the repetitions that ran on the two Super cores, #num(n.machines.m6.repetitions) of #num(n.machines.m6.repetitions_all). The Intel Core i9-13900K ran in a bench mode: Turbo Boost off, every core at its 3.0 GHz base clock under the performance governor, and interrupts moved off CPUs 8 to 15. The kernel also keeps CPUs 8 to 15 free of other tasks, timer ticks and RCU callbacks (`isolcpus`, `nohz_full`, `rcu_nocbs`). The harness ran pinned to CPU 8, one thread of a P-core whose other thread, CPU 9, stayed idle. Cycles divided by time give a median clock of #r2(n.machines.i9.clock_ghz) GHz for every implementation except go-krypto.
+We measured on two machines (@tab:machines). macOS cannot pin a thread to a core of the M6, so the harness runs at the user-interactive quality of service and keeps only the repetitions that ran on the two Super cores, #num(n.machines.m6.repetitions) of #num(n.machines.m6.repetitions_all). The i9 ran with Turbo Boost off, every core at its 3.0 GHz base clock, and the harness pinned to CPU 8, one thread of a P-core isolated from other tasks, interrupts and timer ticks (`isolcpus`, `nohz_full`, `rcu_nocbs`) whose sibling thread stayed idle.
 
 #figure(
   table(
@@ -16,24 +16,20 @@ We measured on two machines (@tab:machines). The Apple M6 has three kinds of cor
     table.hline(),
     table.header([], [Apple M6], [Intel Core i9-13900K]),
     table.hline(stroke: 0.5pt),
-    [Cores], [2 Super, 4 P, 6 E], [8 P (2 threads each), 16 E],
-    [Clock], [not fixed; #r2(n.machines.m6.clock_ghz) GHz median], [3.0 GHz base, fixed],
+    [Clock], [not fixed; #r2(n.machines.m6.clock_ghz) GHz median], [3.0 GHz, fixed],
     [System], [macOS 27.2], [NixOS 26.11, Linux 7.3.4],
-    [Runs on], [Super cores, by QoS], [CPU 8, isolated, pinned],
-    [Counters], [`thread_selfcounts`, user and kernel], [`perf_event_open`, user],
-    [Rust], table.cell(colspan: 2)[rustc #hm.rustc.split(" ").at(1) (2026-11-11), opt-level 3, 1 codegen unit, fat LTO],
-    [C, C++], table.cell(colspan: 2)[clang #hm.cc.split(" ").at(2), `-O3 -fPIC`],
-    [Go], table.cell(colspan: 2)[#hm.go.split(" ").at(2).slice(2)],
+    [Counters], [`thread_selfcounts`, user + kernel], [`perf_event_open`, user],
+    [Compilers], table.cell(colspan: 2)[rustc #hm.rustc.split(" ").at(1) (opt-level 3, fat LTO); clang #hm.cc.split(" ").at(2) (`-O3`); Go #hm.go.split(" ").at(2).slice(2)],
     table.hline(),
   ),
-  caption: [The two machines and how the benchmark ran on each. P and E are performance and efficiency cores.],
+  caption: [The two machines and how the benchmark ran on each.],
 ) <tab:machines>
 
-Mytkowicz et al. showed that the link order and the size of the environment alone can change a measured time by several percent @mytkowicz2009wrong. Every implementation runs from one binary in one process, so all of them see the same environment and the same initial stack alignment. Every comparison in @results also rests first on retired instructions, which code layout does not change.
+Since every implementation runs from one binary in one process, all of them see the same environment and initial stack alignment, which alone can change a measured time by several percent @mytkowicz2009wrong, and every comparison in @results rests first on retired instructions, which code layout does not change.
 
 == Implementations
 
-@tab:impls lists the implementations, the version each was built from and the code each runs. All C and C++ code is built by the same clang with `-O3 -fPIC`, plus `-msse2`, `-mssse3` or `-mavx2` for the SIMD variants. All Rust code is built by the same rustc with shimeji's release profile.
+@tab:impls lists the implementations. All C and C++ code is built by the same clang, with `-msse2`, `-mssse3` or `-mavx2` for the SIMD variants, and all Rust code by the same rustc with shimeji's release profile.
 
 #figure(
   table(
@@ -54,15 +50,13 @@ Mytkowicz et al. showed that the link order and the size of the environment alon
     [go-krypto @ryuanerin2026gokrypto], [Go], [#hm.at("go-krypto").split(" ").at(1)], [NEON], [SSSE3, AVX2],
     table.hline(),
   ),
-  caption: [The implementations, the version or commit each was built from, and the code paths measured on each machine. KISA's commit is that of the SUPERCOP mirror. A dash marks code that does not run there.],
+  caption: [The implementations, the version or commit each was built from (KISA's is that of the SUPERCOP mirror), and the code measured on each machine. A dash marks code that does not run there.],
 ) <tab:impls>
 
-We use KISA's code as packaged in SUPERCOP, which has portable C, SSE2, SSSE3, AVX2, XOP and NEON variants. XOP needs AMD hardware that neither machine has, so neither KISA's nor Kim et al.’s XOP variant ran. clang rejects KISA's LSH-512 NEON code, which passes a shift count through an inline function to an intrinsic that requires an immediate. A header of ours turns those intrinsics into switches that compile to the same `shl` and `sri` instructions that GCC emits. For every digest but LSH-256-256 and LSH-512-512, Kim et al.’s code derives the IV of each message by running the steps on an empty state, while the other implementations store the IV. We report those two digests. Choi and Seo wrote their SSE2 LSH-256 for PBKDF2-HMAC-LSH256 @choi2021pbkdf2, and it computes LSH-256-256 only. Its repository has no license, so its code is not in ours. The build downloads it at a pinned commit and checks it against pinned SHA-256 digests. Crypto++ picks portable, SSSE3 or AVX2 code at run time. It has no class for LSH-512-224, so our shim derives one from its LSH-512 base class with KISA's algorithm type. digestpp rotates by computing `x >> (32 - n)`, which C++ leaves undefined for the rotation by zero in $gamma$. clang 21 then returns wrong digests at `-O1` and above, also for digestpp's own test vectors. We patch its rotation to mask the shift count. The lsh256 crate and allcrypt are portable Rust without `unsafe`, and both return each digest in a newly allocated `Vec`. go-krypto needs Go 1.26. Its amd64 assembly loads the IVs with aligned SSE instructions from Go slices that Go 1.27 aligns to eight bytes only, and the loads fault. It picks its assembly when the Go runtime starts. On the i9 it takes AVX2 code for LSH-512 and SSSE3 code for LSH-256, whose AVX2 code it leaves disabled.
+Several implementations needed work before they could be compared. digestpp rotates by computing `x >> (32 - n)`, which C++ leaves undefined for the rotation by zero in $gamma$, and clang 21 then returns wrong digests at `-O1` and above, also for digestpp's own test vectors; we patch its rotation to mask the shift count. clang rejects KISA's LSH-512 NEON code, which passes a shift count to an intrinsic that requires an immediate, so a header of ours turns those intrinsics into switches that compile to the same instructions. go-krypto needs Go 1.26, because Go 1.27 no longer aligns the slices that its assembly loads with aligned SSE instructions. Crypto++ has no LSH-512-224, which our shim derives from its LSH-512 class. Kim et al.’s code derives the IV by running the steps on an empty state for every digest but LSH-256-256 and LSH-512-512, the two we report. Choi and Seo's code has no license, so the build downloads it at a pinned commit and checks its digests. Despite its name, the lsh256 crate also implements LSH-512.
 
 == Harness and statistics
 
-The harness holds every implementation in one registry, which the differential test and the benchmark both iterate. An entry hashes messages through a function pointer. The message, the output and the pointer pass through `black_box`, so every hash is an opaque call whose result is used. The benchmark measures each digest at message lengths of 16, 64, 256, 1024, 4096 and 16384 bytes and 1 MiB. For each digest and length, it calibrates every implementation so that one timed loop of hashes lasts at least 20 ms. After 500 ms of warm-up it runs #n.machines.m6.reps repetitions of each implementation, alternating their order (A B, B A, ...) so that a slow drift of clock or temperature affects all of them alike. A call into C through Rust's foreign function interface, or into Go through cgo, takes time comparable to hashing a short message. The entries of KISA, Kim et al., Choi and Seo, and go-krypto therefore time a loop in their own language.
+The harness holds every implementation in one registry, which the differential test and the benchmark both iterate, and passes the message, the output and the function pointer through `black_box`. The benchmark measures messages of 16 bytes to 16 KiB in powers of four, and of 1 MiB. For each length, it calibrates every implementation so that one timed loop lasts at least 20 ms and, after 500 ms of warm-up, runs #n.machines.m6.reps repetitions of each implementation in alternating order. The entries of KISA, Kim et al., Choi and Seo, and go-krypto time a loop in their own language, since a call through Rust's foreign function interface or cgo costs about as much as hashing a short message. The harness reads the cycle and instruction counters of the thread around each timed loop.
 
-go-krypto's loop runs inside the Go runtime, which takes the timed thread off the CPU for part of the loop. Its times are wall time, like those of every other implementation. On the i9, however, its cycle counter counts only the time the thread spends on the CPU. Its counted cycles over wall time give a median clock of #r1(calc.min(..go-clock(16, 4096))) to #r1(calc.max(..go-clock(16, 4096))) GHz on messages up to 4 KiB, so its counted cycles understate its cost there. We therefore give cycles on the i9 as time at the fixed clock, for every implementation. Instructions per byte and per cycle come straight from the counters. @results quotes them for go-krypto only at 1 MiB, where its clock is #r2(n.machines.i9.go_clock_ghz.at("1048576")) GHz.
-
-The harness reads the thread's cycle and instruction counters just before and after each timed loop. On Linux it uses `perf_event_open` with the generic cycle and instruction events as one group, counting user mode. On macOS it uses `thread_selfcounts`, which returns the core's fixed counters as accumulated for the calling thread and needs no privileges. It counts user and kernel mode. We report medians with 95% percentile-bootstrap intervals from 10,000 resamples. For a ratio of two medians, the two series are resampled independently.
+The Go runtime takes go-krypto's thread off the CPU for part of its loop, so on the i9 its counted cycles give a clock of only #r1(calc.min(..go-clock(16, 4096))) to #r1(calc.max(..go-clock(16, 4096))) GHz up to 4 KiB. We therefore give cycles on the i9 as time at the fixed clock for every implementation, and quote go-krypto's counters only at 1 MiB. We report medians with 95% percentile-bootstrap intervals from 10,000 resamples, resampling the two series of a ratio independently. Speedups are ratios of wall time on both machines; since the clock of the M6 is not fixed, its speedups can differ by a few percent from ratios of the cycles in @tab:ins.
