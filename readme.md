@@ -7,7 +7,7 @@ Gustavo Wagon Widman and João Victor Wandermurem, Computer Engineering,
 Instituto de Tecnologia e Liderança (Inteli), São Paulo, Brazil. Advised by
 Bryan Kano Ferreira.
 
-The paper is [PAPER.pdf](PAPER.pdf). Its typst sources are in `paper/`.
+The paper is [fast_lsh_256_and_lsh_512_in_pure_rust_on_arm_and_x86.pdf](fast_lsh_256_and_lsh_512_in_pure_rust_on_arm_and_x86.pdf). Its typst sources are in `paper/`.
 
 ## Overview
 
@@ -105,7 +105,7 @@ cargo run -p harness --release -- summary results/run.tsv
 
 # the numbers, the figure and the paper
 python3 paper/analysis/analyze.py
-typst compile --root paper paper/main.typ PAPER.pdf
+paper/build.sh
 
 # download the reference code and test vectors again, then check them
 # against refs/SHA256SUMS
@@ -124,7 +124,8 @@ refs/       KISA's LSH code, Kim et al.'s SIMD code and the Crypto++ test
             vectors, pinned, with checksums
 results/    the benchmark runs the paper reports
 paper/      typst sources, bibliography, analysis scripts and figures
-PAPER.pdf   the compiled paper
+fast_lsh_256_and_lsh_512_in_pure_rust_on_arm_and_x86.pdf
+            the compiled paper, named after its title by paper/build.sh
 flake.nix   the nix development shell
 ```
 
