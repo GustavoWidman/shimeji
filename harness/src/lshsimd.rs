@@ -1,4 +1,4 @@
-use crate::{Family, Implementation};
+use crate::{Call, Family, Implementation};
 
 type Repeat = unsafe extern "C" fn(i32, *const u8, u64, *mut u8, u64) -> i32;
 
@@ -39,8 +39,10 @@ macro_rules! lsh_simd {
                 name: $name,
                 family: Family::$family,
                 digest_lengths: Family::$family.digest_lengths(),
-                hash,
-                repeat: Some(repeat),
+                call: Call::Single {
+                    hash,
+                    repeat: Some(repeat),
+                },
                 available: || is_x86_feature_detected!($feature),
             }
         };

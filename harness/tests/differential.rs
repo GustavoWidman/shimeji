@@ -27,22 +27,25 @@ fn every_digest_has_an_independent_implementation() {
 #[test]
 fn every_implementation_matches_portable() {
     let mut rng = SplitMix64::new(0x5348_494d_454a_4931);
-    let mut buf = vec![0u8; (1 << 20) + 64];
+    let lanes = implementations().map(|imp| imp.lanes()).max().unwrap();
+    let mut buf = vec![0u8; lanes * ((1 << 20) + 64)];
     let mut mismatches = Vec::new();
     let mut compared = 0usize;
     for len in lengths() {
         let offset = rng.below(64);
-        let message = &mut buf[offset..offset + len];
-        rng.fill(message);
-        let message = &*message;
+        let messages = &mut buf[offset..offset + lanes * len];
+        rng.fill(messages);
+        let messages = &*messages;
         for imp in implementations().filter(|imp| imp.name != "shimeji-portable") {
             let reference = portable(imp.family);
             for digest in imp.digests() {
-                let mut want = [0u8; 64];
-                let mut got = [0u8; 64];
-                (reference.hash)(message, &mut want[..digest.bytes]);
-                (imp.hash)(message, &mut got[..digest.bytes]);
-                compared += 1;
+                let mut want = vec![0u8; imp.lanes() * digest.bytes];
+                let mut got = vec![0u8; imp.lanes() * digest.bytes];
+                for (k, want) in want.chunks_mut(digest.bytes).enumerate() {
+                    reference.hash(&messages[k * len..(k + 1) * len], want);
+                }
+                imp.hash(&messages[..imp.lanes() * len], &mut got);
+                compared += imp.lanes();
                 if want != got {
                     mismatches.push(format!("{} {} length {len}", imp.name, digest.name()));
                 }

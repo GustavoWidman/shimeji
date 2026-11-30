@@ -13,17 +13,20 @@ cargo run -p harness --release -- footprint        # state and stack bytes
 ## implementations
 
 `src/lib.rs` holds one registry, `IMPLEMENTATIONS`: each entry has a name, a
-family (LSH-256 or LSH-512), the digest lengths it computes, a function that
-hashes a message into an output slice whose length selects the digest, and a
-check that the running CPU can execute it. the test and the benchmark iterate
+family (LSH-256 or LSH-512), the digest lengths it computes, how one call
+hashes (`call`: one message, or `lanes` equal-length messages laid end to
+end) into an output slice whose length selects the digest, and a check that
+the running CPU can execute it. the test and the benchmark iterate
 the registry and name no implementation, so a new backend is one more entry.
 
 it holds shimeji's code and KISA's C code from `refs/kisa`: `ref` everywhere,
 `neon` on aarch64, `sse2`, `ssse3` and `avx2` on x86_64. `shimeji` is what
 `digest` runs, the fastest code the CPU supports; `shimeji-portable` is the
 portable code alone. on x86_64, `shimeji-ssse3` and `shimeji-avx2` call each
-one-message SIMD kernel directly, whatever `digest` would pick.
-KISA's `xop` variant needs AMD XOP hardware and is not built.
+one-message SIMD kernel directly, whatever `digest` would pick. a batched
+entry hashes `lanes` different messages per call, and the benchmark divides
+its time by `lanes`, so every row is time per message. KISA's `xop` variant
+needs AMD XOP hardware and is not built.
 
 every KISA variant defines the same four functions. `build.rs` compiles each
 variant from a generated file that renames them with `#define` to
@@ -143,9 +146,9 @@ Crypto++ test vector, so this test is its only check.
   slow drift in clock speed falls on all of them alike.
 - the message, the output and the function pointer pass through
   `black_box`, so every hash is an opaque call whose result is used.
-- an entry may also have `repeat`, a loop in its own language that hashes
-  the message a given number of times; the benchmark then times that loop
-  instead of calling `hash` once per message. it is for code behind a
+- a one-message entry may also have `repeat`, a loop in its own language
+  that hashes the message a given number of times; the benchmark then times
+  that loop instead of calling `hash` once per message. it is for code behind a
   foreign call that costs as much as hashing a short message, such as Go
   called through cgo. the differential test always uses `hash`.
 - on macOS the thread runs at user-interactive QoS and the core is recorded

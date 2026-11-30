@@ -1,4 +1,4 @@
-use crate::{Family, Implementation};
+use crate::{Call, Family, Implementation};
 
 shimeji_hash!(ssse3_lsh256, ssse3_lsh512, digest_ssse3, unwrap);
 shimeji_hash!(avx2_lsh256, avx2_lsh512, digest_avx2, unwrap);
@@ -17,8 +17,10 @@ macro_rules! entry {
             name: $name,
             family: Family::$family,
             digest_lengths: Family::$family.digest_lengths(),
-            hash: $hash,
-            repeat: None,
+            call: Call::Single {
+                hash: $hash,
+                repeat: None,
+            },
             available: $available,
         };
     };

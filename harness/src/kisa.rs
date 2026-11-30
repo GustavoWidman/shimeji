@@ -1,4 +1,4 @@
-use crate::{Family, Implementation};
+use crate::{Call, Family, Implementation};
 
 /// Bit 16 of KISA's `lsh_type` selects LSH-512; the low 16 bits hold the
 /// digest length in bytes (`LSH_MAKE_TYPE` in `lsh_def.h`).
@@ -60,8 +60,10 @@ macro_rules! kisa {
                 name: $name,
                 family: Family::$family,
                 digest_lengths: Family::$family.digest_lengths(),
-                hash,
-                repeat: Some(repeat),
+                call: Call::Single {
+                    hash,
+                    repeat: Some(repeat),
+                },
                 available: $available,
             }
         };

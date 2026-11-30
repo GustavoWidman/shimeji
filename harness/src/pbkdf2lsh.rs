@@ -1,4 +1,4 @@
-use crate::{Family, Implementation};
+use crate::{Call, Family, Implementation};
 
 unsafe extern "C" {
     fn pbkdf2_lsh_sse2_lsh256_repeat(msg: *const u8, msg_len: u32, output: *mut u8, iters: u64);
@@ -27,7 +27,9 @@ pub(crate) const SSE2_256: Implementation = Implementation {
     name: "pbkdf2-lsh-sse2",
     family: Family::Lsh256,
     digest_lengths: &[32],
-    hash,
-    repeat: Some(repeat),
+    call: Call::Single {
+        hash,
+        repeat: Some(repeat),
+    },
     available: || is_x86_feature_detected!("sse2"),
 };

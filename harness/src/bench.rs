@@ -4,7 +4,7 @@ use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime};
 
-use harness::{BUILD_INFO, Digest, Implementation, SplitMix64, implementations};
+use harness::{BUILD_INFO, Call, Digest, Implementation, SplitMix64, implementations};
 
 use crate::counters::{self, Counters};
 use crate::{options, parse_list, platform};
@@ -108,16 +108,17 @@ pub fn main(args: &[String]) -> Result<(), String> {
     .map_err(io)?;
 
     let max = lengths.iter().copied().max().unwrap_or(0);
-    let mut input = vec![0u8; max];
+    let lanes = selected.iter().map(|imp| imp.lanes()).max().unwrap_or(1);
+    let mut input = vec![0u8; max * lanes];
     SplitMix64::new(0x4c53_482d_4245_4e43).fill(&mut input);
-    let mut digest_out = [0u8; 64];
+    let mut digest_out = vec![0u8; 64 * lanes];
     let min_time = Duration::from_millis(min_ms);
     if let Some(imp) = selected.first() {
         let len = imp.digest_lengths[0];
         calibrate(
             imp,
-            &input[..max.min(4096)],
-            &mut digest_out[..len],
+            &input[..max.min(4096) * imp.lanes()],
+            &mut digest_out[..len * imp.lanes()],
             WARMUP,
         );
     }
@@ -129,11 +130,14 @@ pub fn main(args: &[String]) -> Result<(), String> {
             .filter(|imp| imp.digests().any(|d| d == digest))
             .collect();
         for &len in &lengths {
-            let message = &input[..len];
-            let out_buf = &mut digest_out[..digest.bytes];
+            let message = |imp: &Implementation| &input[..len * imp.lanes()];
+            let out_buf = |imp: &Implementation| digest.bytes * imp.lanes();
             let iters: Vec<u64> = imps
                 .iter()
-                .map(|imp| calibrate(imp, message, out_buf, min_time))
+                .map(|imp| {
+                    let out_buf = &mut digest_out[..out_buf(imp)];
+                    calibrate(imp, message(imp), out_buf, min_time)
+                })
                 .collect();
             eprintln!(
                 "{} {len} bytes: {}",
@@ -149,12 +153,15 @@ pub fn main(args: &[String]) -> Result<(), String> {
                     _ => (0..imps.len()).rev().collect(),
                 };
                 for i in order {
+                    let imp = imps[i];
+                    let out_buf = &mut digest_out[..out_buf(imp)];
                     let before = counters.as_ref().map(Counters::read);
-                    let elapsed = time(imps[i], message, out_buf, iters[i]);
+                    let elapsed = time(imp, message(imp), out_buf, iters[i]);
                     let after = counters.as_ref().map(Counters::read);
                     let core = platform::current_cpu();
-                    let ns_per_message = elapsed.as_nanos() as f64 / iters[i] as f64;
-                    let bytes = (iters[i] * len as u64) as f64;
+                    let messages = iters[i] * imp.lanes() as u64;
+                    let ns_per_message = elapsed.as_nanos() as f64 / messages as f64;
+                    let bytes = (messages * len as u64) as f64;
                     let counts = before.zip(after).and_then(|(b, a)| b.until(a));
                     let per_byte = |n: Option<u64>| {
                         n.map_or(String::new(), |n| format!("{:.4}", n as f64 / bytes))
@@ -181,11 +188,14 @@ pub fn main(args: &[String]) -> Result<(), String> {
 #[inline(never)]
 fn time(imp: &Implementation, message: &[u8], out: &mut [u8], iters: u64) -> Duration {
     let start = Instant::now();
-    match imp.repeat {
-        Some(repeat) => black_box(repeat)(black_box(message), black_box(&mut *out), iters),
-        None => {
+    match imp.call {
+        Call::Single {
+            repeat: Some(repeat),
+            ..
+        } => black_box(repeat)(black_box(message), black_box(&mut *out), iters),
+        Call::Single { hash, repeat: None } | Call::Batch { hash, .. } => {
             for _ in 0..iters {
-                black_box(imp.hash)(black_box(message), black_box(&mut *out));
+                black_box(hash)(black_box(message), black_box(&mut *out));
             }
         }
     }

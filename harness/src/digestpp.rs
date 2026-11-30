@@ -1,4 +1,4 @@
-use crate::{Family, Implementation};
+use crate::{Call, Family, Implementation};
 
 type Export = unsafe extern "C" fn(*const u8, usize, *mut u8, usize) -> i32;
 
@@ -25,8 +25,10 @@ pub(crate) const LSH256: Implementation = Implementation {
     name: "digestpp",
     family: Family::Lsh256,
     digest_lengths: Family::Lsh256.digest_lengths(),
-    hash: lsh256,
-    repeat: None,
+    call: Call::Single {
+        hash: lsh256,
+        repeat: None,
+    },
     available: || true,
 };
 
@@ -34,7 +36,9 @@ pub(crate) const LSH512: Implementation = Implementation {
     name: "digestpp",
     family: Family::Lsh512,
     digest_lengths: Family::Lsh512.digest_lengths(),
-    hash: lsh512,
-    repeat: None,
+    call: Call::Single {
+        hash: lsh512,
+        repeat: None,
+    },
     available: || true,
 };

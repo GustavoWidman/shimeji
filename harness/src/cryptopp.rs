@@ -1,6 +1,6 @@
 use std::ffi::{CStr, c_char};
 
-use crate::{Family, Implementation};
+use crate::{Call, Family, Implementation};
 
 type Export = unsafe extern "C" fn(*const u8, usize, *mut u8, usize) -> i32;
 
@@ -42,8 +42,10 @@ macro_rules! cryptopp {
             name: $name,
             family: Family::$family,
             digest_lengths: Family::$family.digest_lengths(),
-            hash: $hash,
-            repeat: None,
+            call: Call::Single {
+                hash: $hash,
+                repeat: None,
+            },
             available: || path(Family::$family) == $path,
         };
     };

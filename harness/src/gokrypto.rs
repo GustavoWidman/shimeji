@@ -7,7 +7,7 @@
 //! A call into Go costs tens of nanoseconds, so every entry has `repeat`, and
 //! the benchmark times go-krypto's own loop.
 
-use crate::{Family, Implementation};
+use crate::{Call, Family, Implementation};
 
 type Export = unsafe extern "C" fn(*const u8, usize, *mut u8, usize, u64) -> i32;
 
@@ -64,8 +64,10 @@ macro_rules! gokrypto {
             name: $name,
             family: Family::$family,
             digest_lengths: Family::$family.digest_lengths(),
-            hash: $hash,
-            repeat: Some($repeat),
+            call: Call::Single {
+                hash: $hash,
+                repeat: Some($repeat),
+            },
             available: $available,
         };
     };

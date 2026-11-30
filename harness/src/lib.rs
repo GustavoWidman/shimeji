@@ -86,14 +86,24 @@ impl Digest {
     }
 }
 
+pub type Hash = fn(&[u8], &mut [u8]);
 pub type Repeat = fn(&[u8], &mut [u8], u64);
+
+#[derive(Clone, Copy)]
+pub enum Call {
+    /// Hashes one message. `repeat` hashes it a given number of times in a
+    /// loop in the implementation's own language.
+    Single { hash: Hash, repeat: Option<Repeat> },
+    /// Hashes `lanes` equal-length messages laid end to end into their
+    /// digests, laid end to end.
+    Batch { lanes: usize, hash: Hash },
+}
 
 pub struct Implementation {
     pub name: &'static str,
     pub family: Family,
     pub digest_lengths: &'static [usize],
-    pub hash: fn(&[u8], &mut [u8]),
-    pub repeat: Option<Repeat>,
+    pub call: Call,
     pub available: fn() -> bool,
 }
 
@@ -104,6 +114,19 @@ impl Implementation {
             bytes,
         })
     }
+
+    pub fn lanes(&self) -> usize {
+        match self.call {
+            Call::Single { .. } => 1,
+            Call::Batch { lanes, .. } => lanes,
+        }
+    }
+
+    pub fn hash(&self, messages: &[u8], out: &mut [u8]) {
+        match self.call {
+            Call::Single { hash, .. } | Call::Batch { hash, .. } => hash(messages, out),
+        }
+    }
 }
 
 pub static IMPLEMENTATIONS: &[Implementation] = &[
@@ -111,33 +134,41 @@ pub static IMPLEMENTATIONS: &[Implementation] = &[
         name: "shimeji",
         family: Family::Lsh256,
         digest_lengths: Family::Lsh256.digest_lengths(),
-        hash: shimeji_lsh256,
-        repeat: None,
+        call: Call::Single {
+            hash: shimeji_lsh256,
+            repeat: None,
+        },
         available: always,
     },
     Implementation {
         name: "shimeji",
         family: Family::Lsh512,
         digest_lengths: Family::Lsh512.digest_lengths(),
-        hash: shimeji_lsh512,
-        repeat: None,
+        call: Call::Single {
+            hash: shimeji_lsh512,
+            repeat: None,
+        },
         available: always,
     },
     Implementation {
         name: "shimeji-portable",
         family: Family::Lsh256,
         digest_lengths: Family::Lsh256.digest_lengths(),
-        hash: portable_lsh256,
+        call: Call::Single {
+            hash: portable_lsh256,
+            repeat: None,
+        },
         available: always,
-        repeat: None,
     },
     Implementation {
         name: "shimeji-portable",
         family: Family::Lsh512,
         digest_lengths: Family::Lsh512.digest_lengths(),
-        hash: portable_lsh512,
+        call: Call::Single {
+            hash: portable_lsh512,
+            repeat: None,
+        },
         available: always,
-        repeat: None,
     },
     #[cfg(target_arch = "x86_64")]
     x86::SSSE3_256,
