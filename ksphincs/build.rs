@@ -18,7 +18,8 @@ use std::{env, fs};
 
 const COMPILER: &str = "clang";
 const CFLAGS: &[&str] = &["-O3", "-fPIC", "-std=c11"];
-const WARNINGS: &[&str] = &["-Wall", "-Wextra", "-Wpedantic", "-Werror"];
+/// Added to the `-Wall -Wextra` of `cc` for the C code in `c/`.
+const WARNINGS: &[&str] = &["-Wpedantic", "-Werror"];
 
 const SETS: &[&str] = &["128f", "128s", "192f", "192s", "256f", "256s"];
 
@@ -343,11 +344,22 @@ fn kisa(root: &Path, c: &Path, out: &Path, info: &mut String) {
     writeln!(info, "cflags kisa-ref: {}", command_line(&build)).unwrap();
     build.compile("ksphincs_kisa");
 
+    // The provider includes KISA's lsh.h, which defines both contexts, from
+    // its own directory, so that no source path reaches the flags.
+    let dir = out.join("provider_kisa");
+    fs::create_dir_all(&dir).unwrap();
+    let kisa = root.join("refs/kisa/lsh256/ref");
+    for source in [
+        kisa.join("lsh.h"),
+        kisa.join("lsh_def.h"),
+        c.join("provider.h"),
+        c.join("provider_kisa.c"),
+    ] {
+        fs::copy(&source, dir.join(source.file_name().unwrap())).unwrap();
+    }
     let mut provider = build_ours();
-    provider
-        .include(root.join("refs/kisa/lsh256/ref"))
-        .include(c)
-        .file(c.join("provider_kisa.c"));
+    provider.file(dir.join("provider_kisa.c"));
+    writeln!(info, "cflags kisa provider: {}", command_line(&provider)).unwrap();
     provider.compile("ksphincs_provider_kisa");
 }
 
@@ -385,7 +397,8 @@ fn sha2(spx: &Path, c: &Path, out: &Path, info: &mut String) {
     build.compile("ksphincs_sha2");
 
     let mut provider = build_ours();
-    provider.include(c).file(c.join("provider_sha2.c"));
+    provider.file(c.join("provider_sha2.c"));
+    writeln!(info, "cflags sha2 provider: {}", command_line(&provider)).unwrap();
     provider.compile("ksphincs_provider_sha2");
 }
 
