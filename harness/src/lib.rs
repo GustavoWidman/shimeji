@@ -23,6 +23,12 @@ macro_rules! shimeji_hash {
 }
 
 mod allcrypt;
+#[cfg(all(
+    target_arch = "aarch64",
+    target_feature = "neon",
+    target_endian = "little"
+))]
+mod batch;
 mod cryptopp;
 mod digestpp;
 mod gokrypto;
@@ -178,6 +184,25 @@ pub static IMPLEMENTATIONS: &[Implementation] = &[
     x86::AVX2_256,
     #[cfg(target_arch = "x86_64")]
     x86::AVX2_512,
+    #[cfg(all(
+        target_arch = "aarch64",
+        target_feature = "neon",
+        target_endian = "little"
+    ))]
+    batch::LSH256,
+    #[cfg(all(
+        target_arch = "aarch64",
+        target_feature = "neon",
+        target_endian = "little"
+    ))]
+    batch::LSH512_SHIFT,
+    #[cfg(all(
+        target_arch = "aarch64",
+        target_feature = "neon",
+        target_endian = "little",
+        target_feature = "sha3"
+    ))]
+    batch::LSH512_XAR,
     kisa::REF_256,
     kisa::REF_512,
     #[cfg(kisa_neon)]

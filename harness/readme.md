@@ -23,7 +23,11 @@ it holds shimeji's code and KISA's C code from `refs/kisa`: `ref` everywhere,
 `neon` on aarch64, `sse2`, `ssse3` and `avx2` on x86_64. `shimeji` is what
 `digest` runs, the fastest code the CPU supports; `shimeji-portable` is the
 portable code alone. on x86_64, `shimeji-ssse3` and `shimeji-avx2` call each
-one-message SIMD kernel directly, whatever `digest` would pick. a batched
+one-message SIMD kernel directly, whatever `digest` would pick. on aarch64
+it also holds shimeji's `digest_batch`, one message per NEON lane:
+`shimeji-batch` (four LSH-256 or two LSH-512 messages, rotating with `shl` +
+`sri` and byte permutations) and, when the build enables SHA-3,
+`shimeji-batch-xar` (two LSH-512 messages, rotating with `xar`). a batched
 entry hashes `lanes` different messages per call, and the benchmark divides
 its time by `lanes`, so every row is time per message. KISA's `xop` variant
 needs AMD XOP hardware and is not built.
