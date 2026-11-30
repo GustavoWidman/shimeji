@@ -202,7 +202,10 @@ impl Instance {
         assert_eq!(sig.len(), p.signature_bytes(), "signature length");
         assert_eq!(sk.len(), p.secret_key_bytes(), "secret key length");
         assert_eq!(optrand.len(), p.n, "optrand length");
-        RANDOM.with_borrow_mut(|random| random.extend_from_slice(optrand));
+        RANDOM.with_borrow_mut(|random| {
+            random.clear();
+            random.extend_from_slice(optrand);
+        });
         let mut len = 0;
         // SAFETY: the buffers have the lengths the parameter set requires,
         // and `randombytes` hands out the `n` bytes of `optrand`.
