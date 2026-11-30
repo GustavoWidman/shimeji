@@ -16,7 +16,7 @@ kernels = []
 [dependencies]
 
 [workspace]
-members = ["harness"]
+members = ["harness", "ksphincs"]
 
 [profile.release]
 codegen-units = 1

@@ -1,0 +1,13 @@
+[package]
+name = "ksphincs"
+version = "0.0.0"
+edition = "2024"
+description = "SPHINCS+ with LSH (K-SPHINCS+) on KISA's C and on shimeji, for benchmarks"
+license = "MIT"
+publish = false
+
+[dependencies]
+shimeji = { path = ".." }
+
+[build-dependencies]
+cc = { version = "1", features = ["parallel"] }
