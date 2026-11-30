@@ -89,7 +89,8 @@ pub fn main(args: &[String]) -> Result<(), String> {
         "host: {host}\nos: {}\ncpu: {}\ncommit: {}\nstarted: {started}\ncommand: harness {}\nthread: {placement}\n\
          method: {reps} repetitions per (implementation, digest, length), each one loop of at least {min_ms} ms, \
          implementation order alternating ABBA, \
-         after {} ms of warm-up\ncounters: {counted}\n",
+         after {} ms of warm-up; before timing, each implementation's digests of the timed message \
+         equal those of shimeji's portable code\ncounters: {counted}\n",
         platform::output("uname", &["-srm"]),
         platform::cpu_model(),
         commit(),
@@ -132,6 +133,9 @@ pub fn main(args: &[String]) -> Result<(), String> {
         for &len in &lengths {
             let message = |imp: &Implementation| &input[..len * imp.lanes()];
             let out_buf = |imp: &Implementation| digest.bytes * imp.lanes();
+            for imp in &imps {
+                agrees(imp, digest, message(imp))?;
+            }
             let iters: Vec<u64> = imps
                 .iter()
                 .map(|imp| {
@@ -182,6 +186,38 @@ pub fn main(args: &[String]) -> Result<(), String> {
     }
     out.flush().map_err(io)?;
     eprintln!("wrote {}", path.display());
+    Ok(())
+}
+
+/// Fails unless `imp`, through every path the benchmark times, computes the
+/// same digests of `messages` as shimeji's portable code.
+fn agrees(imp: &Implementation, digest: Digest, messages: &[u8]) -> Result<(), String> {
+    let reference = implementations()
+        .find(|r| r.name == "shimeji-portable" && r.family == imp.family)
+        .ok_or("no portable shimeji to check against")?;
+    let lanes = imp.lanes();
+    let len = messages.len() / lanes;
+    let mut want = vec![0u8; digest.bytes * lanes];
+    for (k, out) in want.chunks_mut(digest.bytes).enumerate() {
+        reference.hash(&messages[k * len..(k + 1) * len], out);
+    }
+    let mut got = vec![0u8; want.len()];
+    imp.hash(messages, &mut got);
+    let mut paths = vec![("hash", got)];
+    if let Call::Single { repeat: Some(repeat), .. } = imp.call {
+        let mut got = vec![0u8; want.len()];
+        repeat(messages, &mut got, 1);
+        paths.push(("repeat", got));
+    }
+    for (path, got) in paths {
+        if got != want {
+            return Err(format!(
+                "{} ({path}) computes a different {} of {len}-byte messages than shimeji-portable",
+                imp.name,
+                digest.name(),
+            ));
+        }
+    }
     Ok(())
 }
 

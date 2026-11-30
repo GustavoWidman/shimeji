@@ -150,6 +150,10 @@ Crypto++ test vector, so this test is its only check.
   slow drift in clock speed falls on all of them alike.
 - the message, the output and the function pointer pass through
   `black_box`, so every hash is an opaque call whose result is used.
+- before it times a digest and length, the benchmark hashes the messages
+  it will time with every implementation, through `hash` and through
+  `repeat` where an entry has one, and stops unless every digest equals that
+  of shimeji's portable code.
 - a one-message entry may also have `repeat`, a loop in its own language
   that hashes the message a given number of times; the benchmark then times
   that loop instead of calling `hash` once per message. it is for code behind a
