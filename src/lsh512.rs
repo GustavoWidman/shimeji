@@ -48,8 +48,21 @@ crate::lsh::lsh! {
             0x4981f5e570147e80, 0xd00c4490ca7d3e30, 0x5d73940c0e4ae1ec, 0x894085e2edb2d819,
         ],
     },
-    batch: { neon: (2, core::arch::aarch64::uint64x2_t) },
+    batch: { neon: (2, crate::neon::Lsh512Lanes) },
     neon_message: neon::Message,
+}
+
+#[cfg(all(
+    feature = "kernels",
+    target_arch = "aarch64",
+    target_feature = "neon",
+    target_endian = "little"
+))]
+impl<const N: usize> Lsh512<N> {
+    #[doc(hidden)]
+    pub fn digest_batch_shift(messages: [&[u8]; LANES]) -> [[u8; N]; LANES] {
+        Self::batch::<core::arch::aarch64::uint64x2_t>((), messages)
+    }
 }
 
 #[cfg(all(

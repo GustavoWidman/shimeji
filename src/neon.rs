@@ -186,3 +186,73 @@ impl Lanes<u64, 2> for uint64x2_t {
         }
     }
 }
+
+/// Two LSH-512 lanes whose rotations use the ARMv8.2 SHA-3 instruction
+/// `xar`, which computes `(a ^ b)` rotated right by an immediate.
+///
+/// The step's first rotation and its constant fold into one `xar`:
+/// `rotl(x, n) ^ c` is `xar(x, rotr(c, n), 64 - n)`, because rotating
+/// `x ^ rotr(c, n)` left by `n` gives `rotl(x, n) ^ c`.
+///
+/// Built only when the `sha3` target feature is enabled for the whole build,
+/// which is what the `unsafe` blocks below rely on besides NEON.
+#[cfg(target_feature = "sha3")]
+#[derive(Clone, Copy)]
+pub(crate) struct Xar(uint64x2_t);
+
+#[cfg(target_feature = "sha3")]
+impl Word<u64> for Xar {
+    type Proof = ();
+    #[inline(always)]
+    fn proof(self) {}
+    #[inline(always)]
+    fn splat((): (), w: u64) -> Self {
+        Self(Word::splat((), w))
+    }
+    #[inline(always)]
+    fn add(self, other: Self) -> Self {
+        Self(self.0.add(other.0))
+    }
+    #[inline(always)]
+    fn xor(self, other: Self) -> Self {
+        Self(self.0.xor(other.0))
+    }
+    #[inline(always)]
+    fn rotl(self, n: u32) -> Self {
+        self.rotl_xor(n, 0)
+    }
+    #[inline(always)]
+    fn rotl_xor(self, n: u32, c: u64) -> Self {
+        // SAFETY: NEON and SHA-3 are enabled (module docs, type docs).
+        unsafe {
+            let b = vdupq_n_u64(c.rotate_right(n));
+            macro_rules! xar {
+                ($($n:literal)+) => {
+                    match n {
+                        0 => Self(veorq_u64(self.0, b)),
+                        $($n => Self(vxarq_u64::<{ 64 - $n }>(self.0, b)),)+
+                        _ => unreachable!(),
+                    }
+                };
+            }
+            xar!(3 7 8 16 23 24 32 40 48 56 59)
+        }
+    }
+}
+
+#[cfg(target_feature = "sha3")]
+impl Lanes<u64, 2> for Xar {
+    #[inline(always)]
+    fn to_lanes(self) -> [u64; 2] {
+        self.0.to_lanes()
+    }
+    #[inline(always)]
+    fn load((): (), blocks: [&[u8]; 2]) -> [Self; 32] {
+        uint64x2_t::load((), blocks).map(Self)
+    }
+}
+
+#[cfg(target_feature = "sha3")]
+pub(crate) type Lsh512Lanes = Xar;
+#[cfg(not(target_feature = "sha3"))]
+pub(crate) type Lsh512Lanes = uint64x2_t;
