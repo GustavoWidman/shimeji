@@ -1,6 +1,7 @@
 mod bench;
 mod counters;
 mod footprint;
+mod ksphincs;
 mod platform;
 mod summary;
 
@@ -26,7 +27,23 @@ usage:
   harness footprint
 
   Prints, for shimeji's and KISA's code paths, the bytes of a hasher's
-  state and the peak stack of hashing one message.";
+  state and the peak stack of hashing one message.
+
+  harness ksphincs [--hash NAMES] [--framework NAMES] [--params NAMES]
+                   [--op NAMES] [--reps N] [--min-time-ms MS] [--cpu N]
+                   [--out FILE]
+
+  Times SPHINCS+ and K-SPHINCS+ key generation, signing and verification.
+  Defaults: hashes sha2,kisa-ref,shimeji,shimeji-batch, frameworks
+  x1,x4,x8, parameter sets 128f,128s,192f,192s,256f,256s, operations
+  keygen,sign,verify, 20 repetitions, 20 ms per timed loop,
+  results/<host>-ksphincs-<UTC time>.tsv.
+
+  harness ksphincs-summary FILE [--baseline NAME] [--cpus LIST]
+                                [--resamples N]
+
+  As summary, per (parameter set, operation, hash/framework), with the
+  speedup over --baseline (default kisa-ref/x1).";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -34,6 +51,8 @@ fn main() -> ExitCode {
         Some("bench") => bench::main(&args),
         Some("summary") => summary::main(&args),
         Some("footprint") => footprint::main(&args),
+        Some("ksphincs") => ksphincs::main(&args),
+        Some("ksphincs-summary") => ksphincs::summary(&args),
         _ => Err(USAGE.to_owned()),
     };
     match result {

@@ -121,6 +121,7 @@ version = "0.0.0"
 dependencies = [
  "allcrypt",
  "cc",
+ "ksphincs",
  "lsh256",
  "shimeji",
 ]

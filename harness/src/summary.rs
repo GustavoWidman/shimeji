@@ -222,7 +222,7 @@ fn cells(rows: Vec<Row>) -> Vec<Cell> {
     cells
 }
 
-fn median(mut xs: Vec<f64>) -> f64 {
+pub(crate) fn median(mut xs: Vec<f64>) -> f64 {
     xs.sort_by(f64::total_cmp);
     let n = xs.len();
     if n % 2 == 1 {
@@ -232,18 +232,18 @@ fn median(mut xs: Vec<f64>) -> f64 {
     }
 }
 
-fn median_or_dash(xs: &[f64]) -> String {
+pub(crate) fn median_or_dash(xs: &[f64]) -> String {
     match xs {
         [] => "-".into(),
         xs => format!("{:.2}", median(xs.to_vec())),
     }
 }
 
-fn resample(rng: &mut SplitMix64, xs: &[f64]) -> Vec<f64> {
+pub(crate) fn resample(rng: &mut SplitMix64, xs: &[f64]) -> Vec<f64> {
     (0..xs.len()).map(|_| xs[rng.below(xs.len())]).collect()
 }
 
-fn interval(mut draws: Vec<f64>) -> (f64, f64) {
+pub(crate) fn interval(mut draws: Vec<f64>) -> (f64, f64) {
     draws.sort_by(f64::total_cmp);
     let at = |q: f64| draws[((draws.len() - 1) as f64 * q).round() as usize];
     (at(0.025), at(0.975))

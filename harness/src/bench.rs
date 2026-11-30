@@ -11,7 +11,7 @@ use crate::{options, parse_list, platform};
 
 const LENGTHS: [usize; 7] = [16, 64, 256, 1024, 4096, 16384, 1 << 20];
 
-const WARMUP: Duration = Duration::from_millis(500);
+pub(crate) const WARMUP: Duration = Duration::from_millis(500);
 
 pub fn main(args: &[String]) -> Result<(), String> {
     let (opts, rest) = options(
@@ -250,7 +250,7 @@ fn calibrate(imp: &Implementation, message: &[u8], out: &mut [u8], min: Duration
     }
 }
 
-fn commit() -> String {
+pub(crate) fn commit() -> String {
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
     let hash = platform::output("git", &["-C", root, "rev-parse", "HEAD"]);
     let dirty = !platform::output(
@@ -261,7 +261,7 @@ fn commit() -> String {
     if dirty { format!("{hash}-dirty") } else { hash }
 }
 
-fn utc(time: SystemTime) -> String {
+pub(crate) fn utc(time: SystemTime) -> String {
     let secs = time
         .duration_since(SystemTime::UNIX_EPOCH)
         .unwrap()
@@ -291,6 +291,6 @@ fn civil_from_days(days: i64) -> (i64, i64, i64) {
     (year, month, day)
 }
 
-fn io(err: std::io::Error) -> String {
+pub(crate) fn io(err: std::io::Error) -> String {
     err.to_string()
 }
