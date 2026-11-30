@@ -13,6 +13,16 @@ pub(crate) trait Word<W>: Copy {
     }
 }
 
+#[cfg(all(
+    target_arch = "aarch64",
+    target_feature = "neon",
+    target_endian = "little"
+))]
+pub(crate) trait Lanes<W, const L: usize>: Word<W> {
+    fn to_lanes(self) -> [W; L];
+    fn load(proof: Self::Proof, blocks: [&[u8]; L]) -> [Self; 32];
+}
+
 macro_rules! scalar {
     ($($w:ty),+) => {$(
         impl Word<$w> for $w {

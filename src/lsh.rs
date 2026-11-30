@@ -9,6 +9,7 @@ macro_rules! lsh {
         gamma: $gamma:expr,
         sc0: $sc0:expr,
         ivs: { $($n:literal => $iv:expr),+ $(,)? },
+        batch: { neon: ($neon_lanes:literal, $neon:ty) },
         neon_message: $neon_message:ty,
     ) => {
         use crate::word::Word;
@@ -17,6 +18,10 @@ macro_rules! lsh {
 
         /// Bytes in one message block (32 words).
         pub const BLOCK: usize = 32 * WORD;
+
+        /// Messages hashed together by `digest_batch`, one per lane of a
+        /// NEON register.
+        pub const LANES: usize = $neon_lanes;
 
         const STEPS: usize = $steps;
         const GAMMA: [u32; 8] = $gamma;
@@ -97,7 +102,6 @@ macro_rules! lsh {
             })
         }
 
-        #[cfg(any(feature = "kernels", not(all(target_arch = "aarch64", target_feature = "neon", target_endian = "little"))))]
         #[inline(always)]
         fn halves<V: Copy>(block: [V; 32]) -> [[V; 16]; 2] {
             [core::array::from_fn(|k| block[k]), core::array::from_fn(|k| block[16 + k])]
@@ -236,6 +240,58 @@ macro_rules! lsh {
                     blocks(&mut cv, &data[..whole]);
                 }
                 finish(cv, &data[whole..], blocks)
+            }
+
+            /// Hashes `LANES` independent messages, returning their digests in
+            /// the same order.
+            ///
+            /// On little-endian aarch64, the messages share the SIMD unit, one
+            /// per vector lane: every block
+            /// that all of them have, counting each message's padded last
+            /// block, is compressed for all lanes at once. Messages of equal
+            /// length, or with equally many blocks, are therefore hashed
+            /// entirely in SIMD. When the block counts differ, the longer
+            /// messages finish their remaining blocks one message at a time,
+            /// as [`digest`](Self::digest) would. Other CPUs hash each message
+            /// alone, with [`digest`](Self::digest). The digests are the same
+            /// either way.
+            pub fn digest_batch(messages: [&[u8]; LANES]) -> [[u8; N]; LANES] {
+                #[cfg(all(target_arch = "aarch64", target_feature = "neon", target_endian = "little"))]
+                return Self::batch::<$neon>((), messages);
+                #[cfg(not(all(target_arch = "aarch64", target_feature = "neon", target_endian = "little")))]
+                messages.map(Self::digest)
+            }
+
+            /// Inlined so that it compiles with the target features of its
+            /// caller.
+            #[cfg(all(target_arch = "aarch64", target_feature = "neon", target_endian = "little"))]
+            #[inline(always)]
+            fn batch<V: crate::word::Lanes<$w, LANES>>(proof: V::Proof, messages: [&[u8]; LANES]) -> [[u8; N]; LANES] {
+                let mut last = [[0u8; BLOCK]; LANES];
+                let mut blocks = [0; LANES];
+                for k in 0..LANES {
+                    let full = messages[k].len() / BLOCK;
+                    let rest = &messages[k][BLOCK * full..];
+                    last[k][..rest.len()].copy_from_slice(rest);
+                    last[k][rest.len()] = 0x80;
+                    blocks[k] = full + 1;
+                }
+                let block = |k: usize, i: usize| -> &[u8] {
+                    if i + 1 < blocks[k] { &messages[k][BLOCK * i..BLOCK * (i + 1)] } else { &last[k] }
+                };
+                let shared = blocks.into_iter().min().unwrap();
+                let mut cv: [V; 16] = core::array::from_fn(|j| V::splat(proof, Self::IV[j]));
+                for i in 0..shared {
+                    compress(&mut cv, halves(V::load(proof, core::array::from_fn(|k| block(k, i)))), &SC);
+                }
+                let cv = cv.map(V::to_lanes);
+                core::array::from_fn(|k| {
+                    let mut cv: [$w; 16] = core::array::from_fn(|j| cv[j][k]);
+                    for i in shared..blocks[k] {
+                        fastest()(&mut cv, block(k, i));
+                    }
+                    output(&cv)
+                })
             }
         }
 

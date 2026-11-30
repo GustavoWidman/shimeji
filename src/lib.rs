@@ -4,6 +4,19 @@
 //! let digest = shimeji::Lsh256_256::digest(b"abc");
 //! assert_eq!(digest.len(), 32);
 //! ```
+//!
+//! `digest_batch` hashes several independent messages at once, one per lane
+//! of a NEON register on aarch64: [`lsh256::LANES`], 4, for LSH-256 and
+//! [`lsh512::LANES`], 2, for LSH-512. Other targets hash them one by one.
+//!
+//! ```
+//! use shimeji::{Lsh256_256, lsh256};
+//!
+//! let names = [b"one".as_slice(), b"two", b"three", b"four"];
+//! let messages: [&[u8]; lsh256::LANES] = core::array::from_fn(|k| names[k % 4]);
+//! let digests = Lsh256_256::digest_batch(messages);
+//! assert_eq!(digests[2], Lsh256_256::digest(b"three"));
+//! ```
 #![no_std]
 #![allow(non_camel_case_types)]
 
