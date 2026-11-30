@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime};
 
 use harness::SplitMix64;
-use ksphincs::Instance;
+use ksphincs::{Hash, Instance};
 
 use crate::bench::{WARMUP, commit, io, utc};
 use crate::counters::{self, Counters};
@@ -121,6 +121,17 @@ impl Prepared {
     }
 }
 
+/// Whether shimeji's `finalize_batch` hashes in SIMD lanes, as it does on
+/// little-endian aarch64; elsewhere the shimeji-batch instances would hash
+/// one message at a time, and are not timed.
+fn batches_in_simd() -> bool {
+    cfg!(all(
+        target_arch = "aarch64",
+        target_feature = "neon",
+        target_endian = "little"
+    ))
+}
+
 fn select<'a>(
     opts: &std::collections::HashMap<String, String>,
     name: &str,
@@ -180,7 +191,8 @@ pub fn main(args: &[String]) -> Result<(), String> {
 
     let selected: Vec<&'static Instance> = ksphincs::instances()
         .filter(|i| {
-            hashes.contains(&i.hash.name())
+            (i.hash != Hash::ShimejiBatch || batches_in_simd())
+                && hashes.contains(&i.hash.name())
                 && frameworks.contains(&i.framework.name())
                 && sets.contains(&i.params.name)
         })

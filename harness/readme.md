@@ -213,7 +213,9 @@ every parameter set, framework (`x1`, `x4`, `x8`) and hash (`sha2`,
 `kisa-ref`, `shimeji`, `shimeji-batch`). `--hash`, `--framework`,
 `--params` and `--op` (`keygen`, `sign`, `verify`) take comma-separated
 lists and default to all; `--reps` (20), `--min-time-ms` (20), `--cpu` and
-`--out` are those of `bench`.
+`--out` are those of `bench`. where `finalize_batch`
+hashes one message at a time, which is everywhere but little-endian
+aarch64, the `shimeji-batch` instances are left out.
 
 all instances of a parameter set derive their keys from the same seed and
 sign the same 32-byte message with the same optrand, so the K-SPHINCS+
