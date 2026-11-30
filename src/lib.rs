@@ -16,6 +16,7 @@ pub mod lsh512;
     target_endian = "little"
 ))]
 mod neon;
+mod word;
 #[cfg(target_arch = "x86_64")]
 mod x86;
 

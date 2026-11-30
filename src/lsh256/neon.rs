@@ -36,7 +36,7 @@ impl Message {
     }
 }
 
-impl SubMessage for Message {
+impl SubMessage<u32> for Message {
     #[inline(always)]
     fn expand(older: Self, newer: &Self) -> Self {
         let o = older.0;

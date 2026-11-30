@@ -11,6 +11,8 @@ macro_rules! lsh {
         ivs: { $($n:literal => $iv:expr),+ $(,)? },
         neon_message: $neon_message:ty,
     ) => {
+        use crate::word::Word;
+
         const WORD: usize = core::mem::size_of::<$w>();
 
         /// Bytes in one message block (32 words).
@@ -54,35 +56,35 @@ macro_rules! lsh {
         }
 
         #[inline(always)]
-        fn step(mut s: [$w; 16], m: &[$w; 16], sc: &[$w; 8], alpha: u32, beta: u32) -> [$w; 16] {
+        fn step<V: Word<$w>>(mut s: [V; 16], m: &[V; 16], sc: &[$w; 8], alpha: u32, beta: u32) -> [V; 16] {
             for k in 0..16 {
-                s[k] ^= m[k];
+                s[k] = s[k].xor(m[k]);
             }
             for k in 0..8 {
                 let mut x = s[k];
                 let mut y = s[k + 8];
-                x = x.wrapping_add(y).rotate_left(alpha) ^ sc[k];
-                y = y.wrapping_add(x).rotate_left(beta);
-                x = x.wrapping_add(y);
-                y = y.rotate_left(GAMMA[k]);
+                x = x.add(y).rotl_xor(alpha, sc[k]);
+                y = y.add(x).rotl(beta);
+                x = x.add(y);
+                y = y.rotl(GAMMA[k]);
                 s[k] = x;
                 s[k + 8] = y;
             }
             core::array::from_fn(|k| s[SIGMA[k]])
         }
 
-        pub(crate) trait SubMessage: Copy {
+        pub(crate) trait SubMessage<V>: Copy {
             fn expand(older: Self, newer: &Self) -> Self;
-            fn words(&self) -> [$w; 16];
+            fn words(&self) -> [V; 16];
         }
 
-        impl SubMessage for [$w; 16] {
+        impl<V: Word<$w>> SubMessage<V> for [V; 16] {
             #[inline(always)]
             fn expand(older: Self, newer: &Self) -> Self {
-                core::array::from_fn(|k| newer[k].wrapping_add(older[TAU[k % 8] + k / 8 * 8]))
+                core::array::from_fn(|k| newer[k].add(older[TAU[k % 8] + k / 8 * 8]))
             }
             #[inline(always)]
-            fn words(&self) -> [$w; 16] {
+            fn words(&self) -> [V; 16] {
                 *self
             }
         }
@@ -97,12 +99,12 @@ macro_rules! lsh {
 
         #[cfg(any(feature = "kernels", not(all(target_arch = "aarch64", target_feature = "neon", target_endian = "little"))))]
         #[inline(always)]
-        fn halves(block: [$w; 32]) -> [[$w; 16]; 2] {
+        fn halves<V: Copy>(block: [V; 32]) -> [[V; 16]; 2] {
             [core::array::from_fn(|k| block[k]), core::array::from_fn(|k| block[16 + k])]
         }
 
         #[inline(always)]
-        fn compress<M: SubMessage>(cv: &mut [$w; 16], [mut even, mut odd]: [M; 2], sc: &[[$w; 8]; STEPS]) {
+        fn compress<V: Word<$w>, M: SubMessage<V>>(cv: &mut [V; 16], [mut even, mut odd]: [M; 2], sc: &[[$w; 8]; STEPS]) {
             let mut s = *cv;
             s = step(s, &even.words(), &sc[0], ALPHA[0], BETA[0]);
             s = step(s, &odd.words(), &sc[1], ALPHA[1], BETA[1]);
@@ -114,7 +116,7 @@ macro_rules! lsh {
             )+
             let last = M::expand(even, &odd).words();
             for k in 0..16 {
-                cv[k] = s[k] ^ last[k];
+                cv[k] = s[k].xor(last[k]);
             }
         }
 
@@ -159,6 +161,10 @@ macro_rules! lsh {
             last[..rest.len()].copy_from_slice(rest);
             last[rest.len()] = 0x80;
             blocks(&mut cv, &last);
+            output(&cv)
+        }
+
+        fn output<const N: usize>(cv: &[$w; 16]) -> [u8; N] {
             let mut h = [0u8; 8 * WORD];
             for k in 0..8 {
                 h[WORD * k..WORD * (k + 1)].copy_from_slice(&(cv[k] ^ cv[k + 8]).to_le_bytes());
