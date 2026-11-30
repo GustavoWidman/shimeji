@@ -74,3 +74,26 @@ unequal_lengths! {
     unequal_lsh512_384: Lsh512_384, digest_batch, lsh512::LANES;
     unequal_lsh512_512: Lsh512_512, digest_batch, lsh512::LANES;
 }
+
+#[cfg(all(
+    target_arch = "aarch64",
+    target_feature = "neon",
+    target_endian = "little"
+))]
+mod shift {
+    use super::*;
+
+    equal_lengths! {
+        equal_lsh512_224: Lsh512_224, digest_batch_shift, lsh512::LANES;
+        equal_lsh512_256: Lsh512_256, digest_batch_shift, lsh512::LANES;
+        equal_lsh512_384: Lsh512_384, digest_batch_shift, lsh512::LANES;
+        equal_lsh512_512: Lsh512_512, digest_batch_shift, lsh512::LANES;
+    }
+
+    unequal_lengths! {
+        unequal_lsh512_224: Lsh512_224, digest_batch_shift, lsh512::LANES;
+        unequal_lsh512_256: Lsh512_256, digest_batch_shift, lsh512::LANES;
+        unequal_lsh512_384: Lsh512_384, digest_batch_shift, lsh512::LANES;
+        unequal_lsh512_512: Lsh512_512, digest_batch_shift, lsh512::LANES;
+    }
+}
