@@ -61,7 +61,7 @@ crate::lsh::lsh! {
 impl<const N: usize> Lsh512<N> {
     #[doc(hidden)]
     pub fn digest_batch_shift(messages: [&[u8]; LANES]) -> [[u8; N]; LANES] {
-        Self::batch::<core::arch::aarch64::uint64x2_t>((), messages)
+        Self::batch::<core::arch::aarch64::uint64x2_t>((), &Self::IV, messages)
     }
 }
 

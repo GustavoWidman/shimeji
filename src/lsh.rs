@@ -234,7 +234,10 @@ macro_rules! lsh {
             }
 
             fn digest_with(data: &[u8], blocks: Blocks) -> [u8; N] {
-                let mut cv = Self::IV;
+                Self::continue_with(Self::IV, data, blocks)
+            }
+
+            fn continue_with(mut cv: [$w; 16], data: &[u8], blocks: Blocks) -> [u8; N] {
                 let whole = data.len() / BLOCK * BLOCK;
                 if whole > 0 {
                     blocks(&mut cv, &data[..whole]);
@@ -256,17 +259,59 @@ macro_rules! lsh {
             /// alone, with [`digest`](Self::digest). The digests are the same
             /// either way.
             pub fn digest_batch(messages: [&[u8]; LANES]) -> [[u8; N]; LANES] {
+                Self::batch_from(&Self::IV, messages)
+            }
+
+            /// Finishes `LANES` hashes that all continue from this hasher's
+            /// state, the `k`-th absorbing `tails[k]`, and returns their
+            /// digests in order: the digests of cloning the hasher once per
+            /// tail, updating each clone with its tail and finalizing it.
+            ///
+            /// A prefix that many messages share, such as a key padded to a
+            /// whole block, is then compressed once instead of once per
+            /// message.
+            ///
+            /// ```
+            /// use shimeji::{Lsh256_256, lsh256};
+            ///
+            /// let mut keyed = Lsh256_256::new();
+            /// keyed.update(&[7; lsh256::BLOCK]);
+            /// let tails: [&[u8]; lsh256::LANES] = core::array::from_fn(|_| b"tail".as_slice());
+            /// let mut one = keyed.clone();
+            /// one.update(b"tail");
+            /// assert_eq!(keyed.finalize_batch(tails)[0], one.finalize());
+            /// ```
+            ///
+            /// When the hasher holds no partial block, as after
+            /// [`new`](Self::new) or after absorbing a multiple of [`BLOCK`]
+            /// bytes, the tails are hashed as
+            /// [`digest_batch`](Self::digest_batch) hashes its messages, one
+            /// per SIMD lane, starting from the hasher's chaining variable.
+            /// Otherwise each tail is finished alone.
+            pub fn finalize_batch(&self, tails: [&[u8]; LANES]) -> [[u8; N]; LANES] {
+                if self.len > 0 {
+                    return tails.map(|tail| {
+                        let mut hasher = self.clone();
+                        hasher.update(tail);
+                        hasher.finalize()
+                    });
+                }
+                Self::batch_from(&self.cv, tails)
+            }
+
+            #[inline(always)]
+            fn batch_from(cv: &[$w; 16], messages: [&[u8]; LANES]) -> [[u8; N]; LANES] {
                 #[cfg(all(target_arch = "aarch64", target_feature = "neon", target_endian = "little"))]
-                return Self::batch::<$neon>((), messages);
+                return Self::batch::<$neon>((), cv, messages);
                 #[cfg(not(all(target_arch = "aarch64", target_feature = "neon", target_endian = "little")))]
-                messages.map(Self::digest)
+                messages.map(|message| Self::continue_with(*cv, message, fastest()))
             }
 
             /// Inlined so that it compiles with the target features of its
             /// caller.
             #[cfg(all(target_arch = "aarch64", target_feature = "neon", target_endian = "little"))]
             #[inline(always)]
-            fn batch<V: crate::word::Lanes<$w, LANES>>(proof: V::Proof, messages: [&[u8]; LANES]) -> [[u8; N]; LANES] {
+            fn batch<V: crate::word::Lanes<$w, LANES>>(proof: V::Proof, start: &[$w; 16], messages: [&[u8]; LANES]) -> [[u8; N]; LANES] {
                 let mut last = [[0u8; BLOCK]; LANES];
                 let mut blocks = [0; LANES];
                 for k in 0..LANES {
@@ -280,7 +325,7 @@ macro_rules! lsh {
                     if i + 1 < blocks[k] { &messages[k][BLOCK * i..BLOCK * (i + 1)] } else { &last[k] }
                 };
                 let shared = blocks.into_iter().min().unwrap();
-                let mut cv: [V; 16] = core::array::from_fn(|j| V::splat(proof, Self::IV[j]));
+                let mut cv: [V; 16] = core::array::from_fn(|j| V::splat(proof, start[j]));
                 for i in 0..shared {
                     compress(&mut cv, halves(V::load(proof, core::array::from_fn(|k| block(k, i)))), &SC);
                 }
