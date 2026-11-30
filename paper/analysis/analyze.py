@@ -4,13 +4,14 @@ prints. Run from `nix develop` at the repository root:
     python3 paper/analysis/analyze.py
 
 Reads the benchmark runs in results/ (each machine's files in MACHINES, a
-series taken from the first file that has it), results/asm-barrier/*.tsv
+series taken from the first file that has it), results/ksphincs/altar.tsv,
+results/asm-barrier/*.tsv
 and paper/data/footprint-<host>.json (written by footprint.py on each
 machine), and writes paper/data/numbers.json and paper/figures/*.svg.
 
 Medians and 95% percentile-bootstrap intervals follow `harness summary`:
-10,000 resamples of a series' time per message, and for a ratio of two
-medians, each series resampled independently. The M6 keeps only the
+10,000 resamples of a series, and for a ratio of two medians, each series
+resampled independently. Speedups compare each machine's `metric`. The M6 keeps only the
 repetitions that ran on its two Super cores, 6 and 7, as the runs'
 summaries do.
 """
@@ -35,9 +36,14 @@ RESULTS = ROOT / "results"
 DATA = ROOT / "paper" / "data"
 FIGURES = ROOT / "paper" / "figures"
 
+# `metric` is the series speedups compare. The M6 has no fixed clock, so
+# its speedups are ratios of the cycles the core counts; the i9 runs at a
+# fixed clock, where time and cycles give the same ratios, and time also
+# holds for go-krypto, whose counted cycles miss the time its thread spends
+# off the CPU.
 MACHINES = {
-    "m6": {"files": ["single/altar.tsv"], "host": "altar", "cpus": {6, 7}},
-    "i9": {"files": ["single/desktop-nixos.tsv"], "host": "desktop-nixos", "cpus": None},
+    "m6": {"files": ["batch/altar.tsv"], "host": "altar", "cpus": {6, 7}, "metric": "cycles_per_byte"},
+    "i9": {"files": ["single/desktop-nixos.tsv"], "host": "desktop-nixos", "cpus": None, "metric": "ns_per_message"},
 }
 # The paper reports one digest per family. The others differ only in IV
 # and output length; `spread` below measures how little that changes.
@@ -152,8 +158,21 @@ def main():
             "reps": int(header["method"].split()[0]),
             "clock_ghz": float(np.median(np.concatenate(clocks))),
             "go_clock_ghz": go_clock,
+            # The median clock of each implementation at each length, all
+            # digests together: on the M6 it depends on the code.
+            "clock_by_impl": {
+                i: {
+                    str(length): float(np.median(np.concatenate([
+                        s[k]["cycles_per_byte"] / s[k]["ns_per_byte"]
+                        for k in s if k[1] == length and k[2] == i
+                    ])))
+                    for length in LENGTHS
+                }
+                for i in sorted({k[2] for k in s})
+            },
             "implementations": sorted({k[2] for k in s}),
         }
+        metric = spec["metric"]
         numbers["cells"][m] = {}
         numbers["best"][m] = {}
         numbers["geomean"][m] = {}
@@ -165,17 +184,21 @@ def main():
                 here = {i: s[(digest, length, i)] for (d, l, i) in s if d == digest and l == length}
                 cells[str(length)] = {i: cell(v, length) for i, v in here.items()}
                 others = {i: v for i, v in here.items() if is_other(i)}
-                name = min(others, key=lambda i: np.median(others[i]["ns_per_message"]))
+                name = min(others, key=lambda i: np.median(others[i][metric]))
                 second = min(
                     (i for i in others if i != name),
-                    key=lambda i: np.median(others[i]["ns_per_message"]),
+                    key=lambda i: np.median(others[i][metric]),
                 )
                 best[str(length)] = {
                     "name": name,
                     "second": second,
-                    **ratio(others[name]["ns_per_message"], here["shimeji"]["ns_per_message"]),
+                    **ratio(others[name][metric], here["shimeji"][metric]),
                     "close": False,
-                    "vs_kisa": ratio(here["kisa-ref"]["ns_per_message"], here["shimeji"]["ns_per_message"]),
+                    "vs_kisa": ratio(here["kisa-ref"][metric], here["shimeji"][metric]),
+                    # The same speedup in time, with the clock each ran at.
+                    "time_ratio": float(
+                        np.median(others[name]["ns_per_message"]) / np.median(here["shimeji"]["ns_per_message"])
+                    ),
                 }
                 b = best[str(length)]
                 b["close"] = abs(b["ratio"] - 1) < CLOSE
@@ -192,12 +215,34 @@ def main():
                 logs = []
                 for length in LENGTHS:
                     here = {i: v for (dd, l, i), v in s.items() if dd == d and l == length}
-                    t = {i: np.median(v["ns_per_message"]) for i, v in here.items()}
+                    t = {i: np.median(v[metric]) for i, v in here.items()}
                     fastest = min(t[i] for i in t if is_other(i))
                     logs.append(math.log(fastest / t["shimeji"]))
                 spread[d] = math.exp(sum(logs) / len(logs))
             numbers["spread"][m][fam] = spread
 
+    # Each batched entry against KISA's portable C, the fastest other
+    # implementation on the M6, and against shimeji's one-message digest,
+    # per message.
+    numbers["batch"] = {}
+    for m, s in raw.items():
+        metric = MACHINES[m]["metric"]
+        numbers["batch"][m] = {}
+        for fam, digest in DIGESTS.items():
+            names = sorted({i for (d, l, i) in s if d == digest and i.startswith("shimeji-batch")})
+            if names:
+                numbers["batch"][m][fam] = {
+                    str(length): {
+                        i: {
+                            "vs_kisa": ratio(s[(digest, length, "kisa-ref")][metric], s[(digest, length, i)][metric]),
+                            "vs_shimeji": ratio(s[(digest, length, "shimeji")][metric], s[(digest, length, i)][metric]),
+                        }
+                        for i in names
+                    }
+                    for length in LENGTHS
+                }
+
+    numbers["ksphincs"] = ksphincs()
     numbers["barrier"] = barrier()
     # The known-answer vectors tests/kat.rs checks.
     kat = {
@@ -233,6 +278,34 @@ def derived(numbers):
                 }
                 for i, c in cells.items()
             }
+    return out
+
+
+def ksphincs():
+    """K-SPHINCS+ on the M6, from results/ksphincs/altar.tsv: for each
+    parameter set and operation, the median cycles and time of every
+    instance (provider and framework), and the speedup of each shimeji
+    instance over KISA's C with one message per call, in cycles."""
+    spec = MACHINES["m6"]
+    header, rows = read(RESULTS / "ksphincs" / "altar.tsv", spec["cpus"])
+    _, all_rows = read(RESULTS / "ksphincs" / "altar.tsv")
+    cells = defaultdict(lambda: defaultdict(list))
+    for r in rows:
+        k = (r["params"], r["operation"], f'{r["hash"]}/{r["framework"]}')
+        cells[k]["cyc"].append(float(r["cycles_per_op"]))
+        cells[k]["ns"].append(float(r["ns_per_op"]))
+        cells[k]["ins"].append(float(r["instructions_per_op"]))
+    cells = {k: {c: np.array(v) for c, v in s.items()} for k, s in cells.items()}
+    out = {"header": header, "repetitions": len(rows), "repetitions_all": len(all_rows), "sets": {}}
+    for (params, op, inst), s in sorted(cells.items()):
+        o = out["sets"].setdefault(params, {}).setdefault(op, {"cells": {}, "vs_kisa": {}})
+        o["cells"][inst] = {c: float(np.median(v)) for c, v in s.items()}
+    for params, ops in out["sets"].items():
+        for op, o in ops.items():
+            base = cells[(params, op, "kisa-ref/x1")]["cyc"]
+            for inst in sorted(o["cells"]):
+                if inst.startswith("shimeji"):
+                    o["vs_kisa"][inst] = ratio(base, cells[(params, op, inst)]["cyc"])
     return out
 
 

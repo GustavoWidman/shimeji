@@ -47,10 +47,19 @@
 } else { cell(m, fam, len, imp).cyc }
 #let ipb(m, fam, len, imp) = cell(m, fam, len, imp).ins
 #let ipc(m, fam, len, imp) = cell(m, fam, len, imp).ipc
-// Time of `other` over time of `imp`: how many times faster `imp` is.
-#let speedup(m, fam, len, imp, other) = ns(m, fam, len, other) / ns(m, fam, len, imp)
+// How many times faster `imp` is than `other`: a ratio of cycles, which on
+// the i9 are time at its fixed clock and on the M6 the counters'.
+#let speedup(m, fam, len, imp, other) = cpb(m, fam, len, other) / cpb(m, fam, len, imp)
 #let best(m, fam, len) = n.best.at(m).at(fam).at(str(len))
 #let geo(m, fam) = n.geomean.at(m).at(fam)
+// A batched entry's speedup per message over KISA's C (`vs_kisa`) or over
+// shimeji's one-message digest (`vs_shimeji`), with its interval.
+#let batch(m, fam, len, imp, vs) = n.batch.at(m).at(fam).at(str(len)).at(imp).at(vs)
+// K-SPHINCS+ signing with shimeji's batches over KISA's C, in cycles: the
+// lowest and highest over the parameter sets.
+#let ks-sign = ("128f", "128s", "192f", "192s", "256f", "256s").map(s => n.ksphincs.sets.at(s).sign.vs_kisa.at("shimeji-batch/x4").ratio)
+// Its geometric mean over the lengths.
+#let batch-geo(m, fam, imp, vs) = calc.exp(lengths.map(l => calc.ln(batch(m, fam, l, imp, vs).ratio)).sum() / lengths.len())
 // Per block and per step at 1 MiB, from the counters.
 #let per(m, fam, imp) = n.derived.at(m).at(fam).at(imp)
 
@@ -79,6 +88,8 @@
   "shimeji-portable": "shimeji, portable",
   "shimeji-ssse3": "shimeji, SSSE3",
   "shimeji-avx2": "shimeji, AVX2",
+  "shimeji-batch": "shimeji batch",
+  "shimeji-batch-xar": "shimeji batch, XAR",
   "kisa-ref": "KISA C",
   "kisa-neon": "KISA NEON",
   "kisa-sse2": "KISA SSE2",

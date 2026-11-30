@@ -2,7 +2,7 @@
 
 = Hashing one message <impl>
 
-shimeji's single-message path has one compression function, written in Rust and generic over the type of a sub-message, and we build it in four variants. The portable variant runs on every target. On AArch64, the hybrid variant runs the steps of the same function in general-purpose registers and keeps its message schedule in NEON registers. On x86-64, two kernels written with intrinsics, one for SSSE3 and one for AVX2, keep the state in vector registers. `digest` and the streaming hasher use the hybrid variant on little-endian AArch64 and the fastest kernel the CPU supports on x86-64. When we give retired instructions per block, they come from the hardware counters on 1 MiB messages; when we count instructions in the code itself (static counts), they come from the disassembly of the release build.
+shimeji's single-message path has one compression function, written in Rust and generic over the type of a word and the type of a sub-message, and we build it in four variants. The portable variant runs on every target. On AArch64, the hybrid variant runs the steps of the same function in general-purpose registers and keeps its message schedule in NEON registers. On x86-64, two kernels written with intrinsics, one for SSSE3 and one for AVX2, keep the state in vector registers. `digest` and the streaming hasher use the hybrid variant on little-endian AArch64 and the fastest kernel the CPU supports on x86-64. When we give retired instructions per block, they come from the hardware counters on 1 MiB messages; when we count instructions in the code itself (static counts), they come from the disassembly of the release build.
 
 == The portable variant <portable>
 

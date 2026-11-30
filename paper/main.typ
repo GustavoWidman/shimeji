@@ -47,5 +47,8 @@
 #include "sections/lsh.typ"
 #include "sections/related.typ"
 #include "sections/implementation.typ"
+#include "sections/batch.typ"
 #include "sections/method.typ"
 #include "sections/results.typ"
+#include "sections/batch_results.typ"
+#include "sections/ksphincs.typ"
