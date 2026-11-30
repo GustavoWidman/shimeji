@@ -9,5 +9,9 @@ publish = false
 [dependencies]
 shimeji = { path = ".." }
 
+[dev-dependencies]
+aes = "0.8"
+sha2 = "0.10"
+
 [build-dependencies]
 cc = { version = "1", features = ["parallel"] }
