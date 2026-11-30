@@ -57,12 +57,14 @@ fn vectors(file: &str) -> Vec<Vector> {
     out
 }
 
-/// The paths that hash one digest: `digest` and the streaming hasher fed one
-/// piece per `update` call.
+/// The paths that hash one digest: `digest`, the streaming hasher fed one
+/// piece per `update` call, and `digest_batch`.
 struct Paths {
     block: usize,
     digest: fn(&[u8]) -> Vec<u8>,
     stream: fn(&[&[u8]]) -> Vec<u8>,
+    batch: fn(&[&[u8]]) -> Vec<Vec<u8>>,
+    lanes: usize,
 }
 
 macro_rules! paths {
@@ -77,6 +79,11 @@ macro_rules! paths {
                 }
                 hasher.finalize().to_vec()
             },
+            batch: |messages| {
+                let batch: [&[u8]; $family::LANES] = messages.try_into().unwrap();
+                <$hasher>::digest_batch(batch).map(|d| d.to_vec()).to_vec()
+            },
+            lanes: $family::LANES,
         }
     };
 }
@@ -155,6 +162,34 @@ fn check(file: &str, expected: usize) {
                 "{} on {len} bytes in updates cut at {cuts:?} (KAT_SEED={seed:#x})",
                 v.name
             );
+        }
+    }
+    check_batched(&vectors);
+}
+
+fn check_batched(vectors: &[Vector]) {
+    for (i, v) in vectors.iter().enumerate() {
+        let Paths { batch, lanes, .. } = paths(&v.name);
+        let same: Vec<&Vector> = vec![v; lanes];
+        let consecutive: Vec<&Vector> = (0..lanes)
+            .map(|k| &vectors[(i + k) % vectors.len()])
+            .take_while(|w| w.name == v.name)
+            .collect();
+        for group in [same, consecutive] {
+            if group.len() < lanes {
+                continue;
+            }
+            let messages: Vec<&[u8]> = group.iter().map(|w| w.message.as_slice()).collect();
+            let digests = batch(&messages);
+            for (k, w) in group.iter().enumerate() {
+                assert_eq!(
+                    digests[k],
+                    w.digest,
+                    "{} on {} bytes in lane {k} of a batch",
+                    w.name,
+                    w.message.len()
+                );
+            }
         }
     }
 }
