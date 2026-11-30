@@ -8,6 +8,8 @@ cargo test -p harness --release                    # differential test
 cargo run -p harness --release -- bench            # writes results/<host>-<time>.tsv
 cargo run -p harness --release -- summary results/<file>.tsv
 cargo run -p harness --release -- footprint        # state and stack bytes
+cargo run -p harness --release -- ksphincs         # writes results/<host>-ksphincs-<time>.tsv
+cargo run -p harness --release -- ksphincs-summary results/<file>.tsv
 ```
 
 ## implementations
@@ -202,3 +204,35 @@ pattern just before the call, and the deepest word that lost the pattern
 marks the peak, the most of 32 runs. the stack of calling an empty function
 the same way is subtracted. `paper/analysis/footprint.py`
 runs it in several processes and keeps the largest stack of each path.
+
+## k-sphincs+
+
+`ksphincs` times key generation, signing and verification of the SPHINCS+
+and K-SPHINCS+ instances of the `ksphincs` crate (`ksphincs/readme.md`):
+every parameter set, framework (`x1`, `x4`, `x8`) and hash (`sha2`,
+`kisa-ref`, `shimeji`, `shimeji-batch`). `--hash`, `--framework`,
+`--params` and `--op` (`keygen`, `sign`, `verify`) take comma-separated
+lists and default to all; `--reps` (20), `--min-time-ms` (20), `--cpu` and
+`--out` are those of `bench`.
+
+all instances of a parameter set derive their keys from the same seed and
+sign the same 32-byte message with the same optrand, so the K-SPHINCS+
+instances compute the same signatures. key generation times
+`crypto_sign_seed_keypair`, signing `crypto_sign_signature` and
+verification `crypto_sign_verify`. as in `bench`, the run warms up for
+500 ms, each operation of each instance is calibrated to a loop of at
+least the minimum time and at least one call (one 128s signature takes
+longer), the instances of a parameter set alternate their order every
+repetition, and the thread is placed and its counters read the same way.
+
+each repetition is one row: hash, framework, parameter set, operation,
+repetition, calls in the loop, nanoseconds, cycles and retired
+instructions per operation, CPU, host. the header records what `bench`'s
+does, the construction, the SPHINCS+ commit and the flags of the C code.
+
+`ksphincs-summary` prints, per parameter set, operation, hash and
+framework, the median time in milliseconds with a 95% bootstrap interval,
+the median millions of cycles and instructions, and the speedup over
+`--baseline`, `kisa-ref/x1` by default: KISA's C in the one-message
+reference code, the baseline of the K-SPHINCS+ literature. `--cpus` is as
+in `summary`.
