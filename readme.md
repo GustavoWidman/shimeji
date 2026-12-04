@@ -14,9 +14,9 @@ The paper is [fast_lsh_256_and_lsh_512_in_pure_rust_on_arm_and_x86.pdf](fast_lsh
 LSH is a family of wide-pipe Merkle–Damgård hash functions. Korean
 cryptography uses it where other standards use SHA-2, in PBKDF2 and in the
 hash-based signature schemes K-XMSS, K-SPHINCS+ and K-LMS. Its optimized
-implementations are written in C (KISA's reference code), C++ (Crypto++), Go
-(go-krypto) and Mojo (mcrypto). The Rust implementations, among them the
-allcrypt and lsh256 crates, are portable code without SIMD.
+implementations include KISA's reference code in C, Crypto++ in C++ and
+go-krypto in Go. The Rust implementations, among them the allcrypt and
+lsh256 crates, are portable code without SIMD.
 
 shimeji implements both functions and all six digest lengths in Rust, with a
 compression function for each kind of CPU:
