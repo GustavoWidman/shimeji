@@ -1,27 +1,39 @@
-# M6 runs with batches, 2026-12-07
+# runs with batches, 2026-12-07
 
-the measurements the paper reports for the M6: every implementation of the
-one-message runs in `../single/`, plus mcrypto and the batches of shimeji
-and mcrypto, taken at commit 243780b with rustc 1.102.0-nightly
-(2026-11-12), clang 21.1.8 and Mojo 1.0.0. `altar.tsv` has one row per
-repetition and a header with the host, compiler versions and every flag;
-`altar-summary.txt` is `harness summary` of it.
+the measurements the paper reports: every implementation of the one-message
+runs in `../single/`, plus mcrypto and the batches of shimeji and mcrypto,
+taken at commit 243780b with rustc 1.102.0-nightly (2026-11-12), clang
+21.1.8 and Mojo 1.0.0. each `.tsv` has one row per repetition and a header
+with the host, compiler versions and every flag; each `-summary.txt` is
+`harness summary` of it.
 
+- `desktop-nixos.tsv`: Intel Core i9-13900K, NixOS. `shimeji-bench-mode on`
+  (turbo off, every core at its 3.0 GHz base clock, performance governor,
+  IRQs moved off CPUs 8-15), harness pinned to CPU 8, which the kernel keeps
+  out of scheduling, timer ticks and RCU callbacks (`isolcpus`, `nohz_full`,
+  `rcu_nocbs` on CPUs 8-15). command: `harness bench --cpu 8 --reps 30`.
+  23,310 repetitions, all on CPU 8.
 - `altar.tsv`: Apple M6, macOS. the thread runs at QoS user-interactive and
   records the core of every repetition; the summary keeps the repetitions on
   the two Super cores (6 and 7), 14,728 of 15,120. command: `harness bench
   --reps 30`, summary with `--cpus 6,7`.
-- `shimeji-batch` is `digest_batch` with `shl` and `sri` (four LSH-256 or
-  two LSH-512 messages per call), and `shimeji-batch-xar` the LSH-512 batch
-  with `xar`. `mcrypto` is mcrypto's one-message LSH, and `mcrypto-batch`
-  its `lsh256_two_into`, two LSH-256 messages per call. each row of a
-  batched entry is time and counts per message.
+- `shimeji-batch` is `digest_batch`: four LSH-256 or two LSH-512 messages
+  per call with `shl` and `sri` on the M6, eight or four with AVX2 on the
+  i9. `shimeji-batch-xar` is the M6's LSH-512 batch with `xar`. `mcrypto`
+  is mcrypto's one-message LSH, and `mcrypto-batch` its `lsh256_two_into`,
+  two LSH-256 messages per call. each row of a batched entry is time and
+  counts per message.
 - before timing each digest and length, the benchmark checked that every
   implementation's digests of the messages it timed equal those of
   shimeji's portable code.
 
-cycles divided by nanoseconds gives the clock each repetition ran at. the
-M6 sets its clock itself: the median is 4.23 to 4.30 GHz for every
-implementation but `mcrypto-batch` (4.53 GHz), while single repetitions ran
-as low as 2.7 GHz. the paper therefore compares implementations on the M6
-by the cycles its counters report.
+cycles divided by nanoseconds gives the clock each repetition ran at. on
+desktop-nixos the median is 3.00 GHz for every implementation and length
+except go-krypto's, whose loop runs inside the Go runtime: at 16 to 4096
+bytes its median falls to 2.3 to 2.9 GHz, because the timed thread spends
+part of the loop off the CPU while the cycle counter counts only that
+thread, and at 1 MiB it is 2.99 GHz. the M6 sets its clock itself: the
+median is 4.23 to 4.30 GHz for every implementation but `mcrypto-batch`
+(4.53 GHz), while single repetitions ran as low as 2.7 GHz. the paper
+therefore compares implementations on the M6 by the cycles its counters
+report.
