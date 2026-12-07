@@ -86,6 +86,12 @@ providers, which compute the hashes (`c/provider.h`):
   so that these instances are SPHINCS+-SHA2;
 - `kisa-ref`: LSH from KISA's portable C code (`refs/kisa/*/ref`), the
   baseline of the K-SPHINCS+ papers;
+- `kisa-simd`: LSH from KISA's SIMD code, one message per call: LSH-256
+  from its SSSE3 code (`refs/kisa/lsh256/ssse3`) and LSH-512 from its
+  AVX2 code (`refs/kisa/lsh512/avx2`), the fastest of KISA's variants of
+  each on an i9-13900K (`results/single/desktop-nixos.tsv`). built for
+  x86-64 only, and its instances are listed only on CPUs with AVX2, which
+  also have SSSE3;
 - `shimeji`: LSH from shimeji, one message per call;
 - `shimeji-batch`: the messages of one `thashx4` or `thashx8` call in
   SIMD lanes, through shimeji's `finalize_batch` on the state that
@@ -103,7 +109,12 @@ at the top of a tree or at the end of a WOTS+ public key's chains.
 `c/` holds the hash layer, written once over a provider: `hash.c`
 (`initialize_hash_function`, PRF, PRF_msg, H_msg), `thash.c` and
 `thashx.c`, and `params.h` and `context.h`, which replace the reference
-ones to prefix the symbols and to keep each provider's states. `src/`
-lists the instances with safe key generation, signing and verification,
-exports the shimeji providers to C, and hands signing its optrand through
-the reference code's `randombytes`.
+ones to prefix the symbols and to keep each provider's states. the two
+KISA providers are `provider_kisa.c`, compiled once for each, next to the
+`lsh.h` of its variants of KISA's code, one file for both families. a
+state holds KISA's context, which the provider copies to the stack for
+every call: the SIMD contexts want 32-byte alignment, which a state does
+not have. `src/` lists the instances that this CPU runs with safe key
+generation, signing and verification, exports the shimeji providers to
+C, and hands signing its optrand through the reference code's
+`randombytes`.
