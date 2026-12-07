@@ -6,8 +6,10 @@
 //! ```
 //!
 //! `digest_batch` hashes several independent messages at once, one per lane
-//! of a NEON register on aarch64: [`lsh256::LANES`], 4, for LSH-256 and
-//! [`lsh512::LANES`], 2, for LSH-512. Other targets hash them one by one.
+//! of a SIMD register: [`lsh256::LANES`] for LSH-256 and [`lsh512::LANES`]
+//! for LSH-512, 4 and 2 in a NEON register on aarch64, 8 and 4 in an AVX2
+//! register on x86-64. x86-64 CPUs without AVX2, and other targets, hash
+//! them one by one.
 //!
 //! ```
 //! use shimeji::{Lsh256_256, lsh256};
