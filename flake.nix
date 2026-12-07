@@ -61,6 +61,16 @@
                 patches = [ ./harness/c/digestpp-rotate.patch ];
               };
             }
+            {
+              name = "MCRYPTO_SRC";
+              value = pkgs.fetchFromGitHub {
+                name = "mcrypto-7c5ba024e0aacd61ca22a5e3f6c15dfbad0c71eb";
+                owner = "aelxtpt";
+                repo = "mcrypto";
+                rev = "7c5ba024e0aacd61ca22a5e3f6c15dfbad0c71eb";
+                hash = "sha256-6Zt3iRDCCqZ31sJ/zTce3kH509TFIYIl1H9rM/wDK60=";
+              };
+            }
           ]
           ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin {
             name = "MACOSX_DEPLOYMENT_TARGET";
