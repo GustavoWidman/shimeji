@@ -14,6 +14,19 @@ pub(crate) const LSH256: Implementation = Implementation {
     available: runs_in_simd,
 };
 
+#[cfg(target_arch = "x86_64")]
+pub(crate) const LSH512: Implementation = Implementation {
+    name: "shimeji-batch",
+    family: Family::Lsh512,
+    digest_lengths: Family::Lsh512.digest_lengths(),
+    call: Call::Batch {
+        lanes: lsh512::LANES,
+        hash: lsh512,
+    },
+    available: runs_in_simd,
+};
+
+#[cfg(target_arch = "aarch64")]
 pub(crate) const LSH512_SHIFT: Implementation = Implementation {
     name: "shimeji-batch",
     family: Family::Lsh512,
@@ -37,8 +50,16 @@ pub(crate) const LSH512_XAR: Implementation = Implementation {
     available: runs_in_simd,
 };
 
+#[cfg(target_arch = "aarch64")]
 fn runs_in_simd() -> bool {
     true
+}
+
+/// `digest_batch` hashes in AVX2 lanes when the CPU has AVX2, and one message
+/// at a time otherwise.
+#[cfg(target_arch = "x86_64")]
+fn runs_in_simd() -> bool {
+    is_x86_feature_detected!("avx2")
 }
 
 fn split<const L: usize>(messages: &[u8]) -> [&[u8]; L] {
@@ -70,6 +91,9 @@ macro_rules! lsh512 {
     };
 }
 
+#[cfg(target_arch = "aarch64")]
 lsh512!(lsh512_shift, digest_batch_shift);
+#[cfg(target_arch = "x86_64")]
+lsh512!(lsh512, digest_batch);
 #[cfg(target_feature = "sha3")]
 lsh512!(lsh512_xar, digest_batch);

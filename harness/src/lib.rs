@@ -23,10 +23,13 @@ macro_rules! shimeji_hash {
 }
 
 mod allcrypt;
-#[cfg(all(
-    target_arch = "aarch64",
-    target_feature = "neon",
-    target_endian = "little"
+#[cfg(any(
+    all(
+        target_arch = "aarch64",
+        target_feature = "neon",
+        target_endian = "little"
+    ),
+    target_arch = "x86_64"
 ))]
 mod batch;
 mod cryptopp;
@@ -184,6 +187,10 @@ pub static IMPLEMENTATIONS: &[Implementation] = &[
     x86::AVX2_256,
     #[cfg(target_arch = "x86_64")]
     x86::AVX2_512,
+    #[cfg(target_arch = "x86_64")]
+    batch::LSH256,
+    #[cfg(target_arch = "x86_64")]
+    batch::LSH512,
     #[cfg(all(
         target_arch = "aarch64",
         target_feature = "neon",
