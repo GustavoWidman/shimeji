@@ -256,7 +256,10 @@ runs it in several processes and keeps the largest stack of each path.
 `ksphincs` times key generation, signing and verification of the SPHINCS+
 and K-SPHINCS+ instances of the `ksphincs` crate (`ksphincs/readme.md`):
 every parameter set, framework (`x1`, `x4`, `x8`) and hash (`sha2`,
-`kisa-ref`, `shimeji`, `shimeji-batch`). `--hash`, `--framework`,
+`kisa-ref`, `kisa-simd`, `shimeji`, `shimeji-batch`) that the CPU runs.
+`kisa-simd`, KISA's SSSE3 LSH-256 and AVX2 LSH-512, the fastest of KISA's
+variants of each on an i9-13900K, exists only on x86_64 CPUs with AVX2, in
+every framework, as `kisa-ref` does everywhere. `--hash`, `--framework`,
 `--params` and `--op` (`keygen`, `sign`, `verify`) take comma-separated
 lists and default to all; `--reps` (20), `--min-time-ms` (20), `--cpu` and
 `--out` are those of `bench`. the `shimeji-batch` instances are timed only
@@ -284,5 +287,8 @@ does, the construction, the SPHINCS+ commit and the flags of the C code.
 framework, the median time in milliseconds with a 95% bootstrap interval,
 the median millions of cycles and instructions, and the speedup over
 `--baseline`, `kisa-ref/x1` by default: KISA's C in the one-message
-reference code, the baseline of the K-SPHINCS+ literature. `--cpus` is as
-in `summary`.
+reference code, the baseline of the K-SPHINCS+ literature. a second
+speedup, `fastest KISA`, with its own interval, is over the parameter set
+and operation's fastest KISA series, `kisa-ref` or `kisa-simd` in any
+framework, so that x86_64 CPUs with AVX2 compare against KISA's fastest
+code. `--cpus` is as in `summary`.
