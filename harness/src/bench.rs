@@ -204,7 +204,11 @@ fn agrees(imp: &Implementation, digest: Digest, messages: &[u8]) -> Result<(), S
     let mut got = vec![0u8; want.len()];
     imp.hash(messages, &mut got);
     let mut paths = vec![("hash", got)];
-    if let Call::Single { repeat: Some(repeat), .. } = imp.call {
+    if let Call::Single {
+        repeat: Some(repeat),
+        ..
+    } = imp.call
+    {
         let mut got = vec![0u8; want.len()];
         repeat(messages, &mut got, 1);
         paths.push(("repeat", got));
