@@ -263,7 +263,10 @@ def main():
     # (vs_kisa), KISA's fastest variant (vs_kisa_best), the fastest
     # one-message implementation of any project (vs_best), its own
     # project's one-message entry (vs_single) and shimeji's (vs_shimeji);
-    # the ratios over a chosen entry name it. batch_geomean holds each
+    # the ratios over a chosen entry name it. shimeji counts once in
+    # vs_best, as `shimeji`, which runs its fastest code path: the entries
+    # that force one path time the same kernel on that path, and the
+    # fastest of two equal series is noise. batch_geomean holds each
     # ratio's geometric mean over the lengths.
     numbers["batch"] = {}
     numbers["batch_geomean"] = {}
@@ -279,7 +282,7 @@ def main():
             for length in LENGTHS:
                 t = {i: v[metric] for (d, l, i), v in s.items() if d == digest and l == length}
                 kisa = min((i for i in t if i.startswith("kisa")), key=lambda i: np.median(t[i]))
-                fastest = min((i for i in t if not is_batched(i)), key=lambda i: np.median(t[i]))
+                fastest = min((i for i in t if i == "shimeji" or is_other(i)), key=lambda i: np.median(t[i]))
                 batch[str(length)] = {
                     i: {
                         "vs_kisa": ratio(t["kisa-ref"], t[i]),
