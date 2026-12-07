@@ -1,7 +1,10 @@
 /*
- * The kisa provider: LSH-256-256 and LSH-512-512 from KISA's portable C code
- * (refs/kisa/lsh256/ref and lsh512/ref), whose functions the build renames
- * to kspx_kisa_lsh256_init and so on. A state holds KISA's context; finish
+ * The KISA providers: LSH-256-256 and LSH-512-512 from a variant of KISA's
+ * code for each, its portable C code (refs/kisa/lsh256/ref and lsh512/ref)
+ * for the kisa provider. The build compiles this file once per provider, next
+ * to the lsh.h of the provider's variants, which defines both contexts, with
+ * KSPX_HASH set to the provider, and renames KISA's functions to
+ * kspx_<provider>_lsh256_init and so on. A state holds KISA's context; finish
  * copies it, and finish_lanes hashes one input after another.
  */
 #include <stddef.h>
@@ -9,31 +12,26 @@
 #include <string.h>
 
 #include "lsh.h"
-
-#define KSPX_HASH kisa
 #include "provider.h"
-
-lsh_err kspx_kisa_lsh256_init(struct LSH256_Context *ctx,
-                              const lsh_type algtype);
-lsh_err kspx_kisa_lsh256_update(struct LSH256_Context *ctx, const lsh_u8 *data,
-                                size_t databitlen);
-lsh_err kspx_kisa_lsh256_final(struct LSH256_Context *ctx, lsh_u8 *hashval);
-lsh_err kspx_kisa_lsh512_init(struct LSH512_Context *ctx,
-                              const lsh_type algtype);
-lsh_err kspx_kisa_lsh512_update(struct LSH512_Context *ctx, const lsh_u8 *data,
-                                size_t databitlen);
-lsh_err kspx_kisa_lsh512_final(struct LSH512_Context *ctx, lsh_u8 *hashval);
 
 _Static_assert(sizeof(struct LSH256_Context) <= sizeof(kspx_h256),
                "KISA's LSH-256 context fits a kspx_h256");
 _Static_assert(sizeof(struct LSH512_Context) <= sizeof(kspx_h512),
                "KISA's LSH-512 context fits a kspx_h512");
 
-#define PROVIDER(h, context, kisa, algtype, digest_bytes)                      \
+/* KISA's function f of family lsh256 or lsh512, as the build renames it. */
+#define KISA(family, f) KSPX_PROVIDED(family##_##f)
+
+#define PROVIDER(h, context, family, algtype, digest_bytes)                    \
+    lsh_err KISA(family, init)(context *ctx, const lsh_type type);             \
+    lsh_err KISA(family, update)(context *ctx, const lsh_u8 *data,             \
+                                 size_t databitlen);                           \
+    lsh_err KISA(family, final)(context *ctx, lsh_u8 *hashval);                \
+                                                                               \
     void h##_init(kspx_##h *state)                                             \
     {                                                                          \
         context ctx;                                                           \
-        kisa##_init(&ctx, algtype);                                            \
+        KISA(family, init)(&ctx, algtype);                                     \
         memcpy(state, &ctx, sizeof ctx);                                       \
     }                                                                          \
                                                                                \
@@ -41,7 +39,7 @@ _Static_assert(sizeof(struct LSH512_Context) <= sizeof(kspx_h512),
     {                                                                          \
         context ctx;                                                           \
         memcpy(&ctx, state, sizeof ctx);                                       \
-        kisa##_update(&ctx, in, 8 * len);                                      \
+        KISA(family, update)(&ctx, in, 8 * len);                               \
         memcpy(state, &ctx, sizeof ctx);                                       \
     }                                                                          \
                                                                                \
@@ -50,7 +48,7 @@ _Static_assert(sizeof(struct LSH512_Context) <= sizeof(kspx_h512),
         context ctx;                                                           \
         uint8_t digest[digest_bytes];                                          \
         memcpy(&ctx, state, sizeof ctx);                                       \
-        kisa##_final(&ctx, digest);                                            \
+        KISA(family, final)(&ctx, digest);                                     \
         memcpy(out, digest, outlen);                                           \
     }                                                                          \
                                                                                \
@@ -60,8 +58,8 @@ _Static_assert(sizeof(struct LSH512_Context) <= sizeof(kspx_h512),
         context ctx;                                                           \
         uint8_t digest[digest_bytes];                                          \
         memcpy(&ctx, state, sizeof ctx);                                       \
-        kisa##_update(&ctx, in, 8 * len);                                      \
-        kisa##_final(&ctx, digest);                                            \
+        KISA(family, update)(&ctx, in, 8 * len);                               \
+        KISA(family, final)(&ctx, digest);                                     \
         memcpy(out, digest, outlen);                                           \
     }                                                                          \
                                                                                \
@@ -75,5 +73,5 @@ _Static_assert(sizeof(struct LSH512_Context) <= sizeof(kspx_h512),
         }                                                                      \
     }
 
-PROVIDER(h256, struct LSH256_Context, kspx_kisa_lsh256, LSH_TYPE_256_256, 32)
-PROVIDER(h512, struct LSH512_Context, kspx_kisa_lsh512, LSH_TYPE_512_512, 64)
+PROVIDER(h256, struct LSH256_Context, lsh256, LSH_TYPE_256_256, 32)
+PROVIDER(h512, struct LSH512_Context, lsh512, LSH_TYPE_512_512, 64)

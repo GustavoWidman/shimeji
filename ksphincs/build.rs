@@ -108,6 +108,16 @@ struct Provider {
     blocks: (usize, usize),
     /// Built only into frameworks that hash several messages per call.
     lanes_only: bool,
+    /// The KISA code it calls, if it is a KISA provider.
+    kisa: Option<Kisa>,
+}
+
+/// The code of a KISA provider: for each of LSH-256 and LSH-512, one of
+/// KISA's variants, its directory under `refs/kisa/lsh256/` or
+/// `refs/kisa/lsh512/`, and the flags it is compiled with besides `CFLAGS`.
+struct Kisa {
+    lsh256: (&'static str, &'static [&'static str]),
+    lsh512: (&'static str, &'static [&'static str]),
 }
 
 const PROVIDERS: &[Provider] = &[
@@ -116,24 +126,31 @@ const PROVIDERS: &[Provider] = &[
         variant: "Sha2",
         blocks: (64, 128),
         lanes_only: false,
+        kisa: None,
     },
     Provider {
         symbol: "kisa",
         variant: "KisaRef",
         blocks: (128, 256),
         lanes_only: false,
+        kisa: Some(Kisa {
+            lsh256: ("ref", &[]),
+            lsh512: ("ref", &[]),
+        }),
     },
     Provider {
         symbol: "shimeji",
         variant: "Shimeji",
         blocks: (128, 256),
         lanes_only: false,
+        kisa: None,
     },
     Provider {
         symbol: "shimeji_batch",
         variant: "ShimejiBatch",
         blocks: (128, 256),
         lanes_only: true,
+        kisa: None,
     },
 ];
 
@@ -238,7 +255,11 @@ fn main() {
     vendored.compile("ksphincs_frameworks");
     ours.compile("ksphincs_hash");
 
-    kisa(root, &c, &out, &mut info);
+    for provider in PROVIDERS {
+        if let Some(code) = &provider.kisa {
+            kisa(root, &c, &out, provider.symbol, code, &mut info);
+        }
+    }
     sha2(&spx, &c, &out, &mut info);
 
     fs::write(
@@ -321,46 +342,79 @@ fn instance(
     .unwrap();
 }
 
-/// KISA's portable LSH-256 and LSH-512, renamed as `harness/build.rs`
-/// renames them, to `kspx_kisa_lsh256_init` and so on, and the kisa provider.
-fn kisa(root: &Path, c: &Path, out: &Path, info: &mut String) {
-    let mut build = build();
-    build.warnings(false);
-    for family in ["lsh256", "lsh512"] {
+/// KISA's LSH-256 and LSH-512 in the variants that `code` names, each
+/// compiled with its flags and renamed as `harness/build.rs` renames them, to
+/// `kspx_<symbol>_lsh256_init` and so on, and the provider `symbol` over them,
+/// `c/provider_kisa.c` compiled with their `lsh.h`.
+fn kisa(root: &Path, c: &Path, out: &Path, symbol: &str, code: &Kisa, info: &mut String) {
+    let lsh256 = root.join("refs/kisa/lsh256").join(code.lsh256.0);
+    let lsh512 = root.join("refs/kisa/lsh512").join(code.lsh512.0);
+    for (family, dir, flags) in [
+        ("lsh256", &lsh256, code.lsh256.1),
+        ("lsh512", &lsh512, code.lsh512.1),
+    ] {
+        let mut build = build();
+        build.warnings(false);
+        for flag in flags {
+            build.flag(flag);
+        }
         let mut unit = String::new();
         for function in ["init", "update", "final", "digest"] {
             writeln!(
                 unit,
-                "#define {family}_{function} kspx_kisa_{family}_{function}"
+                "#define {family}_{function} kspx_{symbol}_{family}_{function}"
             )
             .unwrap();
         }
-        let source = root.join("refs/kisa").join(family).join("ref/lsh-impl.c");
-        writeln!(unit, "#include \"{}\"", source.display()).unwrap();
-        let file = out.join(format!("kspx_kisa_{family}.c"));
+        writeln!(unit, "#include \"{}\"", dir.join("lsh-impl.c").display()).unwrap();
+        let file = out.join(format!("kspx_{symbol}_{family}.c"));
         fs::write(&file, unit).unwrap();
         build.file(file);
+        writeln!(info, "cflags {symbol} {family}: {}", command_line(&build)).unwrap();
+        build.compile(&format!("ksphincs_{symbol}_{family}"));
     }
-    writeln!(info, "cflags kisa-ref: {}", command_line(&build)).unwrap();
-    build.compile("ksphincs_kisa");
 
-    // The provider includes KISA's lsh.h, which defines both contexts, from
-    // its own directory, so that no source path reaches the flags.
-    let dir = out.join("provider_kisa");
+    // The provider includes lsh.h, which defines both contexts, from its own
+    // directory, so that no source path reaches the flags; a unit there sets
+    // the provider and includes it. Each family's code is compiled with the
+    // lsh.h and lsh_def.h of its own directory, and the provider must see the
+    // contexts that both were compiled with. KISA ships the same two files
+    // for both families of a variant, and for all of its x86 variants, sse2,
+    // ssse3 and avx2, so the provider takes LSH-256's, once the build has
+    // checked that LSH-512's are the same.
+    for header in ["lsh.h", "lsh_def.h"] {
+        assert!(
+            fs::read(lsh256.join(header)).unwrap() == fs::read(lsh512.join(header)).unwrap(),
+            "{symbol}: {} and {} differ",
+            lsh256.join(header).display(),
+            lsh512.join(header).display(),
+        );
+    }
+    let dir = out.join(format!("provider_{symbol}"));
     fs::create_dir_all(&dir).unwrap();
-    let kisa = root.join("refs/kisa/lsh256/ref");
     for source in [
-        kisa.join("lsh.h"),
-        kisa.join("lsh_def.h"),
+        lsh256.join("lsh.h"),
+        lsh256.join("lsh_def.h"),
         c.join("provider.h"),
         c.join("provider_kisa.c"),
     ] {
         fs::copy(&source, dir.join(source.file_name().unwrap())).unwrap();
     }
+    let unit = dir.join(format!("kspx_provider_{symbol}.c"));
+    fs::write(
+        &unit,
+        format!("#define KSPX_HASH {symbol}\n#include \"provider_kisa.c\"\n"),
+    )
+    .unwrap();
     let mut provider = build_ours();
-    provider.file(dir.join("provider_kisa.c"));
-    writeln!(info, "cflags kisa provider: {}", command_line(&provider)).unwrap();
-    provider.compile("ksphincs_provider_kisa");
+    provider.file(unit);
+    writeln!(
+        info,
+        "cflags {symbol} provider: {}",
+        command_line(&provider)
+    )
+    .unwrap();
+    provider.compile(&format!("ksphincs_provider_{symbol}"));
 }
 
 /// The reference implementation's SHA-256 and SHA-512, with the functions
