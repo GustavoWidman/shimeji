@@ -1,6 +1,8 @@
 """Measures the release build of the harness on this machine: the state and
 peak stack that `harness footprint` reports, and the code bytes and
-instruction mix of each compression function in the binary.
+instruction mix of each compression function in the binary. mcrypto hashes
+a whole message per call and keeps no state between calls, so it has a
+stack and no state.
 
 Run from `nix develop` at the repository root, on each benchmark machine:
 
@@ -18,6 +20,7 @@ hardware counters instead.
 """
 
 import json
+import os
 import re
 import socket
 import subprocess
@@ -145,6 +148,9 @@ def main():
         "commit": run("git", "log", "-1", "--format=%H", "--", "src", "harness", "Cargo.toml", "Cargo.lock").strip(),
         "rustc": run("rustc", "--version").strip(),
         "cc": run("clang", "--version").splitlines()[0],
+        # mcrypto's compiler and source, which the dev shell pins.
+        "mojo": run("mojo", "--version").strip(),
+        "mcrypto": os.environ["MCRYPTO_SRC"],
         "footprint": comment,
         "measured": measured,
         "functions": functions,
