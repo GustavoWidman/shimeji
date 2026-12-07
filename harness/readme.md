@@ -4,7 +4,7 @@ checks that shimeji's digests equal those of other LSH implementations, and
 measures how fast each one hashes. run everything from `nix develop`.
 
 ```sh
-cargo test -p harness --release                    # differential test
+cargo test -p harness --release                    # known-answer and differential tests
 cargo run -p harness --release -- bench            # writes results/<host>-<time>.tsv
 cargo run -p harness --release -- summary results/<file>.tsv
 cargo run -p harness --release -- footprint        # state and stack bytes
@@ -133,6 +133,14 @@ disabled as slower, and `go-krypto-avx2` (or `-ssse3`, `-sse2`) for LSH-512.
 a call into Go through cgo costs tens of nanoseconds, so these entries hash in
 a loop inside Go when benchmarked (`repeat`, below). `build.rs` records the Go
 version, the go-krypto version and the build command in the result header.
+
+## known-answer test
+
+`tests/kat.rs` hashes the 735 Crypto++ test vectors in `refs/kat`
+(LSH-256-224, LSH-256-256, LSH-512-256, LSH-512-384 and LSH-512-512) with
+every registry entry that computes their digest, and requires the digest
+each vector gives. an entry that hashes several messages per call hashes
+the vector's message in every lane.
 
 ## differential test
 
