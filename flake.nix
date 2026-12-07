@@ -26,6 +26,7 @@
 
       perSystem =
         {
+          system,
           pkgs,
           lib,
           inputs',
@@ -72,6 +73,8 @@
             # from Go slices; Go 1.27 places those slices' arrays at 8-byte
             # alignment and the loads fault. Go 1.26 aligns them.
             go_1_26
+            # Mojo 1.0.0, for the Mojo code the harness compares against.
+            (callPackage ./nix/mojo.nix { })
             # paper/analysis: medians, bootstrap intervals and figures from
             # the result files.
             (python3.withPackages (ps: [
@@ -82,6 +85,12 @@
           ];
         in
         {
+          # The Mojo compiler is under the Modular Community License, the only
+          # package the shells take that nixpkgs does not consider free.
+          _module.args.pkgs = import inputs.nixpkgs {
+            inherit system;
+            config.allowUnfreePredicate = pkg: lib.getName pkg == "mojo-compiler";
+          };
           devshells.default = {
             inherit env;
             packages = [

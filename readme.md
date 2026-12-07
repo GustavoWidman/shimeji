@@ -7,39 +7,20 @@ Gustavo Wagon Widman and João Victor Wandermurem, Computer Engineering,
 Instituto de Tecnologia e Liderança (Inteli), São Paulo, Brazil. Advised by
 Bryan Kano Ferreira.
 
-The paper is [fast_lsh_256_and_lsh_512_in_pure_rust_on_arm_and_x86.pdf](fast_lsh_256_and_lsh_512_in_pure_rust_on_arm_and_x86.pdf). Its typst sources are in `paper/`.
+The paper is [PAPER.pdf](PAPER.pdf). Its typst sources are in `paper/`.
 
 ## Overview
 
 LSH is a family of wide-pipe Merkle–Damgård hash functions. Korean
 cryptography uses it where other standards use SHA-2, in PBKDF2 and in the
 hash-based signature schemes K-XMSS, K-SPHINCS+ and K-LMS. Its optimized
-implementations include KISA's reference code in C, Crypto++ in C++ and
-go-krypto in Go. The Rust implementations, among them the allcrypt and
-lsh256 crates, are portable code without SIMD.
+implementations are written in C (KISA's reference code), C++ (Crypto++) and
+Go (go-krypto). The Rust implementations, among them the allcrypt and lsh256
+crates, are portable code without SIMD.
 
-shimeji implements both functions and all six digest lengths in Rust, with a
-compression function for each kind of CPU:
-
-- On little-endian aarch64, the steps run on the integer units while NEON
-  registers hold and expand the message schedule.
-- On x86-64, the state lives in SSSE3 or AVX2 registers, in lane orders that
-  keep word permutations off the critical path of each step. The crate reads
-  the CPU's features with `cpuid` on first use and picks AVX2, then SSSE3,
-  then the portable code.
-- Elsewhere, the portable code runs.
-
-`digest_batch` hashes several messages at once, one per lane of a NEON
-register: four LSH-256 or two LSH-512 messages. When the build enables the
-SHA-3 extension, as Rust's aarch64 target for macOS does, the LSH-512 lanes
-rotate with `xar`, which also absorbs the XOR of the step constant. On other
-targets `digest_batch` hashes the messages one after another.
-
-The paper describes the implementation and measures it against eight other
-implementations in C, C++, Go and Rust on an Apple M6 and an Intel Core
-i9-13900K. It also measures K-SPHINCS+, SPHINCS+ with LSH in place of SHA-2,
-built from the SPHINCS+ reference code with LSH from KISA's C code or from
-shimeji (`ksphincs/readme.md` gives the construction).
+shimeji implements both functions and all six digest lengths in Rust. The
+paper describes the implementation and measures it against the C, C++ and Go
+code on an Apple M6 and an Intel Core i9-13900K.
 
 ## Using the crate
 
@@ -54,84 +35,44 @@ let mut hasher = Lsh512_512::new();
 hasher.update(b"a");
 hasher.update(b"bc");
 let digest: [u8; 64] = hasher.finalize();
-
-// Four LSH-256 messages at once, one per NEON lane on aarch64.
-let digests: [[u8; 32]; 4] = Lsh256_256::digest_batch([b"a".as_slice(), b"b", b"c", b"d"]);
 ```
 
 The digest length in bytes is a type parameter. `Lsh256<28>` and
 `Lsh256<32>` are LSH-256-224 and LSH-256-256, and `Lsh512<28>`, `<32>`,
 `<48>` and `<64>` are LSH-512-224, -256, -384 and -512. The aliases
-`Lsh256_224` to `Lsh512_512` name the six, and any other length fails to
-compile. The crate is `no_std` and has no dependencies.
+`Lsh256_224` to `Lsh512_512` name the six. The crate is `no_std` and has no
+dependencies.
 
 ## Testing
 
 - **Known-answer tests.** `tests/kat.rs` checks the 735 test vectors that
   Crypto++ publishes for LSH-256-224, LSH-256-256, LSH-512-256, LSH-512-384
-  and LSH-512-512. Each message is hashed in one call, in one `update`, and
-  in eight sequences of `update` calls cut at seeded random offsets, about
-  half of them within two bytes of a block boundary. `KAT_SEED` sets the
-  seed.
-- **Differential test.** The `harness` crate links the other
-  implementations into one binary: KISA's C code in each of its variants,
-  Kim et al.'s and Choi and Seo's SIMD C code, Crypto++, digestpp,
-  go-krypto, the lsh256 crate and allcrypt. `harness/tests/differential.rs`
-  hashes every length from 0 to 3000 bytes, plus lengths around 64 KiB and
-  1 MiB, at varying buffer offsets, with every implementation and code path
-  the CPU runs and all six digests, and requires the digest of shimeji's
-  portable code. LSH-512-224 has no published test vector, so this
+  and LSH-512-512. Each message is hashed in one piece and again in chunks of
+  1, 3, 127, 128, 129, 255, 256 and 257 bytes, which cross the 128-byte
+  LSH-256 and 256-byte LSH-512 block boundaries.
+- **Differential test.** `harness/` compiles KISA's reference C code once per
+  variant and links the variants into one binary: the portable code on every
+  machine, NEON on aarch64, and SSE2, SSSE3 and AVX2 on x86-64.
+  `harness/tests/differential.rs` hashes every length from 0 to 3000 bytes,
+  plus 65,535, 65,536, 65,537 bytes and 1 MiB, at varying buffer offsets,
+  with each variant the CPU supports and all six digests, and requires the
+  digest shimeji computes. LSH-512-224 has no published test vector, so this
   comparison is its check.
-- **K-SPHINCS+ tests.** `ksphincs/tests/` builds the same SPHINCS+
-  frameworks with SHA-2 and requires the official SPHINCS+-SHA2
-  known-answer checksums, then requires every LSH provider (KISA's C,
-  shimeji one message per call, shimeji's batches) to give the same keys
-  and signatures, and every signature to verify and to fail once a bit of
-  it or of the message flips. The small-signature known-answer tests run
-  with `cargo test -p ksphincs --release -- --include-ignored`.
-- **Batch tests.** `tests/batch.rs` requires every lane of `digest_batch` to
-  equal `digest`, for all six digests, at every equal length from 0 to 2048
-  bytes and in 2000 batches of random unequal lengths, with `xar` and with
-  `shl` and `sri`. The known-answer tests also hash every vector through
-  `digest_batch`.
-
-## Benchmarks
-
-`harness bench` times every implementation on every digest at message
-lengths from 16 bytes to 1 MiB. Each repetition is one loop of at least
-20 ms; the implementations alternate in ABBA order, and the thread's cycle
-and instruction counters are read around each loop. A batched entry is
-timed per message. Before it times a digest and length, the benchmark checks
-that every implementation computes the same digests of the messages it is
-about to time as shimeji's portable code. `harness summary`
-reduces a results file to medians with 95% bootstrap intervals, and
-`harness footprint` prints the state and stack each implementation uses.
-`harness/readme.md` describes each implementation's build and the method in
-detail.
-
-`results/` holds the runs the paper reports, each with a readme that gives
-the machine, its settings and the commands. `paper/analysis/analyze.py`
-turns them into the numbers and the figure the paper prints.
 
 ## Building
 
-`nix develop` opens a shell with the pinned Rust nightly toolchain, clang,
-Go 1.26, the pinned Crypto++ and digestpp sources, Python with matplotlib,
-and typst with the TeX Gyre fonts the paper is set in. The crate uses no
-nightly features, and `nix develop .#stable` opens the same shell with
-stable Rust.
+`nix develop` opens a shell with the Rust toolchain, clang, and typst with the
+TeX Gyre fonts the paper is set in. Without nix, the code needs a recent stable
+Rust toolchain and clang for the harness. The shell also has the Mojo compiler,
+which nix downloads from Modular; it is under the Modular Community License,
+which is not a free software license.
 
 ```sh
 # known-answer tests, documentation examples and the differential test
 cargo test --workspace --release
 
-# a benchmark run, and its summary
-cargo run -p harness --release -- bench --out results/run.tsv
-cargo run -p harness --release -- summary results/run.tsv
-
-# the numbers, the figure and the paper
-python3 paper/analysis/analyze.py
-paper/build.sh
+# the paper
+typst compile --root paper paper/main.typ PAPER.pdf
 
 # download the reference code and test vectors again, then check them
 # against refs/SHA256SUMS
@@ -141,19 +82,12 @@ refs/fetch.sh
 ## Repository layout
 
 ```text
-src/        the crate: the LSH construction, the parameters of LSH-256 and
-            LSH-512, and the NEON and x86-64 code
-tests/      known-answer tests and batch tests
-harness/    the other implementations, built side by side, the differential
-            test and the benchmark
-ksphincs/   K-SPHINCS+ on the SPHINCS+ reference code, with LSH from KISA or
-            from shimeji
-refs/       KISA's LSH code, Kim et al.'s SIMD code, the SPHINCS+ reference
-            code and the Crypto++ test vectors, pinned, with checksums
-results/    the benchmark runs the paper reports
-paper/      typst sources, bibliography, analysis scripts and figures
-fast_lsh_256_and_lsh_512_in_pure_rust_on_arm_and_x86.pdf
-            the compiled paper, named after its title by paper/build.sh
+src/        the crate: the LSH construction and the parameters of LSH-256 and LSH-512
+tests/      known-answer tests
+harness/    KISA's C code, built side by side, and the differential test
+refs/       KISA's LSH code and the Crypto++ test vectors, pinned, with checksums
+paper/      typst sources and bibliography of the paper
+PAPER.pdf   the compiled paper
 flake.nix   the nix development shell
 ```
 
@@ -161,10 +95,5 @@ flake.nix   the nix development shell
 
 shimeji is distributed under the MIT license, in `LICENSE`. The files in
 `refs/` keep their own terms. KISA's code is copyright 2016 NSR under the MIT
-license, Kim et al.'s code is copyright 2019 JuYoungjin under the MIT
-license, Crypto++ places its test vectors in the public domain, and the
-SPHINCS+ reference code is in the public domain and offered under CC0-1.0,
-0BSD or MIT-0. Choi and
-Seo's code has no license, so the harness downloads it at a pinned commit
-for each build instead of keeping it here. `refs/readme.md` gives the
-sources.
+license, and Crypto++ places its test vectors in the public domain.
+`refs/readme.md` gives the sources.
