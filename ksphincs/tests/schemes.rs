@@ -1,8 +1,8 @@
-//! For each parameter set: every K-SPHINCS+ instance, whichever framework and
-//! LSH provider, derives the same keys and signatures from the same seed,
-//! optrand and message, and so does every SPHINCS+-SHA2 instance; every
-//! signature verifies, and flipping one bit of the message or of the
-//! signature makes it fail.
+//! For each parameter set: every K-SPHINCS+ instance that this CPU runs,
+//! whichever framework and LSH provider, derives the same keys and signatures
+//! from the same seed, optrand and message, and so does every SPHINCS+-SHA2
+//! instance; every signature verifies, and flipping one bit of the message or
+//! of the signature makes it fail.
 
 use ksphincs::{Hash, Instance};
 
@@ -105,6 +105,15 @@ fn providers_cover_every_framework() {
         };
         assert_eq!(count(Hash::Sha2), 3);
         assert_eq!(count(Hash::KisaRef), 3);
+        #[cfg(target_arch = "x86_64")]
+        assert_eq!(
+            count(Hash::KisaSimd),
+            if is_x86_feature_detected!("ssse3") && is_x86_feature_detected!("avx2") {
+                3
+            } else {
+                0
+            }
+        );
         assert_eq!(count(Hash::Shimeji), 3);
         assert_eq!(count(Hash::ShimejiBatch), 2);
     }

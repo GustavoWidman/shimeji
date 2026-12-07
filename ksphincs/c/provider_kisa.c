@@ -1,17 +1,28 @@
 /*
  * The KISA providers: LSH-256-256 and LSH-512-512 from a variant of KISA's
- * code for each, its portable C code (refs/kisa/lsh256/ref and lsh512/ref)
- * for the kisa provider. The build compiles this file once per provider, next
- * to the lsh.h of the provider's variants, which defines both contexts, with
- * KSPX_HASH set to the provider, and renames KISA's functions to
- * kspx_<provider>_lsh256_init and so on. A state holds KISA's context; finish
- * copies it, and finish_lanes hashes one input after another.
+ * code for each: its portable C code (refs/kisa/lsh256/ref and lsh512/ref)
+ * for the kisa provider, and its SSSE3 LSH-256 (lsh256/ssse3) and AVX2
+ * LSH-512 (lsh512/avx2) for kisa_simd. The build compiles this file once per
+ * provider, next to the lsh.h of the provider's variants, which defines both
+ * contexts, with KSPX_HASH set to the provider, and renames KISA's functions
+ * to kspx_<provider>_lsh256_init and so on. A state holds KISA's context;
+ * finish copies it, and finish_lanes hashes one input after another.
+ *
+ * KISA's SIMD lsh.h aligns the contexts to 32 bytes, and the code compiled
+ * against it may move their fields with aligned vector instructions, while a
+ * state is aligned only to 8. Every function therefore works on a context on
+ * the stack, which has the context's alignment, copied from and to the state.
  */
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 
+/* KISA's SIMD lsh.h declares two functions without prototypes. */
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wstrict-prototypes"
 #include "lsh.h"
+#pragma GCC diagnostic pop
+
 #include "provider.h"
 
 _Static_assert(sizeof(struct LSH256_Context) <= sizeof(kspx_h256),

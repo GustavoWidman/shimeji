@@ -108,6 +108,8 @@ struct Provider {
     blocks: (usize, usize),
     /// Built only into frameworks that hash several messages per call.
     lanes_only: bool,
+    /// Built only for this target architecture, if any.
+    arch: Option<&'static str>,
     /// The KISA code it calls, if it is a KISA provider.
     kisa: Option<Kisa>,
 }
@@ -126,6 +128,7 @@ const PROVIDERS: &[Provider] = &[
         variant: "Sha2",
         blocks: (64, 128),
         lanes_only: false,
+        arch: None,
         kisa: None,
     },
     Provider {
@@ -133,9 +136,21 @@ const PROVIDERS: &[Provider] = &[
         variant: "KisaRef",
         blocks: (128, 256),
         lanes_only: false,
+        arch: None,
         kisa: Some(Kisa {
             lsh256: ("ref", &[]),
             lsh512: ("ref", &[]),
+        }),
+    },
+    Provider {
+        symbol: "kisa_simd",
+        variant: "KisaSimd",
+        blocks: (128, 256),
+        lanes_only: false,
+        arch: Some("x86_64"),
+        kisa: Some(Kisa {
+            lsh256: ("ssse3", &["-mssse3"]),
+            lsh512: ("avx2", &["-mavx2"]),
         }),
     },
     Provider {
@@ -143,6 +158,7 @@ const PROVIDERS: &[Provider] = &[
         variant: "Shimeji",
         blocks: (128, 256),
         lanes_only: false,
+        arch: None,
         kisa: None,
     },
     Provider {
@@ -150,6 +166,7 @@ const PROVIDERS: &[Provider] = &[
         variant: "ShimejiBatch",
         blocks: (128, 256),
         lanes_only: true,
+        arch: None,
         kisa: None,
     },
 ];
@@ -169,6 +186,11 @@ fn main() {
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let root = manifest.parent().unwrap();
     let out = PathBuf::from(env::var("OUT_DIR").unwrap());
+    let arch = env::var("CARGO_CFG_TARGET_ARCH").unwrap();
+    let providers: Vec<&Provider> = PROVIDERS
+        .iter()
+        .filter(|provider| provider.arch.is_none_or(|needs| needs == arch))
+        .collect();
     let spx = root.join("refs/sphincsplus");
     let c = manifest.join("c");
     for path in [
@@ -207,7 +229,7 @@ fn main() {
     for framework in FRAMEWORKS {
         let dir = assemble(framework, &spx, &c, &out);
         for (index, set) in SETS.iter().enumerate() {
-            for provider in PROVIDERS {
+            for provider in &providers {
                 if provider.lanes_only && framework.lanes == 1 {
                     continue;
                 }
@@ -255,7 +277,7 @@ fn main() {
     vendored.compile("ksphincs_frameworks");
     ours.compile("ksphincs_hash");
 
-    for provider in PROVIDERS {
+    for provider in &providers {
         if let Some(code) = &provider.kisa {
             kisa(root, &c, &out, provider.symbol, code, &mut info);
         }
@@ -266,7 +288,7 @@ fn main() {
         out.join("instances.rs"),
         format!(
             "unsafe extern \"C\" {{\n{externs}}}\n\n\
-             pub static INSTANCES: &[Instance] = &[\n{instances}];\n"
+             static INSTANCES: &[Instance] = &[\n{instances}];\n"
         ),
     )
     .unwrap();

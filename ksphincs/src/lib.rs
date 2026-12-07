@@ -5,7 +5,8 @@
 //! ([`Framework`]: how many messages the code hands to the hash per call) and
 //! one hash provider ([`Hash`]). The `sha2` instances are SPHINCS+-SHA2; the
 //! others are K-SPHINCS+ and produce the same keys and signatures, whichever
-//! provider computes LSH.
+//! provider computes LSH. [`instances`] lists those whose provider this CPU
+//! runs.
 
 use core::ffi::c_int;
 use std::cell::RefCell;
@@ -110,6 +111,12 @@ pub enum Hash {
     Sha2,
     /// LSH from KISA's portable C code.
     KisaRef,
+    /// LSH from KISA's SIMD code, one message per call: its SSSE3 LSH-256
+    /// and its AVX2 LSH-512, the fastest of KISA's variants for each on the
+    /// benchmarks' x86-64 machine, an i9-13900K. Built for x86-64 and
+    /// available on CPUs with AVX2, which also have SSSE3.
+    #[cfg(target_arch = "x86_64")]
+    KisaSimd,
     /// LSH from shimeji, one message per call.
     Shimeji,
     /// LSH from shimeji, the messages of a multi-message call in SIMD lanes.
@@ -121,6 +128,8 @@ impl Hash {
         match self {
             Hash::Sha2 => "sha2",
             Hash::KisaRef => "kisa-ref",
+            #[cfg(target_arch = "x86_64")]
+            Hash::KisaSimd => "kisa-simd",
             Hash::Shimeji => "shimeji",
             Hash::ShimejiBatch => "shimeji-batch",
         }
@@ -128,6 +137,19 @@ impl Hash {
 
     pub const fn is_lsh(self) -> bool {
         !matches!(self, Hash::Sha2)
+    }
+
+    /// Whether this CPU runs the provider's code: kisa-simd needs SSSE3 and
+    /// AVX2, and every other provider runs wherever it is built.
+    pub fn is_available(self) -> bool {
+        match self {
+            #[cfg(target_arch = "x86_64")]
+            Hash::KisaSimd => {
+                std::arch::is_x86_feature_detected!("ssse3")
+                    && std::arch::is_x86_feature_detected!("avx2")
+            }
+            _ => true,
+        }
     }
 }
 
@@ -177,8 +199,11 @@ pub struct Instance {
 
 include!(concat!(env!("OUT_DIR"), "/instances.rs"));
 
+/// The instances whose provider this CPU runs ([`Hash::is_available`]).
 pub fn instances() -> impl Iterator<Item = &'static Instance> {
-    INSTANCES.iter()
+    INSTANCES
+        .iter()
+        .filter(|instance| instance.hash.is_available())
 }
 
 impl Instance {
