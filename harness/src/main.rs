@@ -26,8 +26,8 @@ usage:
 
   harness footprint
 
-  Prints, for shimeji's and KISA's code paths, the bytes of a hasher's
-  state and the peak stack of hashing one message.
+  Prints, for shimeji's, KISA's and mcrypto's code paths, the bytes of a
+  hasher's state and the peak stack of hashing one message.
 
   harness ksphincs [--hash NAMES] [--framework NAMES] [--params NAMES]
                    [--op NAMES] [--reps N] [--min-time-ms MS] [--cpu N]

@@ -236,12 +236,14 @@ that migrated between core clusters.
 
 ## footprint
 
-neither shimeji nor KISA's code allocates, so a hash uses the state its
-caller keeps and the stack of the call. `footprint` prints both for
+neither shimeji's, KISA's nor mcrypto's code allocates, so a hash uses the
+state its caller keeps and the stack of the call. `footprint` prints both for
 shimeji's code paths (`digest`, the portable code, and on x86_64 the SSSE3
 and AVX2 kernels) and KISA's variants: the state is `size_of` of shimeji's
 hasher and `sizeof` of KISA's context struct, which `build.rs` exports from
-each KISA unit as `kisa_<variant>_lsh256_context_size`. the stack is
+each KISA unit as `kisa_<variant>_lsh256_context_size`. for mcrypto, which
+hashes a whole message per call and keeps no state between calls, it prints
+the stack alone. the stack is
 measured: each path hashes a 1000-byte message on a thread whose stack the
 program allocates; the thread fills the stack below its stack pointer with a
 pattern just before the call, and the deepest word that lost the pattern

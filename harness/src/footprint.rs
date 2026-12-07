@@ -1,12 +1,13 @@
-//! `harness footprint` prints the memory that shimeji's and KISA's code hold
-//! and use: the bytes of the state a caller keeps between calls, and the peak
-//! stack of hashing one message with each code path.
+//! `harness footprint` prints the memory that shimeji's, KISA's and mcrypto's
+//! code hold and use: the bytes of the state a caller keeps between calls, and
+//! the peak stack of hashing one message with each code path. mcrypto hashes
+//! a whole message in one call and keeps no state between calls.
 //!
-//! Neither allocates, so these two are all the memory a hash takes. The peak
-//! stack is measured, not read from the code: each path hashes a message on a
-//! thread whose stack this program allocates and fills with a pattern, and the
-//! deepest word that no longer holds the pattern marks the peak. The stack of
-//! calling an empty function the same way is subtracted.
+//! None of them allocates, so these two are all the memory a hash takes. The
+//! peak stack is measured, not read from the code: each path hashes a message
+//! on a thread whose stack this program allocates and fills with a pattern,
+//! and the deepest word that no longer holds the pattern marks the peak. The
+//! stack of calling an empty function the same way is subtracted.
 
 use std::ffi::c_void;
 
@@ -81,6 +82,31 @@ macro_rules! kisa_path {
     }};
 }
 
+/// mcrypto's function for one family, exported to C by `mojo/lsh.mojo`,
+/// hashing into a digest of `$len` bytes.
+macro_rules! mcrypto_path {
+    ($family:literal, $export:ident, $len:literal; $available:expr) => {{
+        unsafe extern "C" {
+            fn $export(msg: *const u8, msglen: usize, out: *mut u8, outlen: usize) -> i32;
+        }
+        fn hash(message: &[u8]) {
+            // On the heap, as KISA's digest buffer is.
+            let mut out = Box::new([0u8; $len]);
+            // SAFETY: mcrypto reads `message.len()` bytes of `message` and
+            // writes `$len` bytes to `out`.
+            let err = unsafe { $export(message.as_ptr(), message.len(), out.as_mut_ptr(), $len) };
+            assert_eq!(err, 0, "mcrypto error");
+            std::hint::black_box(&out);
+        }
+        Path {
+            name: "mcrypto",
+            family: $family,
+            hash,
+            available: $available,
+        }
+    }};
+}
+
 /// KISA's `lsh_type` for LSH-256-256 and LSH-512-512 (`lsh_def.h`).
 const LSH256_256: u32 = 32;
 const LSH512_512: u32 = 0x10000 | 64;
@@ -107,6 +133,14 @@ pub fn main(args: &[String]) -> Result<(), String> {
         shimeji_path!("shimeji-avx2", "lsh256", Lsh256_256, digest_avx2, unwrap; avx2),
         #[cfg(target_arch = "x86_64")]
         shimeji_path!("shimeji-avx2", "lsh512", Lsh512_512, digest_avx2, unwrap; avx2),
+        #[cfg(target_arch = "x86_64")]
+        mcrypto_path!("lsh256", mcrypto_lsh256, 32; avx2),
+        #[cfg(target_arch = "x86_64")]
+        mcrypto_path!("lsh512", mcrypto_lsh512, 64; avx2),
+        #[cfg(not(target_arch = "x86_64"))]
+        mcrypto_path!("lsh256", mcrypto_lsh256, 32; always),
+        #[cfg(not(target_arch = "x86_64"))]
+        mcrypto_path!("lsh512", mcrypto_lsh512, 64; always),
     ];
     let mut states = vec![
         ("shimeji", "lsh256", size_of::<Lsh256_256>()),
