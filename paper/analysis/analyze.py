@@ -6,9 +6,10 @@ prints. Run from `nix develop` at the repository root:
 Reads each machine's benchmark run in results/, the first of its files in
 MACHINES that exists: results/batch/<host>.tsv, every implementation with
 the batches, or on the i9 its one-message run in results/single/. Also
-reads results/ksphincs/altar.tsv, results/asm-barrier/*.tsv
-and paper/data/footprint-<host>.json (written by footprint.py on each
-machine), and writes paper/data/numbers.json and paper/figures/*.svg.
+reads results/ksphincs/<host>.tsv of each machine that has one,
+results/asm-barrier/*.tsv and paper/data/footprint-<host>.json (written by
+footprint.py on each machine), and writes paper/data/numbers.json and
+paper/figures/*.svg.
 
 Medians and 95% percentile-bootstrap intervals follow `harness summary`:
 10,000 resamples of a series, and for a ratio of two medians, each series
@@ -46,15 +47,22 @@ FIGURES = ROOT / "paper" / "figures"
 # its speedups are ratios of the cycles the core counts; the i9 runs at a
 # fixed clock, where time and cycles give the same ratios, and time also
 # holds for go-krypto, whose counted cycles miss the time its thread spends
-# off the CPU. `files` are a machine's runs, newest first; the analysis
-# reads the first that exists.
+# off the CPU. `ksphincs` is the same choice for K-SPHINCS+. `files` are a
+# machine's runs, newest first; the analysis reads the first that exists.
 MACHINES = {
-    "m6": {"files": ["batch/altar.tsv"], "host": "altar", "cpus": {6, 7}, "metric": "cycles_per_byte"},
+    "m6": {
+        "files": ["batch/altar.tsv"],
+        "host": "altar",
+        "cpus": {6, 7},
+        "metric": "cycles_per_byte",
+        "ksphincs": "cycles_per_op",
+    },
     "i9": {
         "files": ["batch/desktop-nixos.tsv", "single/desktop-nixos.tsv"],
         "host": "desktop-nixos",
         "cpus": None,
         "metric": "ns_per_message",
+        "ksphincs": "ns_per_op",
     },
 }
 # The paper reports one digest per family. The others differ only in IV
@@ -324,30 +332,46 @@ def derived(numbers):
 
 
 def ksphincs():
-    """K-SPHINCS+ on the M6, from results/ksphincs/altar.tsv: for each
-    parameter set and operation, the median cycles and time of every
-    instance (provider and framework), and the speedup of each shimeji
-    instance over KISA's C with one message per call, in cycles."""
-    spec = MACHINES["m6"]
-    header, rows = read(RESULTS / "ksphincs" / "altar.tsv", spec["cpus"])
-    _, all_rows = read(RESULTS / "ksphincs" / "altar.tsv")
-    cells = defaultdict(lambda: defaultdict(list))
-    for r in rows:
-        k = (r["params"], r["operation"], f'{r["hash"]}/{r["framework"]}')
-        cells[k]["cyc"].append(float(r["cycles_per_op"]))
-        cells[k]["ns"].append(float(r["ns_per_op"]))
-        cells[k]["ins"].append(float(r["instructions_per_op"]))
-    cells = {k: {c: np.array(v) for c, v in s.items()} for k, s in cells.items()}
-    out = {"header": header, "repetitions": len(rows), "repetitions_all": len(all_rows), "sets": {}}
-    for (params, op, inst), s in sorted(cells.items()):
-        o = out["sets"].setdefault(params, {}).setdefault(op, {"cells": {}, "vs_kisa": {}})
-        o["cells"][inst] = {c: float(np.median(v)) for c, v in s.items()}
-    for params, ops in out["sets"].items():
-        for op, o in ops.items():
-            base = cells[(params, op, "kisa-ref/x1")]["cyc"]
-            for inst in sorted(o["cells"]):
-                if inst.startswith("shimeji"):
-                    o["vs_kisa"][inst] = ratio(base, cells[(params, op, inst)]["cyc"])
+    """K-SPHINCS+ on each machine with results/ksphincs/<host>.tsv, keyed by
+    machine: for each parameter set and operation, the median cycles, time
+    and instructions of every instance (provider and framework), and the
+    speedup of each shimeji instance, in the machine's `ksphincs` metric,
+    over KISA's C with one message per call (vs_kisa) and over KISA's
+    fastest instance in any framework and with any KISA provider
+    (vs_kisa_best, which names it)."""
+    columns = {"cyc": "cycles_per_op", "ns": "ns_per_op", "ins": "instructions_per_op"}
+    out = {}
+    for m, spec in MACHINES.items():
+        path = RESULTS / "ksphincs" / f"{spec['host']}.tsv"
+        if not path.exists():
+            continue
+        header, rows = read(path, spec["cpus"])
+        _, all_rows = read(path)
+        cells = defaultdict(lambda: defaultdict(list))
+        for r in rows:
+            k = (r["params"], r["operation"], f'{r["hash"]}/{r["framework"]}')
+            for c in columns.values():
+                cells[k][c].append(float(r[c]))
+        cells = {k: {c: np.array(v) for c, v in s.items()} for k, s in cells.items()}
+        metric = spec["ksphincs"]
+        o_m = out[m] = {
+            "header": header,
+            "repetitions": len(rows),
+            "repetitions_all": len(all_rows),
+            "metric": metric,
+            "sets": {},
+        }
+        for (params, op, inst), s in sorted(cells.items()):
+            o = o_m["sets"].setdefault(params, {}).setdefault(op, {"cells": {}, "vs_kisa": {}, "vs_kisa_best": {}})
+            o["cells"][inst] = {short: float(np.median(s[c])) for short, c in columns.items()}
+        for params, ops in o_m["sets"].items():
+            for op, o in ops.items():
+                t = {inst: cells[(params, op, inst)][metric] for inst in o["cells"]}
+                kisa = min((i for i in t if i.startswith("kisa")), key=lambda i: np.median(t[i]))
+                for inst in sorted(t):
+                    if inst.startswith("shimeji"):
+                        o["vs_kisa"][inst] = ratio(t["kisa-ref/x1"], t[inst])
+                        o["vs_kisa_best"][inst] = {"name": kisa, **ratio(t[kisa], t[inst])}
     return out
 
 
