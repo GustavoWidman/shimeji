@@ -1,8 +1,10 @@
 {
  "host": "altar",
- "commit": "94a504e1acfe3f3fb245c9617e430cef437049af",
+ "commit": "7030e84af09c141b15b517c8d6ad3eeb3d25add3",
  "rustc": "rustc 1.102.0-nightly (3ef0c22cd 2026-11-11)",
  "cc": "clang version 21.1.8",
+ "mojo": "Mojo 1.0.0 (ed45d567)",
+ "mcrypto": "/nix/store/y5y0x9jxi7aic027j7absif39cn580gl-mcrypto-7c5ba024e0aacd61ca22a5e3f6c15dfbad0c71eb",
  "footprint": [
   "# footprint: state is the bytes a caller holds between calls; stack is the peak stack of one LSH-256-256 or LSH-512-512 digest of a 1000-byte message, the most of 32 runs, beyond the 0 bytes of calling an empty function the same way"
  ],
@@ -66,6 +68,18 @@
    "implementation": "shimeji-portable",
    "family": "lsh512",
    "bytes": 960
+  },
+  {
+   "kind": "stack",
+   "implementation": "mcrypto",
+   "family": "lsh256",
+   "bytes": 3072
+  },
+  {
+   "kind": "stack",
+   "implementation": "mcrypto",
+   "family": "lsh512",
+   "bytes": 4680
   },
   {
    "kind": "stack",
@@ -154,7 +168,7 @@
    "symbol": "__RNvNtCsevg5NfHwLF7_7shimeji6lsh51213neon_schedule",
    "bytes": 10688,
    "mnemonics": {
-    "add": 729,
+    "add": 730,
     "eor": 688,
     "ldp": 277,
     "ror": 224,
@@ -170,8 +184,7 @@
     "b.eq": 1,
     "and": 1,
     "neg": 1,
-    "adr": 1,
-    "nop": 1,
+    "adrp": 1,
     "adds": 1,
     "b.ne": 1,
     "ret": 1
@@ -183,7 +196,7 @@
    "symbol": "__RNvNtCsevg5NfHwLF7_7shimeji6lsh5128portable",
    "bytes": 13888,
    "mnemonics": {
-    "add": 1107,
+    "add": 1108,
     "ldr": 767,
     "eor": 688,
     "str": 488,
@@ -196,8 +209,7 @@
     "b.eq": 1,
     "and": 1,
     "neg": 1,
-    "adr": 1,
-    "nop": 1,
+    "adrp": 1,
     "adds": 1,
     "b.ne": 1,
     "ret": 1
