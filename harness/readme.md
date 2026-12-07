@@ -155,7 +155,11 @@ target with its CPU features in the result header.
 the entry is `mcrypto`, compiled with Mojo's default checks, which include
 bounds checks on indexing. a loop inside Mojo instead of one call per
 64-byte message takes 0.4-3.4% fewer cycles on an Apple M6, less than the
-spread between repetitions, so it has no `repeat`.
+spread between repetitions, so it has no `repeat`. `mcrypto-batch` is
+mcrypto's `lsh256_two_into`, which hashes two equal-length LSH-256
+messages with their compression functions interleaved, so that each one's
+instructions fill the other's latency; like `shimeji-batch`, it is timed
+per message. mcrypto has no such function for LSH-512.
 
 the Mojo compiler is Modular's `mojo-compiler` 1.0.0, which `nix/mojo.nix`
 fetches from Modular's conda channel for each system `flake.nix` lists. it

@@ -271,6 +271,7 @@ pub static IMPLEMENTATIONS: &[Implementation] = &[
     gokrypto::AVX2_512,
     mcrypto::LSH256,
     mcrypto::LSH512,
+    mcrypto::LSH256_TWO,
 ];
 
 pub fn implementations() -> impl Iterator<Item = &'static Implementation> {
