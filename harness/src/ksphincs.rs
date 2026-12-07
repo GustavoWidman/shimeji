@@ -122,14 +122,33 @@ impl Prepared {
 }
 
 /// Whether shimeji's `finalize_batch` hashes in SIMD lanes, as it does on
-/// little-endian aarch64; elsewhere the shimeji-batch instances would hash
-/// one message at a time, and are not timed.
+/// x86-64 CPUs with AVX2 and on little-endian aarch64.
+#[cfg(target_arch = "x86_64")]
+fn batches_in_simd() -> bool {
+    is_x86_feature_detected!("avx2")
+}
+
+#[cfg(not(target_arch = "x86_64"))]
 fn batches_in_simd() -> bool {
     cfg!(all(
         target_arch = "aarch64",
         target_feature = "neon",
         target_endian = "little"
     ))
+}
+
+/// Whether `instance` is timed: a shimeji-batch instance only where its
+/// batches run in SIMD, and only in a framework whose calls fill whole
+/// LSH-256 batches, `x4` and `x8` for NEON's four lanes and `x8` for AVX2's
+/// eight. LSH-512 batches have half as many lanes, so these frameworks fill
+/// them too.
+fn timed(instance: &Instance) -> bool {
+    instance.hash != Hash::ShimejiBatch
+        || (batches_in_simd()
+            && instance
+                .framework
+                .lanes()
+                .is_multiple_of(shimeji::lsh256::LANES))
 }
 
 fn select<'a>(
@@ -191,7 +210,7 @@ pub fn main(args: &[String]) -> Result<(), String> {
 
     let selected: Vec<&'static Instance> = ksphincs::instances()
         .filter(|i| {
-            (i.hash != Hash::ShimejiBatch || batches_in_simd())
+            timed(i)
                 && hashes.contains(&i.hash.name())
                 && frameworks.contains(&i.framework.name())
                 && sets.contains(&i.params.name)
