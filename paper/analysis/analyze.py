@@ -3,19 +3,23 @@ prints. Run from `nix develop` at the repository root:
 
     python3 paper/analysis/analyze.py
 
-Reads each machine's benchmark run in results/, the first of its files in
-MACHINES that exists: results/batch/<host>.tsv, every implementation with
-the batches, or on the i9 its one-message run in results/single/. Also
-reads results/ksphincs/<host>.tsv of each machine that has one,
+Reads, for each machine in MACHINES, the first of its benchmark runs that
+exists. results/batch/<host>.tsv holds every implementation the machine
+runs, with shimeji's batches (NEON on the M6, AVX2 on the i9) and mcrypto
+with its two-message LSH-256; the i9's one-message run in results/single/
+stands in for its batch run when that is absent. Also reads
+results/ksphincs/<host>.tsv of each machine that has one (SPHINCS+ and
+K-SPHINCS+ over KISA's C, on the i9 also KISA's AVX2 code, and shimeji),
 results/asm-barrier/*.tsv and paper/data/footprint-<host>.json (written by
 footprint.py on each machine), and writes paper/data/numbers.json and
 paper/figures/*.svg.
 
 Medians and 95% percentile-bootstrap intervals follow `harness summary`:
 10,000 resamples of a series, and for a ratio of two medians, each series
-resampled independently. Speedups compare each machine's `metric`. The M6 keeps only the
-repetitions that ran on its two Super cores, 6 and 7, as the runs'
-summaries do.
+resampled independently. Speedups compare each machine's `metric`, and
+K-SPHINCS+ speedups its `ksphincs` metric: cycles on the M6, time on the
+i9. The M6 keeps only the repetitions that ran on its two Super cores, 6
+and 7, as the runs' summaries do.
 
 Batched entries hash several messages per call and are timed per message:
 `shimeji-batch*` and `mcrypto-batch`. They have cells and are compared in
