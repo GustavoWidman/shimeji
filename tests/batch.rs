@@ -76,6 +76,7 @@ unequal_lengths! {
 }
 
 #[cfg(all(
+    feature = "kernels",
     target_arch = "aarch64",
     target_feature = "neon",
     target_endian = "little"
