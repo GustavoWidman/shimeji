@@ -43,7 +43,8 @@ usage:
                                 [--resamples N]
 
   As summary, per (parameter set, operation, hash/framework), with the
-  speedup over --baseline (default kisa-ref/x1).";
+  speedup over --baseline (default kisa-ref/x1) and over the parameter set
+  and operation's fastest KISA series.";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();

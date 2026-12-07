@@ -461,12 +461,18 @@ pub fn summary(args: &[String]) -> Result<(), String> {
     writeln!(
         out,
         "# summary: median and 95% bootstrap interval ({resamples} resamples); \
-         speedup = {baseline} median / median\n"
+         speedup = {baseline} median / median"
     )
     .unwrap();
     writeln!(
         out,
-        "{:<6} {:<7} {:<20} {:>3} {:>11} {:>25} {:>11} {:>11} {:>7} {:>17}  cpus",
+        "# summary: fastest KISA = median of the parameter set and operation's \
+         fastest KISA series (kisa-*) / median\n"
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "{:<6} {:<7} {:<20} {:>3} {:>11} {:>25} {:>11} {:>11} {:>7} {:>17} {:>12} {:>17}  cpus",
         "params",
         "op",
         "hash/framework",
@@ -476,6 +482,8 @@ pub fn summary(args: &[String]) -> Result<(), String> {
         "Mcycles",
         "Minstr",
         "speedup",
+        "95% interval",
+        "fastest KISA",
         "95% interval"
     )
     .unwrap();
@@ -508,12 +516,19 @@ pub fn summary(args: &[String]) -> Result<(), String> {
     }
 
     let mut rng = SplitMix64::new(0x424f_4f54_5354_5250);
+    // The fastest KISA column resamples from a generator of its own, so that
+    // the other columns' intervals do not depend on it.
+    let mut kisa_rng = SplitMix64::new(0x4b49_5341_4641_5354);
     for Cell {
         key: (set, operation),
         series: cell,
     } in &cells
     {
-        let base = cell.iter().find(|(name, _)| name == baseline);
+        let base = cell
+            .iter()
+            .find(|(name, _)| name == baseline)
+            .map(|(_, series)| series);
+        let kisa = fastest_kisa(cell);
         for (name, series) in cell {
             let ms: Vec<f64> = series.ns.iter().map(|ns| ns / 1e6).collect();
             let med = median(ms.clone());
@@ -522,25 +537,12 @@ pub fn summary(args: &[String]) -> Result<(), String> {
                     .map(|_| median(resample(&mut rng, &ms)))
                     .collect(),
             );
-            let speedup = match base {
-                Some((_, base)) => {
-                    let point = median(base.ns.clone()) / median(series.ns.clone());
-                    let (lo, hi) = interval(
-                        (0..resamples)
-                            .map(|_| {
-                                median(resample(&mut rng, &base.ns))
-                                    / median(resample(&mut rng, &series.ns))
-                            })
-                            .collect(),
-                    );
-                    format!("{point:>7.3} {:>17}", format!("[{lo:.3}, {hi:.3}]"))
-                }
-                None => format!("{:>7} {:>17}", "-", "-"),
-            };
+            let speedup = speedup_over(&mut rng, resamples, base, series, 7);
+            let over_kisa = speedup_over(&mut kisa_rng, resamples, kisa, series, 12);
             let cpus: Vec<String> = series.cpus.iter().map(usize::to_string).collect();
             writeln!(
                 out,
-                "{set:<6} {operation:<7} {name:<20} {:>3} {med:>11.4} {:>25} {:>11} {:>11} {speedup}  {}",
+                "{set:<6} {operation:<7} {name:<20} {:>3} {med:>11.4} {:>25} {:>11} {:>11} {speedup} {over_kisa}  {}",
                 ms.len(),
                 format!("[{lo:.4}, {hi:.4}]"),
                 median_or_dash(&series.cycles),
@@ -552,4 +554,35 @@ pub fn summary(args: &[String]) -> Result<(), String> {
     }
     print!("{out}");
     Ok(())
+}
+
+/// The cell's KISA series, `kisa-ref` or `kisa-simd` in any framework, with
+/// the lowest median time.
+fn fastest_kisa(cell: &[(String, Series)]) -> Option<&Series> {
+    cell.iter()
+        .filter(|(name, _)| name.starts_with("kisa-"))
+        .map(|(_, series)| (median(series.ns.clone()), series))
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, series)| series)
+}
+
+/// The median time of `base` over that of `series`, `width` wide, and its
+/// 95% bootstrap interval, or dashes without a base.
+fn speedup_over(
+    rng: &mut SplitMix64,
+    resamples: usize,
+    base: Option<&Series>,
+    series: &Series,
+    width: usize,
+) -> String {
+    let Some(base) = base else {
+        return format!("{:>width$} {:>17}", "-", "-");
+    };
+    let point = median(base.ns.clone()) / median(series.ns.clone());
+    let (lo, hi) = interval(
+        (0..resamples)
+            .map(|_| median(resample(rng, &base.ns)) / median(resample(rng, &series.ns)))
+            .collect(),
+    );
+    format!("{point:>width$.3} {:>17}", format!("[{lo:.3}, {hi:.3}]"))
 }
