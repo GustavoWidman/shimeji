@@ -14,6 +14,11 @@ Medians and 95% percentile-bootstrap intervals follow `harness summary`:
 resampled independently. Speedups compare each machine's `metric`. The M6 keeps only the
 repetitions that ran on its two Super cores, 6 and 7, as the runs'
 summaries do.
+
+Batched entries hash several messages per call and are timed per message:
+`shimeji-batch*` and `mcrypto-batch`. They have cells and are compared in
+`batch`; everything that compares one-message code (`best`, `geomean`,
+`spread`, `derived` and the figure) leaves them out.
 """
 
 import csv
@@ -122,8 +127,15 @@ def cell(s, length):
     }
 
 
+def is_batched(name):
+    """Entries that hash several messages per call and are timed per message:
+    shimeji's batches and mcrypto's two-message LSH-256."""
+    return name.startswith(("shimeji-batch", "mcrypto-batch"))
+
+
 def is_other(name):
-    return not name.startswith("shimeji")
+    """One-message implementations of every project but shimeji."""
+    return not name.startswith("shimeji") and not is_batched(name)
 
 
 def main():
@@ -229,7 +241,7 @@ def main():
         metric = MACHINES[m]["metric"]
         numbers["batch"][m] = {}
         for fam, digest in DIGESTS.items():
-            names = sorted({i for (d, l, i) in s if d == digest and i.startswith("shimeji-batch")})
+            names = sorted({i for (d, l, i) in s if d == digest and is_batched(i)})
             if names:
                 numbers["batch"][m][fam] = {
                     str(length): {
@@ -276,7 +288,7 @@ def derived(numbers):
                     "ins_step": c["ins"] * BLOCK[fam] / STEPS[fam],
                     "cyc_step": c["cyc"] * BLOCK[fam] / STEPS[fam],
                 }
-                for i, c in cells.items()
+                for i, c in cells.items() if not is_batched(i)
             }
     return out
 
