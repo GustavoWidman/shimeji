@@ -151,6 +151,15 @@ impl Framework {
             Framework::X8 => "x8",
         }
     }
+
+    /// Messages that one call of the framework hands to the hash.
+    pub const fn lanes(self) -> usize {
+        match self {
+            Framework::X1 => 1,
+            Framework::X4 => 4,
+            Framework::X8 => 8,
+        }
+    }
 }
 
 type SeedKeypair = unsafe extern "C" fn(*mut u8, *mut u8, *const u8) -> c_int;
