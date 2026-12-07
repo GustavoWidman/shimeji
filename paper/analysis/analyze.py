@@ -424,11 +424,13 @@ LABELS = {
     "go-krypto-neon": "go-krypto NEON",
     "go-krypto-ssse3": "go-krypto SSSE3",
     "go-krypto-avx2": "go-krypto AVX2",
+    "mcrypto": "mcrypto",
 }
 
 # Grayscale styles: shimeji in black, the others in grays, with a marker per
-# project (square KISA, triangle Kim et al., diamond go-krypto). Each
-# implementation keeps its style in every panel.
+# project (square KISA, triangle Kim et al., diamond go-krypto, pentagon
+# mcrypto). Each implementation keeps its style in every panel; mcrypto's
+# dash pattern is its own, so it stands apart in any panel it enters.
 DARK = dict(color="#555555", linestyle=(0, (4, 1.5)))
 MID = dict(color="#7a7a7a", linestyle=(0, (1, 1)))
 LIGHT = dict(color="#9e9e9e", linestyle=(0, (5, 1, 1, 1)))
@@ -442,8 +444,18 @@ STYLE = {
     "go-krypto-neon": dict(**MID, marker="D"),
     "lsh-simd-ssse3": dict(**DARK, marker="^"),
     "lsh-simd-avx2": dict(**LIGHT, marker="^"),
+    "mcrypto": dict(color="#666666", linestyle=(0, (5, 1, 1, 1, 1, 1)), marker="p"),
 }
-MARKERS = {"kisa": "s", "lsh-simd": "^", "go-krypto": "D", "cryptopp": "v", "digestpp": "x", "lsh256": "+", "allcrypt": "*"}
+MARKERS = {
+    "kisa": "s",
+    "lsh-simd": "^",
+    "go-krypto": "D",
+    "cryptopp": "v",
+    "digestpp": "x",
+    "lsh256": "+",
+    "allcrypt": "*",
+    "mcrypto": "p",
+}
 
 
 def project(name):
