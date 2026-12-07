@@ -5,35 +5,25 @@
 
 = Signing with #KS <ksphincs>
 
-#let ks = n.ksphincs.sets
 #let sets = ("128f", "128s", "192f", "192s", "256f", "256s")
-#let gain(ps, op, inst) = ks.at(ps).at(op).vs_kisa.at(inst).ratio
-#let over(op, inst) = sets.map(s => gain(s, op, inst))
+#let ops = ("keygen", "sign", "verify")
+// Speedup over KISA's fastest instance, in any framework and with any KISA
+// provider, in the machine's metric.
+#let gain(m, ps, op, inst) = n.ksphincs.at(m).sets.at(ps).at(op).vs_kisa_best.at(inst).ratio
+#let fastest(m, ps, op, inst) = n.ksphincs.at(m).sets.at(ps).at(op).vs_kisa_best.at(inst).name
+#let over(m, op, inst) = sets.map(s => gain(m, s, op, inst))
 #let span(xs) = [#r2(calc.min(..xs)) to #r2(calc.max(..xs))]
-#let ms(ps, op, inst) = ks.at(ps).at(op).cells.at(inst).ns / 1e6
+#let ms(m, ps, op, inst) = n.ksphincs.at(m).sets.at(ps).at(op).cells.at(inst).ns / 1e6
+// The one-message instance of each provider runs in x1.
+#let one = "shimeji/x1"
 
 Sim et al. define #KS as #SP with LSH-256 in place of its hash function @sim2022kxmss, but leave open how a digest is cut to $n$ bytes, how the message hash reaches its length and how the public seed is absorbed. We follow the SHA-2 instances of #SP @bernstein2019sphincs in round 3.1 of NIST's process @aumasson2022sphincs, with LSH-256-256 in place of SHA-256 and LSH-512-512 in place of SHA-512, digests cut to their first $n$ bytes, and the public seed padded with zeros to one LSH block. The first compression then depends on the seed alone, so each key computes it once and every later hash continues from its CV.
 
-We build it on the #SP reference code @sphincsplus2026, in which one framework hashes one message per call and another computes four WOTS#super[+] chains, FORS leaves or tree nodes together, in calls that hash four messages. LSH comes from KISA's C code or shimeji's `digest`, one message per call, or from shimeji's `finalize_batch`, which starts the four messages of a call from the seed's CV in NEON lanes. With SHA-2, the same frameworks reproduce the official #SP known-answer tests, and with LSH the three providers produce the same keys and signatures, byte for byte.
+We build it on the #SP reference code @sphincsplus2026, whose frameworks hash one, four or eight messages per call and so compute that many WOTS#super[+] chains, FORS leaves or tree nodes together. KISA's C code, KISA's SIMD code on the i9, which is SSSE3 code for LSH-256 and AVX2 code for LSH-512, and shimeji's `digest` hash one message per call. shimeji's `finalize_batch` hashes the messages of a call in SIMD lanes and starts each from the seed's CV. With SHA-2, the same frameworks reproduce the official #SP known-answer tests, and with LSH every provider produces the same keys and signatures, byte for byte.
 
-#figure(
-  table(
-    columns: (auto, auto, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr),
-    align: (left, right, center, center, center, center, center, center),
-    stroke: none,
-    table.hline(),
-    table.header(
-      [], [KISA C], table.cell(colspan: 2, align: center)[Key generation], table.cell(colspan: 2, align: center)[Signing], table.cell(colspan: 2, align: center)[Verification],
-      [Set], [sign (ms)], [`digest`], [batch], [`digest`], [batch], [`digest`], [batch],
-    ),
-    table.hline(stroke: 0.5pt),
-    ..sets.map(s => (
-      [#s], [#r1(ms(s, "sign", "kisa-ref/x1"))],
-      ..("keygen", "sign", "verify").map(op => ([#r2(gain(s, op, "shimeji/x1"))], [#r2(gain(s, op, "shimeji-batch/x4"))])).flatten(),
-    )).flatten(),
-    table.hline(),
-  ),
-  caption: [#KS on the M6: KISA's C signing time, and the speedup in cycles over KISA's C of shimeji's `digest`, one message per call, and of shimeji's four-message batches, for each operation and #SP parameter set.],
-) <tab:ksphincs>
-
-@tab:ksphincs gives the result on the M6. With shimeji's batches, signing is #span(over("sign", "shimeji-batch/x4")) times as fast as with KISA's C, key generation #span(over("keygen", "shimeji-batch/x4")) times and verification #span(over("verify", "shimeji-batch/x4")) times. With `digest`, signing is #span(over("sign", "shimeji/x1")) times as fast.#assert(sets.all(s => gain(s, "sign", "shimeji-batch/x4") > gain(s, "sign", "shimeji/x1"))) For comparison, Bang et al. report 2.5 to 2.6 times faster signing with their four-message NEON core, against sequential C on an Apple M1 @bang2026batched.
+#let kisa-fastest(m) = sets.map(s => ops.map(op => fastest(m, s, op, ks-batch.at(m)))).flatten().dedup()
+#assert(kisa-fastest("m6").all(k => k.starts-with("kisa-ref/")))
+#assert(kisa-fastest("i9").all(k => k.starts-with("kisa-simd/")))
+We compare shimeji's batches, four messages per call on the M6 and eight on the i9, with the fastest KISA instance of each parameter set and operation, in any framework. That instance runs KISA's C code on the M6 and its SIMD code on the i9. Over the six parameter sets, signing with the batches is #span(over("m6", "sign", ks-batch.m6)) times as fast on the M6 and #span(over("i9", "sign", ks-batch.i9)) times as fast on the i9, key generation #span(over("m6", "keygen", ks-batch.m6)) and #span(over("i9", "keygen", ks-batch.i9)) times, and verification #span(over("m6", "verify", ks-batch.m6)) and #span(over("i9", "verify", ks-batch.i9)) times. With `digest`, one message per call, signing is #span(over("m6", "sign", one)) times as fast on the M6, but runs at #span(over("i9", "sign", one)) times the speed of KISA's SIMD code on the i9.#assert(over("m6", "sign", one).all(r => r > 1))#assert(over("i9", "sign", one).all(r => r < 1))#assert(("m6", "i9").all(m => sets.all(s => gain(m, s, "sign", ks-batch.at(m)) > gain(m, s, "sign", one))))
+#let kisa-sign(m) = sets.map(s => ms(m, s, "sign", fastest(m, s, "sign", ks-batch.at(m))))
+KISA's fastest code signs in #r1(calc.min(..kisa-sign("m6"))) to #r1(calc.max(..kisa-sign("m6"))) ms on the M6 and #r1(calc.min(..kisa-sign("i9"))) to #r1(calc.max(..kisa-sign("i9"))) ms on the i9. For comparison, Bang et al. report 2.5 to 2.6 times faster signing with their four-message NEON core, against sequential C on an Apple M1 @bang2026batched.

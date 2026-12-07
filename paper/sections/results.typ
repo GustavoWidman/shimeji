@@ -15,13 +15,12 @@ We report LSH-256-256 and LSH-512-512, since the other four digests differ from 
 == Instructions per byte <ins>
 
 #let rows = (
-  m6: ("shimeji", "shimeji-portable", "kisa-ref", "kisa-neon", "go-krypto-neon"),
-  i9: ("shimeji", "shimeji-ssse3", "kisa-ssse3", "kisa-avx2", "lsh-simd-ssse3", "lsh-simd-avx2", "go-krypto"),
+  m6: ("shimeji", "shimeji-portable", "kisa-ref", "kisa-neon", "go-krypto-neon", "mcrypto"),
+  i9: ("shimeji", "shimeji-ssse3", "kisa-ssse3", "kisa-avx2", "lsh-simd-ssse3", "lsh-simd-avx2", "go-krypto", "mcrypto"),
 )
 // go-krypto takes a different code path per family on the i9.
 #let entry(m, fam, imp) = if imp == "go-krypto" { if fam == "lsh256" { "go-krypto-ssse3" } else { "go-krypto-avx2" } } else { imp }
 #let has(m, fam, imp) = entry(m, fam, imp) in n.cells.at(m).at(fam).at(str(big))
-#let min-reps = calc.min(..fams.map(fam => n.cells.m6.at(fam).values().map(c => c.values().map(x => x.n)).flatten()).flatten())
 #let name(m, imp) = if imp == "go-krypto" { "go-krypto" } else if m == "i9" and imp == "shimeji" { "shimeji, AVX2" } else if imp == "shimeji" { "shimeji, hybrid" } else { label.at(imp) }
 
 #let lo(m, fam, imps, f) = calc.min(..imps.map(i => f(m, fam, big, i)))
@@ -37,10 +36,8 @@ We report LSH-256-256 and LSH-512-512, since the other four digests differ from 
 #let less(fam) = 1 - float(r2(cpb("m6", fam, big, "shimeji"))) / float(r2(cpb("m6", fam, big, "kisa-ref")))
 #assert(ipb("i9", "lsh256", big, "shimeji") < lo("i9", "lsh256", ssse3, ipb))
 
-@tab:ins gives the instructions retired per byte of a long message and the rate at which they retire. On the M6, KISA's C and shimeji's portable and hybrid variants run the steps on the integer units at #r1(rate("m6", integer).at(0)) to #r1(rate("m6", integer).at(1)) instructions per cycle, so their speed follows their instruction count. The hybrid variant retires #pct(fewer("m6", "lsh256", "shimeji", "kisa-ref")) fewer instructions per byte of LSH-256 than KISA's C and #pct(fewer("m6", "lsh512", "shimeji", "kisa-ref")) fewer of LSH-512, and takes #if pct(less("lsh256")) == pct(less("lsh512")) [#pct(less("lsh256")) fewer cycles on both] else [#pct(less("lsh256")) and #pct(less("lsh512")) fewer cycles]. The NEON code of KISA and go-krypto retires fewer instructions than KISA's C, but at less than half its rate, so it needs more cycles.#for fam in fams { for i in ("kisa-neon", "go-krypto-neon") { assert(cpb("m6", fam, big, i) > cpb("m6", fam, big, "kisa-ref")) } } Of the other two Rust crates, allcrypt is the faster, and shimeji's portable variant alone is #r2(speedup("m6", "lsh256", big, "shimeji-portable", "allcrypt")) and #r2(speedup("m6", "lsh512", big, "shimeji-portable", "allcrypt")) times as fast as allcrypt on long messages of LSH-256 and LSH-512.#for fam in fams { assert(ns("m6", fam, big, "allcrypt") < ns("m6", fam, big, "lsh256-rs")) }
+@tab:ins gives the instructions retired per byte of a 1 MiB message, the rate at which they retire as instructions per cycle (IPC), and cycles per byte. Every code path it leaves out is slower than KISA's fastest code on the same machine. On the M6, KISA's C and shimeji's portable and hybrid variants run the steps on the integer units at #r1(rate("m6", integer).at(0)) to #r1(rate("m6", integer).at(1)) instructions per cycle, so their speed follows their instruction count. The hybrid variant retires #pct(fewer("m6", "lsh256", "shimeji", "kisa-ref")) fewer instructions per byte of LSH-256 than KISA's C and #pct(fewer("m6", "lsh512", "shimeji", "kisa-ref")) fewer of LSH-512, and takes #if pct(less("lsh256")) == pct(less("lsh512")) [#pct(less("lsh256")) fewer cycles on both] else [#pct(less("lsh256")) and #pct(less("lsh512")) fewer cycles]. The NEON code of KISA and go-krypto retires fewer instructions than KISA's C, but at less than half its rate, so it needs more cycles.#for fam in fams { for i in ("kisa-neon", "go-krypto-neon") { assert(cpb("m6", fam, big, i) > cpb("m6", fam, big, "kisa-ref")) } } mcrypto's code retires the fewest instructions per byte of any one-message code, #r1(ipb("m6", "lsh256", big, "mcrypto")) for LSH-256 and #r1(ipb("m6", "lsh512", big, "mcrypto")) for LSH-512, but at #r1(ipc("m6", "lsh256", big, "mcrypto")) and #r1(ipc("m6", "lsh512", big, "mcrypto")) per cycle, and runs at #r2(speedup("m6", "lsh256", big, "mcrypto", "kisa-ref")) and #r2(speedup("m6", "lsh512", big, "mcrypto", "kisa-ref")) times the speed of KISA's C.#for fam in fams { let c = n.cells.m6.at(fam).at(str(big)); assert(c.keys().filter(i => not is-batched(i) and i != "mcrypto").all(i => c.at(i).ins > c.mcrypto.ins)); assert(cpb("m6", fam, big, "mcrypto") > cpb("m6", fam, big, "kisa-ref")) } Of the other two Rust crates, allcrypt is the faster, and shimeji's portable variant alone is #r2(speedup("m6", "lsh256", big, "shimeji-portable", "allcrypt")) and #r2(speedup("m6", "lsh512", big, "shimeji-portable", "allcrypt")) times as fast as allcrypt on long messages of LSH-256 and LSH-512.#for fam in fams { assert(ns("m6", fam, big, "allcrypt") < ns("m6", fam, big, "lsh256-rs")) }
 
-
-On the i9, the SSSE3 code of shimeji, KISA, Kim et al. and go-krypto retires #r1(lo("i9", "lsh256", ssse3, ipb)) to #r1(hi("i9", "lsh256", ssse3, ipb)) instructions per byte of LSH-256. shimeji's has the highest rate of the four, since no permute sits on its critical path,#assert(ssse3.slice(1).all(i => ipc("i9", "lsh256", big, i) < ipc("i9", "lsh256", big, "shimeji-ssse3"))) and its AVX2 build retires fewer instructions than any of them. KISA's and Kim et al.’s AVX2 code retire still fewer,#for i in ("kisa-avx2", "lsh-simd-avx2") { assert(ipb("i9", "lsh256", big, i) < ipb("i9", "lsh256", big, "shimeji")) } but at about half the rate, since lane-crossing permutes sit on the critical path of every step, and both run slower than their own SSSE3 code.#for v in ("kisa", "lsh-simd") { assert(cpb("i9", "lsh256", big, v + "-avx2") > cpb("i9", "lsh256", big, v + "-ssse3")) } For LSH-512, the AVX2 kernels of shimeji, KISA, Kim et al. and go-krypto retire #r1(lo("i9", "lsh512", avx2-512, ipb)) to #r1(hi("i9", "lsh512", avx2-512, ipb)) instructions per byte and spend #r1(lo("i9", "lsh512", avx2-512, cpb) * block.lsh512 / steps.lsh512) to #r1(hi("i9", "lsh512", avx2-512, cpb) * block.lsh512 / steps.lsh512) cycles per step, bound by the chain of the mix function and the permutes between steps. shimeji's SSSE3 kernel of LSH-512, which runs only on CPUs without AVX2, is slower than KISA's and Kim et al.’s SSSE3 code.#assert(cpb("i9", "lsh512", big, "shimeji-ssse3") > calc.max(cpb("i9", "lsh512", big, "kisa-ssse3"), cpb("i9", "lsh512", big, "lsh-simd-ssse3")))
 
 #figure(
   table(
@@ -66,18 +63,21 @@ On the i9, the SSSE3 code of shimeji, KISA, Kim et al. and go-krypto retires #r1
     )).flatten(),
     table.hline(),
   ),
-  caption: [Retired instructions per byte, instructions per cycle (IPC) and cycles per byte on one message of 1 MiB, for shimeji and the code it is compared with. Every code path left out is slower than KISA's fastest code on the same machine. Values are medians of #n.machines.m6.reps repetitions on the i9 and of the #min-reps to #n.machines.m6.reps kept on the M6. go-krypto runs SSSE3 code for LSH-256 and AVX2 code for LSH-512 on the i9.],
+  caption: [Instructions, IPC and cycles per byte on 1 MiB],
 ) <tab:ins>
 #for m in ("m6", "i9") { for fam in fams {
   let c = n.cells.at(m).at(fam).at(str(big))
   let kisa = calc.min(..c.keys().filter(i => i.starts-with("kisa")).map(i => c.at(i).ns))
   let shown = rows.at(m).map(i => entry(m, fam, i))
-  for (i, v) in c.pairs() { if not i.starts-with("shimeji-batch") and i != "shimeji-avx2" and i not in shown { assert(v.ns > kisa) } }
+  for (i, v) in c.pairs() { if not is-batched(i) and i != "shimeji-avx2" and i not in shown { assert(v.ns > kisa) } }
 } }
+
+
+On the i9, the SSSE3 code of shimeji, KISA, Kim et al. and go-krypto retires #r1(lo("i9", "lsh256", ssse3, ipb)) to #r1(hi("i9", "lsh256", ssse3, ipb)) instructions per byte of LSH-256. shimeji's has the highest rate of the four, since no permute sits on its critical path,#assert(ssse3.slice(1).all(i => ipc("i9", "lsh256", big, i) < ipc("i9", "lsh256", big, "shimeji-ssse3"))) and its AVX2 build retires fewer instructions than any of them. KISA's and Kim et al.’s AVX2 code retire still fewer,#for i in ("kisa-avx2", "lsh-simd-avx2") { assert(ipb("i9", "lsh256", big, i) < ipb("i9", "lsh256", big, "shimeji")) } but at about half the rate, since lane-crossing permutes sit on the critical path of every step, and both run slower than their own SSSE3 code.#for v in ("kisa", "lsh-simd") { assert(cpb("i9", "lsh256", big, v + "-avx2") > cpb("i9", "lsh256", big, v + "-ssse3")) } For LSH-512, the AVX2 kernels of shimeji, KISA, Kim et al. and go-krypto retire #r1(lo("i9", "lsh512", avx2-512, ipb)) to #r1(hi("i9", "lsh512", avx2-512, ipb)) instructions per byte and spend #r1(lo("i9", "lsh512", avx2-512, cpb) * block.lsh512 / steps.lsh512) to #r1(hi("i9", "lsh512", avx2-512, cpb) * block.lsh512 / steps.lsh512) cycles per step, bound by the chain of the mix function and the permutes between steps. shimeji's SSSE3 kernel of LSH-512, which runs only on CPUs without AVX2, is slower than KISA's and Kim et al.’s SSSE3 code.#assert(cpb("i9", "lsh512", big, "shimeji-ssse3") > calc.max(cpb("i9", "lsh512", big, "kisa-ssse3"), cpb("i9", "lsh512", big, "lsh-simd-ssse3")))
 
 == Cycles per byte <cycles>
 
-@tab:ratio gives shimeji's speedup over the fastest other implementation at each length.
+@tab:ratio gives shimeji's speedup over the fastest other implementation at each length, the time of that implementation over shimeji's, with a letter that names it.
 
 #let letters = (:)
 #let marks = ("a", "b", "c", "d", "e", "f", "g")
@@ -88,13 +88,13 @@ On the i9, the SSSE3 code of shimeji, KISA, Kim et al. and go-krypto retires #r1
 #let ratio-cell(m, fam, l) = {
   let b = best(m, fam, l)
   if b.close {
-    stack(spacing: 1.5pt, [#r2(b.ratio)#super[#mark(b.name)]], text(size: 6pt)[\[#fix(b.lo, 3), #fix(b.hi, 3)\]])
+    [#r2(b.ratio)#super[#mark(b.name)] #text(size: 6pt)[\[#fix(b.lo, 3), #fix(b.hi, 3)\]]]
   } else [#r2(b.ratio)#super[#mark(b.name)]]
 }
 
 #figure(
   table(
-    columns: (auto, 1fr, 1fr, 1fr, 1fr),
+    columns: (auto, auto, auto, 1fr, 1fr),
     align: (left, center, center, center, center),
     stroke: none,
     table.hline(),
@@ -109,12 +109,13 @@ On the i9, the SSSE3 code of shimeji, KISA, Kim et al. and go-krypto retires #r1
     [Geo. mean], ..("m6", "i9").map(m => fams.map(fam => [#r2(geo(m, fam))])).flatten(),
     table.hline(),
   ),
-  caption: [Time of the fastest other implementation over shimeji's, for one message. Above 1, shimeji is faster. The letter names the fastest other implementation: #names.map(x => [#mark(x): #label.at(x)]).join(", "). Where shimeji is within #r0(100 * 0.05)% of it, the 95% bootstrap interval follows.],
+  caption: [Speedup of shimeji over the fastest other implementation. #names.map(x => [#mark(x): #label.at(x)]).join(", ")],
 ) <tab:ratio>
 
 On the M6, KISA's portable C is the fastest other implementation at every length,#for fam in fams { for l in lengths { assert(best("m6", fam, l).name == "kisa-ref") } } and as a geometric mean over the lengths shimeji is #if r2(geo("m6", "lsh256")) == r2(geo("m6", "lsh512")) [#r2(geo("m6", "lsh256")) times as fast as it for both families.] else [#r2(geo("m6", "lsh256")) and #r2(geo("m6", "lsh512")) times as fast as it for LSH-256 and LSH-512.] On long messages, shimeji's portable variant alone runs at #r2(speedup("m6", "lsh256", big, "shimeji-portable", "kisa-ref")) and #r2(speedup("m6", "lsh512", big, "shimeji-portable", "kisa-ref")) times the speed of KISA's C, so the gain comes from the hybrid variant. Bang et al. measured their single-message NEON cores at 0.75 to 0.90 times the speed of KISA's C compiled by clang on an M1 @bang2026batched. On long messages on the M6, KISA's NEON code runs at #r2(speedup("m6", "lsh256", big, "kisa-neon", "kisa-ref")) and #r2(speedup("m6", "lsh512", big, "kisa-neon", "kisa-ref")) times the speed of KISA's C for LSH-256 and LSH-512, and go-krypto's at #pair(speedup("m6", "lsh256", big, "go-krypto-neon", "kisa-ref"), speedup("m6", "lsh512", big, "go-krypto-neon", "kisa-ref")).
 
-On the i9, the fastest other implementation of LSH-256 is KISA's SSSE3 code on short messages and Kim et al.’s on long ones,#for l in lengths { assert(best("i9", "lsh256", l).name == if l <= 64 { "kisa-ssse3" } else { "lsh-simd-ssse3" }) } and shimeji is #r2(geo("i9", "lsh256")) times as fast as a geometric mean. For LSH-512 the four AVX2 kernels lie within #pct(hi("i9", "lsh512", avx2-512, cpb) / lo("i9", "lsh512", avx2-512, cpb) - 1) of each other on long messages,#assert(hi("i9", "lsh512", avx2-512, cpb) / lo("i9", "lsh512", avx2-512, cpb) < 1.05) and shimeji's geometric-mean speedup is #r2(geo("i9", "lsh512")). #assert(slower("i9", "lsh512").len() > 0 and slower("i9", "lsh512").all(l => best("i9", "lsh512", l).name == "kisa-avx2"))KISA's AVX2 code is faster at #slower("i9", "lsh512").map(size).join(" and "), where shimeji runs at #r2(worst("i9", "lsh512")) of its speed. Lee et al. moved the state into AVX-512 registers and report 1.16 and 1.61 times the speed of KISA's AVX2 code for LSH-256 and LSH-512 on 4 KiB messages on an Intel Tiger Lake core @lee2026avx512. The i9 has no AVX-512, and at 4 KiB shimeji's AVX2 code runs at #r2(speedup("i9", "lsh256", 4096, "shimeji", "kisa-avx2")) and #r2(speedup("i9", "lsh512", 4096, "shimeji", "kisa-avx2")) times the speed of the same KISA code.
+#let kisa-up = lengths.filter(l => best("i9", "lsh256", l).name == "kisa-ssse3").last()
+On the i9, the fastest other implementation of LSH-256 is KISA's SSSE3 code on messages up to #size(kisa-up) and Kim et al.’s on longer ones,#for l in lengths { assert(best("i9", "lsh256", l).name == if l <= kisa-up { "kisa-ssse3" } else { "lsh-simd-ssse3" }) } and shimeji is #r2(geo("i9", "lsh256")) times as fast as a geometric mean. For LSH-512 the four AVX2 kernels lie within #pct(hi("i9", "lsh512", avx2-512, cpb) / lo("i9", "lsh512", avx2-512, cpb) - 1) of each other on long messages,#assert(hi("i9", "lsh512", avx2-512, cpb) / lo("i9", "lsh512", avx2-512, cpb) < 1.05) and shimeji's geometric-mean speedup is #r2(geo("i9", "lsh512")). #assert(slower("i9", "lsh512").len() > 0 and slower("i9", "lsh512").all(l => best("i9", "lsh512", l).name == "kisa-avx2"))KISA's AVX2 code is faster at #slower("i9", "lsh512").map(size).join(" and "), where shimeji runs at #r2(worst("i9", "lsh512")) of its speed. Lee et al. moved the state into AVX-512 registers and report 1.16 and 1.61 times the speed of KISA's AVX2 code for LSH-256 and LSH-512 on 4 KiB messages on an Intel Tiger Lake core @lee2026avx512. The i9 has no AVX-512, and at 4 KiB shimeji's AVX2 code runs at #r2(speedup("i9", "lsh256", 4096, "shimeji", "kisa-avx2")) and #r2(speedup("i9", "lsh512", 4096, "shimeji", "kisa-avx2")) times the speed of the same KISA code.
 
 #let peak(m, fam) = measured(m, "stack", fam, "shimeji")
 #let peaks = ("m6", "i9").map(m => fams.map(f => peak(m, f))).flatten()

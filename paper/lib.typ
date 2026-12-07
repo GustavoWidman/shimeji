@@ -52,14 +52,22 @@
 #let speedup(m, fam, len, imp, other) = cpb(m, fam, len, other) / cpb(m, fam, len, imp)
 #let best(m, fam, len) = n.best.at(m).at(fam).at(str(len))
 #let geo(m, fam) = n.geomean.at(m).at(fam)
-// A batched entry's speedup per message over KISA's C (`vs_kisa`) or over
-// shimeji's one-message digest (`vs_shimeji`), with its interval.
+// Entries that hash several messages per call, timed per message.
+#let is-batched(imp) = imp.starts-with("shimeji-batch") or imp == "mcrypto-batch"
+// A batched entry's speedup per message, with its interval, over KISA's C
+// (`vs_kisa`), KISA's fastest code (`vs_kisa_best`), the fastest
+// one-message code (`vs_best`), its own project's one-message entry
+// (`vs_single`) or shimeji's `digest` (`vs_shimeji`). The ratios over a
+// chosen entry also name it.
 #let batch(m, fam, len, imp, vs) = n.batch.at(m).at(fam).at(str(len)).at(imp).at(vs)
-// K-SPHINCS+ signing with shimeji's batches over KISA's C, in cycles: the
-// lowest and highest over the parameter sets.
-#let ks-sign = ("128f", "128s", "192f", "192s", "256f", "256s").map(s => n.ksphincs.sets.at(s).sign.vs_kisa.at("shimeji-batch/x4").ratio)
 // Its geometric mean over the lengths.
-#let batch-geo(m, fam, imp, vs) = calc.exp(lengths.map(l => calc.ln(batch(m, fam, l, imp, vs).ratio)).sum() / lengths.len())
+#let batch-geo(m, fam, imp, vs) = n.batch_geomean.at(m).at(fam).at(imp).at(vs)
+// The batched K-SPHINCS+ instance of each machine: four LSH-256 messages in
+// NEON registers, eight in AVX2 registers.
+#let ks-batch = (m6: "shimeji-batch/x4", i9: "shimeji-batch/x8")
+// K-SPHINCS+ signing with shimeji's batches over KISA's fastest code, in
+// the machine's metric, for each parameter set.
+#let ks-sign(m) = ("128f", "128s", "192f", "192s", "256f", "256s").map(s => n.ksphincs.at(m).sets.at(s).sign.vs_kisa_best.at(ks-batch.at(m)).ratio)
 // Per block and per step at 1 MiB, from the counters.
 #let per(m, fam, imp) = n.derived.at(m).at(fam).at(imp)
 
@@ -107,6 +115,8 @@
   "go-krypto-neon": "go-krypto NEON",
   "go-krypto-ssse3": "go-krypto SSSE3",
   "go-krypto-avx2": "go-krypto AVX2",
+  "mcrypto": "mcrypto",
+  "mcrypto-batch": "mcrypto, two messages",
 )
 // "factors of 1.25 and 1.26", or "a factor of 1.24 for both" when the two
 // print the same.
