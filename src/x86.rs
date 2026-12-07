@@ -19,6 +19,17 @@ pub(crate) fn avx2() -> bool {
     cfg!(target_feature = "avx2") || features() & AVX2 != 0
 }
 
+/// Proof that the CPU runs AVX2: [`Avx2::detect`] creates it only then.
+#[derive(Clone, Copy)]
+pub(crate) struct Avx2(());
+
+impl Avx2 {
+    #[inline]
+    pub(crate) fn detect() -> Option<Self> {
+        avx2().then_some(Self(()))
+    }
+}
+
 #[inline]
 fn features() -> u8 {
     let known = FEATURES.load(Ordering::Relaxed);

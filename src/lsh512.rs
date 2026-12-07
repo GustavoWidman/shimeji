@@ -48,7 +48,7 @@ crate::lsh::lsh! {
             0x4981f5e570147e80, 0xd00c4490ca7d3e30, 0x5d73940c0e4ae1ec, 0x894085e2edb2d819,
         ],
     },
-    batch: { neon: (2, crate::neon::Lsh512Lanes) },
+    batch: { neon: (2, crate::neon::Lsh512Lanes), x86: (4, x86::U64x4) },
     neon_message: neon::Message,
 }
 

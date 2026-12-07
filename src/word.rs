@@ -13,13 +13,20 @@ pub(crate) trait Word<W>: Copy {
     }
 }
 
-#[cfg(all(
-    target_arch = "aarch64",
-    target_feature = "neon",
-    target_endian = "little"
+#[cfg(any(
+    target_arch = "x86_64",
+    all(
+        target_arch = "aarch64",
+        target_feature = "neon",
+        target_endian = "little"
+    )
 ))]
 pub(crate) trait Lanes<W, const L: usize>: Word<W> {
+    #[cfg(not(target_arch = "x86_64"))]
     fn to_lanes(self) -> [W; L];
+    /// The `L` chaining variables that the 16 words hold, one per lane.
+    #[cfg(target_arch = "x86_64")]
+    fn split(words: [Self; 16]) -> [[W; 16]; L];
     fn load(proof: Self::Proof, blocks: [&[u8]; L]) -> [Self; 32];
 }
 

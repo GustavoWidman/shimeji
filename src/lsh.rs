@@ -9,7 +9,7 @@ macro_rules! lsh {
         gamma: $gamma:expr,
         sc0: $sc0:expr,
         ivs: { $($n:literal => $iv:expr),+ $(,)? },
-        batch: { neon: ($neon_lanes:literal, $neon:ty) },
+        batch: { neon: ($neon_lanes:literal, $neon:ty), x86: ($x86_lanes:literal, $x86:ty) },
         neon_message: $neon_message:ty,
     ) => {
         use crate::word::Word;
@@ -20,8 +20,8 @@ macro_rules! lsh {
         pub const BLOCK: usize = 32 * WORD;
 
         /// Messages hashed together by `digest_batch`, one per lane of a
-        /// NEON register.
-        pub const LANES: usize = $neon_lanes;
+        /// NEON register on aarch64 and of an AVX2 register on x86-64.
+        pub const LANES: usize = if cfg!(target_arch = "x86_64") { $x86_lanes } else { $neon_lanes };
 
         const STEPS: usize = $steps;
         const GAMMA: [u32; 8] = $gamma;
@@ -248,8 +248,8 @@ macro_rules! lsh {
             /// Hashes `LANES` independent messages, returning their digests in
             /// the same order.
             ///
-            /// On little-endian aarch64, the messages share the SIMD unit, one
-            /// per vector lane: every block
+            /// On little-endian aarch64, and on x86-64 CPUs with AVX2, the
+            /// messages share the SIMD unit, one per vector lane: every block
             /// that all of them have, counting each message's padded last
             /// block, is compressed for all lanes at once. Messages of equal
             /// length, or with equally many blocks, are therefore hashed
@@ -303,16 +303,39 @@ macro_rules! lsh {
             fn batch_from(cv: &[$w; 16], messages: [&[u8]; LANES]) -> [[u8; N]; LANES] {
                 #[cfg(all(target_arch = "aarch64", target_feature = "neon", target_endian = "little"))]
                 return Self::batch::<$neon>((), cv, messages);
+                #[cfg(target_arch = "x86_64")]
+                if let Some(avx2) = crate::x86::Avx2::detect() {
+                    // SAFETY: `avx2` proves that the CPU runs AVX2.
+                    return unsafe { Self::batch_avx2(avx2, cv, messages) };
+                }
                 #[cfg(not(all(target_arch = "aarch64", target_feature = "neon", target_endian = "little")))]
                 messages.map(|message| Self::continue_with(*cv, message, fastest()))
             }
 
+            #[cfg(target_arch = "x86_64")]
+            #[target_feature(enable = "avx2")]
+            fn batch_avx2(avx2: crate::x86::Avx2, start: &[$w; 16], messages: [&[u8]; LANES]) -> [[u8; N]; LANES] {
+                Self::batch::<$x86>(avx2, start, messages)
+            }
+
             /// Inlined so that it compiles with the target features of its
             /// caller.
-            #[cfg(all(target_arch = "aarch64", target_feature = "neon", target_endian = "little"))]
+            #[cfg(any(target_arch = "x86_64", all(target_arch = "aarch64", target_feature = "neon", target_endian = "little")))]
             #[inline(always)]
             fn batch<V: crate::word::Lanes<$w, LANES>>(proof: V::Proof, start: &[$w; 16], messages: [&[u8]; LANES]) -> [[u8; N]; LANES] {
+                #[cfg(not(target_arch = "x86_64"))]
                 let mut last = [[0u8; BLOCK]; LANES];
+                // 32-byte aligned on x86-64, so that no AVX2 load from the
+                // padded blocks crosses a cache line. LLVM then also aligns
+                // the frame to 32 bytes, which keeps the compression's `ymm`
+                // spills from crossing cache lines.
+                #[cfg(target_arch = "x86_64")]
+                #[repr(align(32))]
+                struct Aligned<T>(T);
+                #[cfg(target_arch = "x86_64")]
+                let mut aligned = Aligned([[0u8; BLOCK]; LANES]);
+                #[cfg(target_arch = "x86_64")]
+                let last = &mut aligned.0;
                 let mut blocks = [0; LANES];
                 for k in 0..LANES {
                     let full = messages[k].len() / BLOCK;
@@ -329,8 +352,14 @@ macro_rules! lsh {
                 for i in 0..shared {
                     compress(&mut cv, halves(V::load(proof, core::array::from_fn(|k| block(k, i)))), &SC);
                 }
+                #[cfg(target_arch = "x86_64")]
+                let cv = V::split(cv);
+                #[cfg(not(target_arch = "x86_64"))]
                 let cv = cv.map(V::to_lanes);
                 core::array::from_fn(|k| {
+                    #[cfg(target_arch = "x86_64")]
+                    let mut cv = cv[k];
+                    #[cfg(not(target_arch = "x86_64"))]
                     let mut cv: [$w; 16] = core::array::from_fn(|j| cv[j][k]);
                     for i in shared..blocks[k] {
                         fastest()(&mut cv, block(k, i));

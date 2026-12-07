@@ -7,6 +7,8 @@
 use core::arch::x86_64::*;
 
 use super::{ALPHA, BETA, BLOCK, Blocks, GAMMA, SC, SIGMA, STEPS, TAU};
+use crate::word::{Lanes, Word};
+use crate::x86::Avx2;
 
 const fn quarter_map(dst: usize, src: usize) -> [usize; 4] {
     let mut map = [0; 4];
@@ -161,6 +163,14 @@ impl Message {
     }
 }
 
+#[inline]
+#[target_feature(enable = "avx2")]
+fn load_256(bytes: &[u8]) -> __m256i {
+    let bytes: &[u8; 32] = bytes[..32].try_into().unwrap();
+    // SAFETY: 32 readable bytes; `loadu` has no alignment requirement.
+    unsafe { _mm256_loadu_si256(bytes.as_ptr().cast()) }
+}
+
 macro_rules! rotl {
     ($x:expr, $n:expr) => {{
         let x = $x;
@@ -272,5 +282,148 @@ impl<const N: usize> super::Lsh256<N> {
     #[doc(hidden)]
     pub fn digest_avx2(data: &[u8]) -> Option<[u8; N]> {
         crate::x86::avx2().then(|| Self::digest_with(data, avx2))
+    }
+}
+
+/// Eight LSH-256 lanes, one 32-bit word of each in a `ymm` register.
+#[derive(Clone, Copy)]
+pub(super) struct U32x8(__m256i, Avx2);
+
+const fn rotl_bytes(bits: u32) -> [u8; 32] {
+    let shift = bits as usize / 8;
+    let mut index = [0u8; 32];
+    let mut i = 0;
+    while i < 32 {
+        index[i] = (i % 16 / 4 * 4 + (i % 4 + 4 - shift) % 4) as u8;
+        i += 1;
+    }
+    index
+}
+
+impl Word<u32> for U32x8 {
+    type Proof = Avx2;
+    #[inline(always)]
+    fn proof(self) -> Avx2 {
+        self.1
+    }
+    #[inline(always)]
+    fn splat(avx2: Avx2, w: u32) -> Self {
+        // SAFETY: `avx2` proves that the CPU runs AVX2.
+        Self(unsafe { _mm256_set1_epi32(w as i32) }, avx2)
+    }
+    #[inline(always)]
+    fn add(self, other: Self) -> Self {
+        // SAFETY: `self` holds the proof that the CPU runs AVX2.
+        Self(unsafe { _mm256_add_epi32(self.0, other.0) }, self.1)
+    }
+    #[inline(always)]
+    fn xor(self, other: Self) -> Self {
+        // SAFETY: `self` holds the proof that the CPU runs AVX2.
+        Self(unsafe { _mm256_xor_si256(self.0, other.0) }, self.1)
+    }
+    #[inline(always)]
+    fn rotl(self, n: u32) -> Self {
+        // SAFETY: `self` holds the proof that the CPU runs AVX2.
+        unsafe {
+            macro_rules! shift {
+                ($n:literal) => {
+                    _mm256_or_si256(
+                        _mm256_slli_epi32::<$n>(self.0),
+                        _mm256_srli_epi32::<{ 32 - $n }>(self.0),
+                    )
+                };
+            }
+            macro_rules! bytes {
+                ($n:literal) => {{
+                    static INDEX: Aligned<[u8; 32]> = Aligned(rotl_bytes($n));
+                    _mm256_shuffle_epi8(self.0, _mm256_load_si256(INDEX.0.as_ptr().cast()))
+                }};
+            }
+            let rotated = match n {
+                0 => self.0,
+                8 => bytes!(8),
+                16 => bytes!(16),
+                24 => bytes!(24),
+                1 => shift!(1),
+                5 => shift!(5),
+                17 => shift!(17),
+                29 => shift!(29),
+                _ => unreachable!(),
+            };
+            Self(rotated, self.1)
+        }
+    }
+}
+
+/// Transposes eight rows of eight 32-bit words.
+#[inline]
+#[target_feature(enable = "avx2")]
+fn transpose(r: [__m256i; 8]) -> [__m256i; 8] {
+    let a = [
+        _mm256_unpacklo_epi32(r[0], r[1]),
+        _mm256_unpackhi_epi32(r[0], r[1]),
+        _mm256_unpacklo_epi32(r[2], r[3]),
+        _mm256_unpackhi_epi32(r[2], r[3]),
+        _mm256_unpacklo_epi32(r[4], r[5]),
+        _mm256_unpackhi_epi32(r[4], r[5]),
+        _mm256_unpacklo_epi32(r[6], r[7]),
+        _mm256_unpackhi_epi32(r[6], r[7]),
+    ];
+    let b = [
+        _mm256_unpacklo_epi64(a[0], a[2]),
+        _mm256_unpackhi_epi64(a[0], a[2]),
+        _mm256_unpacklo_epi64(a[1], a[3]),
+        _mm256_unpackhi_epi64(a[1], a[3]),
+        _mm256_unpacklo_epi64(a[4], a[6]),
+        _mm256_unpackhi_epi64(a[4], a[6]),
+        _mm256_unpacklo_epi64(a[5], a[7]),
+        _mm256_unpackhi_epi64(a[5], a[7]),
+    ];
+    let mut t = [_mm256_setzero_si256(); 8];
+    for i in 0..4 {
+        t[i] = _mm256_permute2x128_si256::<0x20>(b[i], b[4 + i]);
+        t[4 + i] = _mm256_permute2x128_si256::<0x31>(b[i], b[4 + i]);
+    }
+    t
+}
+
+impl Lanes<u32, 8> for U32x8 {
+    #[inline(always)]
+    fn split(words: [Self; 16]) -> [[u32; 16]; 8] {
+        let mut halves = [[words[0].0; 8]; 2];
+        for (j, word) in words.into_iter().enumerate() {
+            halves[j / 8][j % 8] = word.0;
+        }
+        // SAFETY: `words` hold the proof that the CPU runs AVX2.
+        let halves = unsafe { [transpose(halves[0]), transpose(halves[1])] };
+        let mut lanes = [[0u32; 16]; 8];
+        for (k, lane) in lanes.iter_mut().enumerate() {
+            for (h, half) in halves.iter().enumerate() {
+                // SAFETY: `words` hold the proof that the CPU runs AVX2; words 8h..8h+8 of
+                // `lane` are 32 writable bytes.
+                unsafe { _mm256_storeu_si256(lane[8 * h..].as_mut_ptr().cast(), half[k]) };
+            }
+        }
+        lanes
+    }
+
+    #[inline(always)]
+    fn load(avx2: Avx2, blocks: [&[u8]; 8]) -> [Self; 32] {
+        // SAFETY: `avx2` proves that the CPU runs AVX2.
+        let zero = unsafe { _mm256_setzero_si256() };
+        let mut m = [Self(zero, avx2); 32];
+        for g in 0..4 {
+            let mut r = [zero; 8];
+            for (r, block) in r.iter_mut().zip(blocks) {
+                // SAFETY: `avx2` proves that the CPU runs AVX2.
+                *r = unsafe { load_256(&block[32 * g..]) };
+            }
+            // SAFETY: `avx2` proves that the CPU runs AVX2.
+            let rows = unsafe { transpose(r) };
+            for (i, row) in rows.into_iter().enumerate() {
+                m[8 * g + i] = Self(row, avx2);
+            }
+        }
+        m
     }
 }

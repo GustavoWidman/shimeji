@@ -31,7 +31,7 @@ crate::lsh::lsh! {
             0x105d5378, 0x2f74de54, 0x5c2f2d95, 0xf2553fbe, 0x8051357a, 0x138668c8, 0x47aa4484, 0xe01afb41,
         ],
     },
-    batch: { neon: (4, core::arch::aarch64::uint32x4_t) },
+    batch: { neon: (4, core::arch::aarch64::uint32x4_t), x86: (8, x86::U32x8) },
     neon_message: neon::Message,
 }
 
