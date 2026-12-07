@@ -90,7 +90,10 @@ providers, which compute the hashes (`c/provider.h`):
 - `shimeji-batch`: the messages of one `thashx4` or `thashx8` call in
   SIMD lanes, through shimeji's `finalize_batch` on the state that
   absorbed PK.seed: four LSH-256 or two LSH-512 messages per NEON
-  register. built into `x4` and `x8` only.
+  register on aarch64, eight or four per AVX2 register on x86-64. built
+  into `x4` and `x8` only. a call with fewer messages than a batch has
+  lanes, as an `x4` call to LSH-256 with AVX2, fills the idle lanes with
+  copies of its last message.
 
 every provider other than `sha2` gives the same keys and signatures. a
 one-message provider in `x4` or `x8` hashes the messages of a call one

@@ -151,7 +151,7 @@ macro_rules! provider {
         }
 
         /// Hashes the inputs `LANES` at a time; a last, partial group fills
-        /// its idle lanes with copies of its first input.
+        /// its idle lanes with copies of its last input.
         ///
         /// # Safety
         ///
