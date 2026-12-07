@@ -3,9 +3,10 @@ prints. Run from `nix develop` at the repository root:
 
     python3 paper/analysis/analyze.py
 
-Reads the benchmark runs in results/ (each machine's files in MACHINES, a
-series taken from the first file that has it), results/ksphincs/altar.tsv,
-results/asm-barrier/*.tsv
+Reads each machine's benchmark run in results/, the first of its files in
+MACHINES that exists: results/batch/<host>.tsv, every implementation with
+the batches, or on the i9 its one-message run in results/single/. Also
+reads results/ksphincs/altar.tsv, results/asm-barrier/*.tsv
 and paper/data/footprint-<host>.json (written by footprint.py on each
 machine), and writes paper/data/numbers.json and paper/figures/*.svg.
 
@@ -45,10 +46,16 @@ FIGURES = ROOT / "paper" / "figures"
 # its speedups are ratios of the cycles the core counts; the i9 runs at a
 # fixed clock, where time and cycles give the same ratios, and time also
 # holds for go-krypto, whose counted cycles miss the time its thread spends
-# off the CPU.
+# off the CPU. `files` are a machine's runs, newest first; the analysis
+# reads the first that exists.
 MACHINES = {
     "m6": {"files": ["batch/altar.tsv"], "host": "altar", "cpus": {6, 7}, "metric": "cycles_per_byte"},
-    "i9": {"files": ["single/desktop-nixos.tsv"], "host": "desktop-nixos", "cpus": None, "metric": "ns_per_message"},
+    "i9": {
+        "files": ["batch/desktop-nixos.tsv", "single/desktop-nixos.tsv"],
+        "host": "desktop-nixos",
+        "cpus": None,
+        "metric": "ns_per_message",
+    },
 }
 # The paper reports one digest per family. The others differ only in IV
 # and output length; `spread` below measures how little that changes.
@@ -142,12 +149,10 @@ def main():
     numbers = {"machines": {}, "cells": {}, "best": {}, "geomean": {}, "spread": {}}
     raw = {}
     for m, spec in MACHINES.items():
-        header, rows = read(RESULTS / spec["files"][0], spec["cpus"])
-        _, all_rows = read(RESULTS / spec["files"][0])
+        path = next(RESULTS / f for f in spec["files"] if (RESULTS / f).exists())
+        header, rows = read(path, spec["cpus"])
+        _, all_rows = read(path)
         s = series(rows)
-        for file in spec["files"][1:]:
-            for k, v in series(read(RESULTS / file, spec["cpus"])[1]).items():
-                s.setdefault(k, v)
         raw[m] = s
         # The clock of each repetition is cycles over time. go-krypto's loop
         # runs inside the Go runtime, which takes the timed thread off the
