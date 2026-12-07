@@ -151,6 +151,20 @@ fn timed(instance: &Instance) -> bool {
                 .is_multiple_of(shimeji::lsh256::LANES))
 }
 
+/// The hashes of the instances that this CPU runs, in the crate's order:
+/// `sha2`, `kisa-ref`, `kisa-simd` on x86-64 CPUs with AVX2, `shimeji` and
+/// `shimeji-batch`.
+fn hash_names() -> Vec<&'static str> {
+    let mut names = Vec::new();
+    for instance in ksphincs::instances() {
+        let name = instance.hash.name();
+        if !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    names
+}
+
 fn select<'a>(
     opts: &std::collections::HashMap<String, String>,
     name: &str,
@@ -188,11 +202,7 @@ pub fn main(args: &[String]) -> Result<(), String> {
     if let Some(arg) = rest.first() {
         return Err(format!("unexpected argument {arg}"));
     }
-    let hashes = select(
-        &opts,
-        "hash",
-        &["sha2", "kisa-ref", "shimeji", "shimeji-batch"],
-    )?;
+    let hashes = select(&opts, "hash", &hash_names())?;
     let frameworks = select(&opts, "framework", &["x1", "x4", "x8"])?;
     let sets: Vec<&str> = ksphincs::PARAMS.iter().map(|p| p.name).collect();
     let sets = select(&opts, "params", &sets)?;

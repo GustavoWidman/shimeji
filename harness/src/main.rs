@@ -34,10 +34,10 @@ usage:
                    [--out FILE]
 
   Times SPHINCS+ and K-SPHINCS+ key generation, signing and verification.
-  Defaults: hashes sha2,kisa-ref,shimeji,shimeji-batch, frameworks
-  x1,x4,x8, parameter sets 128f,128s,192f,192s,256f,256s, operations
-  keygen,sign,verify, 20 repetitions, 20 ms per timed loop,
-  results/<host>-ksphincs-<UTC time>.tsv.
+  Defaults: the hashes this CPU runs, sha2,kisa-ref,shimeji,shimeji-batch
+  and on x86_64 with AVX2 kisa-simd, frameworks x1,x4,x8, parameter sets
+  128f,128s,192f,192s,256f,256s, operations keygen,sign,verify, 20
+  repetitions, 20 ms per timed loop, results/<host>-ksphincs-<UTC time>.tsv.
 
   harness ksphincs-summary FILE [--baseline NAME] [--cpus LIST]
                                 [--resamples N]
