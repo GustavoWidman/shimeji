@@ -134,6 +134,34 @@ a call into Go through cgo costs tens of nanoseconds, so these entries hash in
 a loop inside Go when benchmarked (`repeat`, below). `build.rs` records the Go
 version, the go-krypto version and the build command in the result header.
 
+mcrypto (https://github.com/aelxtpt/mcrypto), a Mojo cryptography library
+under the MIT license, is pinned by `flake.nix` to its 0.2.0 release. its
+`lsh256_into` and `lsh512_into` hash a whole message into the caller's
+buffer, with all six digests; it has no streaming LSH. `mojo/lsh.mojo`
+exports them to C, and `build.rs` compiles that file with mcrypto's source
+by `mojo build -O3 --emit object` into one object, linked as a static
+library. the object calls the Mojo runtime library,
+`libKGENCompilerRTShared`, only to raise an error; the harness links it
+from the Mojo compiler's `lib` directory and finds it there by rpath.
+`mojo build` compiles for the host CPU unless given a target, so `build.rs`
+gives it the CPU that clang and rustc take when given none, which KISA's
+code and shimeji are compiled for: `apple-m1` on macOS and `generic` on
+aarch64 Linux. mcrypto has one code path, written with vectors of eight
+words, so on x86_64 the target is `x86-64` with AVX2, what `-mavx2` adds
+for KISA's `avx2` variant, and the entries are available on CPUs with
+AVX2. `build.rs` records the Mojo version, the source, the command and the
+target with its CPU features in the result header.
+
+the entry is `mcrypto`, compiled with Mojo's default checks, which include
+bounds checks on indexing. a loop inside Mojo instead of one call per
+64-byte message takes 0.4-3.4% fewer cycles on an Apple M6, less than the
+spread between repetitions, so it has no `repeat`.
+
+the Mojo compiler is Modular's `mojo-compiler` 1.0.0, which `nix/mojo.nix`
+fetches from Modular's conda channel for each system `flake.nix` lists. it
+is under the Modular Community License, not a free software license, so it
+is not in this repository and `flake.nix` allows it by name.
+
 ## known-answer test
 
 `tests/kat.rs` hashes the 735 Crypto++ test vectors in `refs/kat`

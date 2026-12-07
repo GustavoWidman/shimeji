@@ -39,6 +39,7 @@ mod kisa;
 mod lsh256rs;
 #[cfg(target_arch = "x86_64")]
 mod lshsimd;
+mod mcrypto;
 #[cfg(target_arch = "x86_64")]
 mod pbkdf2lsh;
 #[cfg(target_arch = "x86_64")]
@@ -268,6 +269,8 @@ pub static IMPLEMENTATIONS: &[Implementation] = &[
     gokrypto::SSSE3_512,
     #[cfg(target_arch = "x86_64")]
     gokrypto::AVX2_512,
+    mcrypto::LSH256,
+    mcrypto::LSH512,
 ];
 
 pub fn implementations() -> impl Iterator<Item = &'static Implementation> {

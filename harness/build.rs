@@ -65,6 +65,7 @@ fn main() {
 
     println!("cargo::rerun-if-changed=build.rs");
     println!("cargo::rerun-if-changed=c");
+    println!("cargo::rerun-if-changed=mojo");
     println!(
         "cargo::rerun-if-changed={}",
         root.join("refs/kisa").display()
@@ -144,6 +145,7 @@ fn main() {
     cryptopp(&manifest, &out, &mut info);
     digestpp(&manifest, &mut info);
     gokrypto(&manifest, &out, &mut info);
+    mcrypto(&manifest, &out, &arch, &mut info);
     fs::write(out.join("build-info.txt"), info).unwrap();
 }
 
@@ -474,6 +476,117 @@ fn gokrypto(manifest: &Path, out: &Path, info: &mut String) {
         args[..3].join(" ")
     )
     .unwrap();
+}
+
+/// `mojo build` optimizes at `-O3` by default; the flag records it.
+const MOJO_FLAGS: &[&str] = &["-O3", "--emit", "object"];
+
+/// The target of mcrypto's code: the CPU that clang and rustc take for the
+/// build target when given none, which KISA's code and shimeji are compiled
+/// for, and on x86_64 also AVX2, which KISA's `avx2` variant adds with
+/// `-mavx2`. mcrypto has one code path, written with 256-bit vectors, and
+/// `mojo build` would otherwise compile it for the host CPU. On macOS the
+/// triple carries the deployment target, as clang's does.
+fn mojo_target(arch: &str) -> Vec<String> {
+    let os = env::var("CARGO_CFG_TARGET_OS").unwrap();
+    let (triple, cpu, features) = match (arch, os.as_str()) {
+        ("aarch64", "macos") => {
+            println!("cargo::rerun-if-env-changed=MACOSX_DEPLOYMENT_TARGET");
+            let version = env::var("MACOSX_DEPLOYMENT_TARGET").unwrap_or("11.0".into());
+            (format!("aarch64-apple-macosx{version}"), "apple-m1", None)
+        }
+        ("aarch64", "linux") => ("aarch64-unknown-linux-gnu".into(), "generic", None),
+        ("x86_64", "linux") => ("x86_64-unknown-linux-gnu".into(), "x86-64", Some("+avx2")),
+        _ => panic!("no Mojo target for {arch}-{os}"),
+    };
+    let mut args = vec![
+        "--target-triple".into(),
+        triple,
+        "--target-cpu".into(),
+        cpu.into(),
+    ];
+    if let Some(features) = features {
+        args.extend(["--target-features".into(), features.into()]);
+    }
+    args
+}
+
+/// Compiles mcrypto (https://github.com/aelxtpt/mcrypto) from MCRYPTO_SRC
+/// with the exports in `mojo/lsh.mojo` into one object, and links it as a
+/// static library, as the C code is. To raise an error the object calls
+/// the Mojo runtime library, `libKGENCompilerRTShared`, which is linked from
+/// the toolchain's `lib` directory and found there at run time by rpath.
+fn mcrypto(manifest: &Path, out: &Path, arch: &str, info: &mut String) {
+    println!("cargo::rerun-if-env-changed=MCRYPTO_SRC");
+    let src = PathBuf::from(
+        env::var("MCRYPTO_SRC").expect("MCRYPTO_SRC is not set; run cargo from `nix develop`"),
+    );
+    let mojo = env::var_os("PATH")
+        .and_then(|path| {
+            env::split_paths(&path)
+                .map(|dir| dir.join("mojo"))
+                .find(|mojo| mojo.is_file())
+        })
+        .expect("mojo is not on PATH; run cargo from `nix develop`");
+    let lib = fs::canonicalize(&mojo)
+        .unwrap()
+        .parent()
+        .and_then(Path::parent)
+        .unwrap()
+        .join("lib");
+
+    let object = out.join("mcrypto_lsh.o");
+    let target = mojo_target(arch);
+    let cache = out.join("mojo-cache");
+    let output = Command::new(&mojo)
+        .arg("build")
+        .args(MOJO_FLAGS)
+        .args(&target)
+        .arg("-I")
+        .arg(src.join("src"))
+        .arg(manifest.join("mojo/lsh.mojo"))
+        .arg("-o")
+        .arg(&object)
+        .env("MODULAR_CACHE_DIR", &cache)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "building mcrypto failed:\n{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    cc::Build::new().object(&object).compile("mcrypto_lsh");
+    println!("cargo::rustc-link-search=native={}", lib.display());
+    println!("cargo::rustc-link-lib=dylib=KGENCompilerRTShared");
+    println!("cargo::rustc-link-arg=-Wl,-rpath,{}", lib.display());
+
+    let effective = Command::new(&mojo)
+        .arg("build")
+        .args(&target)
+        .arg("--print-effective-target")
+        .env("MODULAR_CACHE_DIR", &cache)
+        .output()
+        .unwrap();
+    let effective: Vec<_> = String::from_utf8_lossy(&effective.stdout)
+        .lines()
+        .skip(1)
+        .map(|line| line.trim().to_owned())
+        .collect();
+    writeln!(
+        info,
+        "mojo: {}",
+        first_line(mojo.to_str().unwrap(), &["--version"])
+    )
+    .unwrap();
+    writeln!(info, "mcrypto: {}", src.display()).unwrap();
+    writeln!(
+        info,
+        "mojo build mcrypto: mojo build {} {} harness/mojo/lsh.mojo",
+        MOJO_FLAGS.join(" "),
+        target.join(" ")
+    )
+    .unwrap();
+    writeln!(info, "mojo target mcrypto: {}", effective.join(" ")).unwrap();
 }
 
 fn first_line(program: &str, args: &[&str]) -> String {
