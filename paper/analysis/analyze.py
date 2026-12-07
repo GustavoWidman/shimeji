@@ -118,6 +118,11 @@ def ratio(base, other):
     return {"ratio": point, "lo": lo, "hi": hi}
 
 
+def geomean(xs):
+    xs = list(xs)
+    return math.exp(sum(math.log(x) for x in xs) / len(xs))
+
+
 def cell(s, length):
     ns = s["ns_per_message"]
     lo, hi = interval(boot_medians(ns))
@@ -143,6 +148,12 @@ def is_batched(name):
 def is_other(name):
     """One-message implementations of every project but shimeji."""
     return not name.startswith("shimeji") and not is_batched(name)
+
+
+def one_message(name):
+    """The one-message entry of a batched entry's project: shimeji for
+    shimeji-batch*, mcrypto for mcrypto-batch."""
+    return name.split("-batch")[0]
 
 
 def main():
@@ -221,43 +232,57 @@ def main():
                 b["close"] = abs(b["ratio"] - 1) < CLOSE
             numbers["cells"][m][fam] = cells
             numbers["best"][m][fam] = best
-            numbers["geomean"][m][fam] = math.exp(
-                sum(math.log(best[str(length)]["ratio"]) for length in LENGTHS) / len(LENGTHS)
-            )
+            numbers["geomean"][m][fam] = geomean(best[str(length)]["ratio"] for length in LENGTHS)
             # The other digests of the family differ only in IV and output
             # length: the geometric mean of shimeji's ratio to the fastest
             # other implementation, for each digest.
             spread = {}
             for d in FAMILY_DIGESTS[fam]:
-                logs = []
+                ratios = []
                 for length in LENGTHS:
                     here = {i: v for (dd, l, i), v in s.items() if dd == d and l == length}
                     t = {i: np.median(v[metric]) for i, v in here.items()}
                     fastest = min(t[i] for i in t if is_other(i))
-                    logs.append(math.log(fastest / t["shimeji"]))
-                spread[d] = math.exp(sum(logs) / len(logs))
+                    ratios.append(fastest / t["shimeji"])
+                spread[d] = geomean(ratios)
             numbers["spread"][m][fam] = spread
 
-    # Each batched entry against KISA's portable C, the fastest other
-    # implementation on the M6, and against shimeji's one-message digest,
-    # per message.
+    # Each batched entry per message at each length, over KISA's portable C
+    # (vs_kisa), KISA's fastest variant (vs_kisa_best), the fastest
+    # one-message implementation of any project (vs_best), its own
+    # project's one-message entry (vs_single) and shimeji's (vs_shimeji);
+    # the ratios over a chosen entry name it. batch_geomean holds each
+    # ratio's geometric mean over the lengths.
     numbers["batch"] = {}
+    numbers["batch_geomean"] = {}
     for m, s in raw.items():
         metric = MACHINES[m]["metric"]
         numbers["batch"][m] = {}
+        numbers["batch_geomean"][m] = {}
         for fam, digest in DIGESTS.items():
             names = sorted({i for (d, l, i) in s if d == digest and is_batched(i)})
-            if names:
-                numbers["batch"][m][fam] = {
-                    str(length): {
-                        i: {
-                            "vs_kisa": ratio(s[(digest, length, "kisa-ref")][metric], s[(digest, length, i)][metric]),
-                            "vs_shimeji": ratio(s[(digest, length, "shimeji")][metric], s[(digest, length, i)][metric]),
-                        }
-                        for i in names
+            if not names:
+                continue
+            batch = {}
+            for length in LENGTHS:
+                t = {i: v[metric] for (d, l, i), v in s.items() if d == digest and l == length}
+                kisa = min((i for i in t if i.startswith("kisa")), key=lambda i: np.median(t[i]))
+                fastest = min((i for i in t if not is_batched(i)), key=lambda i: np.median(t[i]))
+                batch[str(length)] = {
+                    i: {
+                        "vs_kisa": ratio(t["kisa-ref"], t[i]),
+                        "vs_kisa_best": {"name": kisa, **ratio(t[kisa], t[i])},
+                        "vs_best": {"name": fastest, **ratio(t[fastest], t[i])},
+                        "vs_single": {"name": one_message(i), **ratio(t[one_message(i)], t[i])},
+                        "vs_shimeji": ratio(t["shimeji"], t[i]),
                     }
-                    for length in LENGTHS
+                    for i in names
                 }
+            numbers["batch"][m][fam] = batch
+            numbers["batch_geomean"][m][fam] = {
+                i: {vs: geomean(batch[str(length)][i][vs]["ratio"] for length in LENGTHS) for vs in batch["16"][i]}
+                for i in names
+            }
 
     numbers["ksphincs"] = ksphincs()
     numbers["barrier"] = barrier()
