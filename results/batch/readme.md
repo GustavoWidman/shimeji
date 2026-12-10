@@ -17,6 +17,11 @@ with the host, compiler versions and every flag; each `-summary.txt` is
   records the core of every repetition; the summary keeps the repetitions on
   the two Super cores (6 and 7), 14,728 of 15,120. command: `harness bench
   --reps 30`, summary with `--cpus 6,7`.
+- `altar-2026-11-30.tsv`: an earlier M6 run, at commit fd3fb0f, with the
+  same command. the commits from fd3fb0f to 243780b change only x86-64 code,
+  so it measures the same aarch64 code as `altar.tsv`, without mcrypto.
+  13,426 of 13,440 repetitions ran on cores 6 and 7. the paper compares its
+  one-message speedups with those of `altar.tsv`.
 - `shimeji-batch` is `digest_batch`: four LSH-256 or two LSH-512 messages
   per call with `shl` and `sri` on the M6, eight or four with AVX2 on the
   i9. `shimeji-batch-xar` is the M6's LSH-512 batch with `xar`. `mcrypto`
