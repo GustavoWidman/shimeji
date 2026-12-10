@@ -10,9 +10,11 @@ with its two-message LSH-256; the i9's one-message run in results/single/
 stands in for its batch run when that is absent. Also reads
 results/ksphincs/<host>.tsv of each machine that has one (SPHINCS+ and
 K-SPHINCS+ over KISA's C, on the i9 also KISA's AVX2 code, and shimeji),
-results/asm-barrier/*.tsv and paper/data/footprint-<host>.json (written by
-footprint.py on each machine), and writes paper/data/numbers.json and
-paper/figures/*.svg.
+results/asm-barrier/*.tsv, paper/data/footprint-<host>.json (written by
+footprint.py on each machine), results/toolchains/ (stable against nightly
+rustc), the earlier M6 run results/batch/altar-2026-11-30.tsv and the
+crate's sources in src/ (lines inside `unsafe`), and writes
+paper/data/numbers.json and paper/figures/*.svg.
 
 Medians and 95% percentile-bootstrap intervals follow `harness summary`:
 10,000 resamples of a series, and for a ratio of two medians, each series
@@ -31,6 +33,7 @@ import csv
 import json
 import math
 import os
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -312,6 +315,10 @@ def main():
         for m, spec in MACHINES.items()
     }
     numbers["derived"] = derived(numbers)
+    numbers["toolchains"] = toolchains()
+    numbers["rerun"] = rerun()
+    numbers["language"] = language(numbers)
+    numbers["unsafe"] = unsafe_lines()
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "numbers.json").write_text(json.dumps(numbers, indent=1, sort_keys=True) + "\n")
     figure(numbers)
@@ -406,6 +413,131 @@ def barrier():
             "ins_without": float(np.median(o[:, 1])),
         }
     return out
+
+
+def toolchains():
+    """The same harness built by stable and by nightly rustc and run
+    alternately, results/toolchains/<host>-<toolchain>-<n>.tsv. Per machine,
+    family and implementation: the stable build's instructions per byte over
+    the nightly build's (lowest and highest over the lengths), and the
+    stable build's speed relative to the nightly build's in cycles, as a
+    geometric mean over the lengths with the lowest and highest length.
+    KISA's C, which clang compiles the same way for both builds, shows how
+    far two builds of identical code differ from run to run."""
+    out = {}
+    for m, spec in MACHINES.items():
+        runs = {}
+        for tc in ("nightly", "stable"):
+            paths = sorted((RESULTS / "toolchains").glob(f"{spec['host']}-{tc}-*.tsv"))
+            if not paths:
+                break
+            rows = []
+            for path in paths:
+                header, r = read(path, spec["cpus"])
+                rows += r
+            runs[tc] = {"rustc": header["rustc"], "series": series(rows), "files": len(paths)}
+        if len(runs) < 2:
+            continue
+        n, s = runs["nightly"]["series"], runs["stable"]["series"]
+        fams = {}
+        for fam, digest in DIGESTS.items():
+            fams[fam] = {}
+            for name in sorted({k[2] for k in n if k[0] == digest}):
+                ins = [
+                    float(np.median(s[(digest, l, name)]["instructions_per_byte"]) / np.median(n[(digest, l, name)]["instructions_per_byte"]))
+                    for l in LENGTHS
+                ]
+                speed = [
+                    float(np.median(n[(digest, l, name)]["cycles_per_byte"]) / np.median(s[(digest, l, name)]["cycles_per_byte"]))
+                    for l in LENGTHS
+                ]
+                fams[fam][name] = {
+                    "ins_lo": min(ins), "ins_hi": max(ins),
+                    "speed": geomean(speed), "speed_lo": min(speed), "speed_hi": max(speed),
+                    "n": min(len(s[(digest, l, name)]["cycles_per_byte"]) for l in LENGTHS),
+                }
+        out[m] = {
+            "rustc": {tc: runs[tc]["rustc"] for tc in runs},
+            "files": runs["nightly"]["files"],
+            **fams,
+        }
+    return out
+
+
+def rerun():
+    """An earlier M6 run of code whose aarch64 paths are those of the
+    reported run, results/batch/altar-2026-11-30.tsv, against the reported
+    run: per run, the median clock over all repetitions and shimeji's
+    geometric-mean speedup over KISA's C for one message; across the runs,
+    the largest relative difference in the instructions per byte of the
+    series those speedups compare."""
+    spec = MACHINES["m6"]
+    runs = {"earlier": RESULTS / "batch" / "altar-2026-11-30.tsv", "reported": RESULTS / spec["files"][0]}
+    out, all_series = {}, {}
+    for key, path in runs.items():
+        header, rows = read(path, spec["cpus"])
+        s = series(rows)
+        all_series[key] = s
+        ghz = float(np.median([float(r["cycles_per_byte"]) / float(r["ns_per_byte"]) for r in rows]))
+        out[key] = {
+            "commit": header["commit"][:7],
+            "ghz": ghz,
+            **{
+                fam: geomean(
+                    np.median(s[(digest, l, "kisa-ref")]["cycles_per_byte"]) / np.median(s[(digest, l, "shimeji")]["cycles_per_byte"])
+                    for l in LENGTHS
+                )
+                for fam, digest in DIGESTS.items()
+            },
+        }
+    e, r = all_series["earlier"], all_series["reported"]
+    out["ins_diff"] = max(
+        abs(float(np.median(r[k]["instructions_per_byte"]) / np.median(e[k]["instructions_per_byte"])) - 1)
+        for k in ((digest, l, name) for digest in DIGESTS.values() for l in LENGTHS for name in ("shimeji", "kisa-ref"))
+    )
+    return out
+
+
+def language(numbers):
+    """Per machine and family, geometric means over the lengths, in the
+    machine's metric: shimeji's portable variant over KISA's portable C,
+    which use the same technique in two languages, and shimeji's default
+    code over its portable variant, the same language with two techniques."""
+    out = {}
+    for m, spec in MACHINES.items():
+        key = "cyc" if spec["metric"] == "cycles_per_byte" else "ns"
+        cells = numbers["cells"][m]
+        out[m] = {
+            fam: {
+                "rust_vs_c": geomean(cells[fam][str(l)]["kisa-ref"][key] / cells[fam][str(l)]["shimeji-portable"][key] for l in LENGTHS),
+                "technique": geomean(cells[fam][str(l)]["shimeji-portable"][key] / cells[fam][str(l)]["shimeji"][key] for l in LENGTHS),
+            }
+            for fam in DIGESTS
+        }
+    return out
+
+
+def unsafe_lines():
+    """Lines of code in src/, without blank and comment lines, and those of
+    them inside `unsafe` blocks and functions, per file and in total."""
+    files, total, inside = {}, 0, 0
+    for path in sorted((ROOT / "src").rglob("*.rs")):
+        text = path.read_text()
+        lines = text.split("\n")
+        code = {i for i, l in enumerate(lines) if l.strip() and not l.strip().startswith("//")}
+        covered = set()
+        for match in re.finditer(r"\bunsafe\s+(?:fn\b[^{;]*)?\{", text):
+            depth = 0
+            for end in range(match.end() - 1, len(text)):
+                depth += {"{": 1, "}": -1}.get(text[end], 0)
+                if depth == 0:
+                    break
+            first, last = text.count("\n", 0, match.start()), text.count("\n", 0, end)
+            covered |= code & set(range(first, last + 1))
+        files[str(path.relative_to(ROOT))] = {"code": len(code), "unsafe": len(covered)}
+        total += len(code)
+        inside += len(covered)
+    return {"files": files, "code": total, "unsafe": inside}
 
 
 # Names the paper uses for each registry entry.

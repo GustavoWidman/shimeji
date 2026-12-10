@@ -2,7 +2,10 @@
 
 = Hashing one message <impl>
 
-shimeji's single-message path has one compression function, written in Rust and generic over the type of a word and of a sub-message. Its portable variant runs on every target. On AArch64, the hybrid variant runs the same steps in general-purpose registers and keeps the message schedule in NEON registers. On x86-64, kernels written with intrinsics for SSSE3 and AVX2 keep the state in vector registers. `digest` and the streaming hasher use the hybrid variant on little-endian AArch64, and on x86-64 the fastest kernel the CPU supports, which shimeji detects once with `cpuid` and `xgetbv`. Retired instructions come from the hardware counters on 1 MiB messages, and static counts from the disassembly of the release build.
+shimeji's single-message path has one compression function, written in Rust and generic over the type of a word and of a sub-message. Its portable variant runs on every target. On AArch64, the hybrid variant runs the same steps in general-purpose registers and keeps the message schedule in NEON registers. On x86-64, kernels written with intrinsics for SSSE3 and AVX2 keep the state in vector registers. `digest` and the streaming hasher use the hybrid variant on little-endian AArch64, and on x86-64 the fastest kernel the CPU supports, which shimeji detects once with `cpuid` and `xgetbv`.
+#let arch-file(f) = f.contains("neon") or f.contains("x86")
+#assert(n.unsafe.files.pairs().filter(p => not arch-file(p.at(0))).map(p => p.at(1).unsafe).sum() <= 1)
+Intrinsics are `unsafe` in Rust, so #num(n.unsafe.unsafe) of the crate's #num(n.unsafe.code) lines of code sit in `unsafe` blocks, all in its NEON and x86-64 modules except the call that dispatches to the AVX2 batch. The portable variant has none. Each x86-64 kernel is a function compiled for its extension and is reached only through a wrapper that asserts the detected extension, and the AVX2 batch takes as an argument a value that only the detection creates. The NEON code compiles only for AArch64, where every CPU has NEON. Retired instructions come from the hardware counters on 1 MiB messages, and static counts from the disassembly of the release build.
 
 == The portable variant <portable>
 
