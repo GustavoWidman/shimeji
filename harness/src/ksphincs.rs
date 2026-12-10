@@ -196,6 +196,7 @@ pub fn main(args: &[String]) -> Result<(), String> {
             "reps",
             "min-time-ms",
             "cpu",
+            "qos",
             "out",
         ],
     )?;
@@ -230,7 +231,7 @@ pub fn main(args: &[String]) -> Result<(), String> {
         return Err("no instance matches the selection".into());
     }
 
-    let placement = platform::place(cpu)?;
+    let placement = platform::place(cpu, opts.get("qos").map(String::as_str))?;
     let counters = Counters::open();
     let counted = match &counters {
         Ok(_) => counters::METHOD.to_owned(),

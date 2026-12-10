@@ -16,7 +16,16 @@ pub(crate) const WARMUP: Duration = Duration::from_millis(500);
 pub fn main(args: &[String]) -> Result<(), String> {
     let (opts, rest) = options(
         &args[1..],
-        &["impl", "digest", "len", "reps", "min-time-ms", "cpu", "out"],
+        &[
+            "impl",
+            "digest",
+            "len",
+            "reps",
+            "min-time-ms",
+            "cpu",
+            "qos",
+            "out",
+        ],
     )?;
     if let Some(arg) = rest.first() {
         return Err(format!("unexpected argument {arg}"));
@@ -62,7 +71,7 @@ pub fn main(args: &[String]) -> Result<(), String> {
         return Err(format!("no available implementation named {missing}"));
     }
 
-    let placement = platform::place(cpu)?;
+    let placement = platform::place(cpu, opts.get("qos").map(String::as_str))?;
     let counters = Counters::open();
     let counted = match &counters {
         Ok(_) => counters::METHOD.to_owned(),

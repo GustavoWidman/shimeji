@@ -1,27 +1,38 @@
-//! macOS cannot pin a thread to a core, so the benchmark raises the thread to
-//! the user-interactive QoS class, which keeps it on performance cores, and
-//! records the core after every repetition so runs that migrated can be
-//! filtered out.
+//! macOS cannot pin a thread to a core, so the benchmark sets the thread's QoS
+//! class, by default user-interactive, which keeps it on the fastest cores, or
+//! background, which keeps it on the efficiency cores. It records the core
+//! after every repetition so runs that migrated can be filtered out.
 
 use std::ffi::c_char;
 use std::process::Command;
 
 #[cfg(target_os = "macos")]
 mod os {
-    const QOS_CLASS_USER_INTERACTIVE: u32 = 0x21;
+    const QOS_CLASSES: [(&str, u32); 5] = [
+        ("user-interactive", 0x21),
+        ("user-initiated", 0x19),
+        ("default", 0x15),
+        ("utility", 0x11),
+        ("background", 0x09),
+    ];
 
     unsafe extern "C" {
         fn pthread_set_qos_class_self_np(qos_class: u32, relative_priority: i32) -> i32;
         fn pthread_cpu_number_np(cpu: *mut usize) -> i32;
     }
 
-    pub fn place(cpu: Option<usize>) -> Result<String, String> {
+    pub fn place(cpu: Option<usize>, qos: Option<&str>) -> Result<String, String> {
         if cpu.is_some() {
             return Err("macOS cannot pin a thread to a CPU; drop --cpu".into());
         }
+        let name = qos.unwrap_or("user-interactive");
+        let &(name, class) = QOS_CLASSES
+            .iter()
+            .find(|(n, _)| *n == name)
+            .ok_or(format!("unknown QoS class {name}"))?;
         // SAFETY: plain FFI call on the current thread.
-        match unsafe { pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0) } {
-            0 => Ok("QoS user-interactive, unpinned".into()),
+        match unsafe { pthread_set_qos_class_self_np(class, 0) } {
+            0 => Ok(format!("QoS {name}, unpinned")),
             err => Err(format!("pthread_set_qos_class_self_np failed: {err}")),
         }
     }
@@ -41,7 +52,10 @@ mod os {
         fn sched_getcpu() -> i32;
     }
 
-    pub fn place(cpu: Option<usize>) -> Result<String, String> {
+    pub fn place(cpu: Option<usize>, qos: Option<&str>) -> Result<String, String> {
+        if qos.is_some() {
+            return Err("--qos is for macOS; pin the thread with --cpu".into());
+        }
         let Some(cpu) = cpu else {
             return Ok("unpinned".into());
         };

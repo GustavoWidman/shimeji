@@ -11,12 +11,14 @@ use std::process::ExitCode;
 const USAGE: &str = "\
 usage:
   harness bench [--impl NAMES] [--digest NAMES] [--len BYTES] [--reps N]
-                [--min-time-ms MS] [--cpu N] [--out FILE]
+                [--min-time-ms MS] [--cpu N] [--qos CLASS] [--out FILE]
 
   Lists are comma-separated. Defaults: every available implementation, all
   six digests, lengths 16,64,256,1024,4096,16384,1048576, 20 repetitions,
   20 ms per timed loop, results/<host>-<UTC time>.tsv. --cpu pins the thread
-  (Linux only).
+  (Linux only). --qos sets the thread's QoS class (macOS only):
+  user-interactive (default), user-initiated, default, utility or
+  background, which keeps the thread on the efficiency cores.
 
   harness summary FILE [--baseline NAME] [--cpus LIST] [--resamples N]
 
@@ -31,13 +33,14 @@ usage:
 
   harness ksphincs [--hash NAMES] [--framework NAMES] [--params NAMES]
                    [--op NAMES] [--reps N] [--min-time-ms MS] [--cpu N]
-                   [--out FILE]
+                   [--qos CLASS] [--out FILE]
 
   Times SPHINCS+ and K-SPHINCS+ key generation, signing and verification.
   Defaults: the hashes this CPU runs, sha2,kisa-ref,shimeji,shimeji-batch
   and on x86_64 with AVX2 kisa-simd, frameworks x1,x4,x8, parameter sets
   128f,128s,192f,192s,256f,256s, operations keygen,sign,verify, 20
   repetitions, 20 ms per timed loop, results/<host>-ksphincs-<UTC time>.tsv.
+  --cpu and --qos as for bench.
 
   harness ksphincs-summary FILE [--baseline NAME] [--cpus LIST]
                                 [--resamples N]

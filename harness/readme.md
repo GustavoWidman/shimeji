@@ -206,8 +206,10 @@ Crypto++ test vector, so this test is its only check.
   foreign call that costs as much as hashing a short message, such as Go
   called through cgo. the differential test always uses `hash`.
 - on macOS the thread runs at user-interactive QoS and the core is recorded
-  after each repetition; macOS cannot pin threads. on Linux, `--cpu N` pins
-  the thread to CPU N and the core is recorded the same way.
+  after each repetition; macOS cannot pin threads. `--qos background` runs
+  it at background QoS instead, which keeps it on the efficiency cores. on
+  Linux, `--cpu N` pins the thread to CPU N and the core is recorded the
+  same way.
 
 each repetition is one row: implementation, digest, length, repetition,
 ns per byte, ns per message, cycles per byte, retired instructions per byte,
