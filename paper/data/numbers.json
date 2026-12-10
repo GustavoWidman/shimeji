@@ -7482,6 +7482,14 @@
    "metric": "ns_per_op",
    "repetitions": 7020,
    "repetitions_all": 7020,
+   "runs": [
+    {
+     "commit": "243780b",
+     "file": "desktop-nixos.tsv",
+     "repetitions": 7020,
+     "started": "2026-12-07T16:21:43Z"
+    }
+   ],
    "sets": {
     "128f": {
      "keygen": {
@@ -9631,6 +9639,14 @@
    "metric": "cycles_per_op",
    "repetitions": 5807,
    "repetitions_all": 5940,
+   "runs": [
+    {
+     "commit": "243780b",
+     "file": "altar.tsv",
+     "repetitions": 5807,
+     "started": "2026-12-07T15:19:31Z"
+    }
+   ],
    "sets": {
     "128f": {
      "keygen": {
@@ -12066,7 +12082,15 @@
    ],
    "repetitions": 23310,
    "repetitions_all": 23310,
-   "reps": 30
+   "reps": 30,
+   "runs": [
+    {
+     "commit": "243780b",
+     "file": "desktop-nixos.tsv",
+     "repetitions": 23310,
+     "started": "2026-12-07T16:13:08Z"
+    }
+   ]
   },
   "m6": {
    "clock_by_impl": {
@@ -12248,7 +12272,15 @@
    ],
    "repetitions": 14728,
    "repetitions_all": 15120,
-   "reps": 30
+   "reps": 30,
+   "runs": [
+    {
+     "commit": "243780b",
+     "file": "altar.tsv",
+     "repetitions": 14728,
+     "started": "2026-12-07T15:01:17Z"
+    }
+   ]
   }
  },
  "plotted": {

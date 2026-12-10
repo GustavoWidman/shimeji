@@ -3,13 +3,13 @@ prints. Run from `nix develop` at the repository root:
 
     python3 paper/analysis/analyze.py
 
-Reads, for each machine in MACHINES, the first of its benchmark runs that
-exists. results/batch/<host>.tsv holds every implementation the machine
-runs, with shimeji's batches (NEON on the M6, AVX2 on the i9) and mcrypto
-with its two-message LSH-256; the i9's one-message run in results/single/
-stands in for its batch run when that is absent. Also reads
-results/ksphincs/<host>.tsv of each machine that has one (SPHINCS+ and
-K-SPHINCS+ over KISA's C, on the i9 also KISA's AVX2 code, and shimeji),
+Reads, for each machine in MACHINES, its benchmark runs:
+results/batch/<host>.tsv and results/batch/<host>-<n>.tsv, each with every
+implementation the machine runs, shimeji's batches (NEON on the M6, AVX2 on
+the i9) and mcrypto with its two-message LSH-256. Also reads the runs in
+results/ksphincs/ of each machine that has them, named the same way
+(SPHINCS+ and K-SPHINCS+ over KISA's C, on the i9 also KISA's AVX2 code,
+and shimeji),
 results/asm-barrier/*.tsv, paper/data/footprint-<host>.json (written by
 footprint.py on each machine), results/toolchains/ (stable against nightly
 rustc), the earlier M6 run results/batch/altar-2026-11-30.tsv and the
@@ -18,7 +18,11 @@ paper/data/numbers.json and paper/figures/*.svg.
 
 Medians and 95% percentile-bootstrap intervals follow `harness summary`:
 10,000 resamples of a series, and for a ratio of two medians, each series
-resampled independently. Speedups compare each machine's `metric`, and
+resampled independently. A series pools the repetitions of all of a
+machine's runs. With more than one run, each resample first draws as many
+runs as there are, with replacement and the same runs for every series of
+the machine, and then the repetitions within each drawn run, so the
+intervals hold the differences between runs as well. Speedups compare each machine's `metric`, and
 K-SPHINCS+ speedups its `ksphincs` metric: cycles on the M6, time on the
 i9. The M6 keeps only the repetitions that ran on its two Super cores, 6
 and 7, as the runs' summaries do.
@@ -54,18 +58,15 @@ FIGURES = ROOT / "paper" / "figures"
 # its speedups are ratios of the cycles the core counts; the i9 runs at a
 # fixed clock, where time and cycles give the same ratios, and time also
 # holds for go-krypto, whose counted cycles miss the time its thread spends
-# off the CPU. `ksphincs` is the same choice for K-SPHINCS+. `files` are a
-# machine's runs, newest first; the analysis reads the first that exists.
+# off the CPU. `ksphincs` is the same choice for K-SPHINCS+.
 MACHINES = {
     "m6": {
-        "files": ["batch/altar.tsv"],
         "host": "altar",
         "cpus": {6, 7},
         "metric": "cycles_per_byte",
         "ksphincs": "cycles_per_op",
     },
     "i9": {
-        "files": ["batch/desktop-nixos.tsv", "single/desktop-nixos.tsv"],
         "host": "desktop-nixos",
         "cpus": None,
         "metric": "ns_per_message",
@@ -87,6 +88,38 @@ RESAMPLES = 10_000
 CLOSE = 0.05
 
 rng = np.random.default_rng(0x424F4F5453545250)
+# The runs each resample draws, per number of runs, shared by every series
+# with that many runs so that the two series of a ratio draw the same runs.
+RUN_DRAWS = {}
+
+
+def run_files(kind, host):
+    """A machine's runs of one benchmark: results/<kind>/<host>.tsv, then
+    results/<kind>/<host>-<n>.tsv."""
+    first = RESULTS / kind / f"{host}.tsv"
+    return ([first] if first.exists() else []) + sorted((RESULTS / kind).glob(f"{host}-[0-9].tsv"))
+
+
+def read_runs(paths, cpus=None):
+    """The header of the first run, every run's own header and rows, and
+    the rows of all runs, each tagged with the index of its run."""
+    runs = [read(p, cpus) for p in paths]
+    rows = [dict(r, run=j) for j, (_, rr) in enumerate(runs) for r in rr]
+    return runs[0][0], runs, rows
+
+
+class Pooled(np.ndarray):
+    """The repetitions of one series over all runs, with the index of the
+    run of each in `run`."""
+
+    def __array_finalize__(self, obj):
+        self.run = getattr(obj, "run", None)
+
+
+def pooled(values, runs):
+    x = np.asarray(values, dtype=float).view(Pooled)
+    x.run = np.asarray(runs)
+    return x
 
 
 def read(path, cpus=None):
@@ -106,18 +139,39 @@ def read(path, cpus=None):
 
 
 def series(rows):
-    """{(digest, length, implementation): {column: np.array}}."""
+    """{(digest, length, implementation): {column: Pooled}}."""
     out = defaultdict(lambda: defaultdict(list))
     for r in rows:
         s = out[(r["digest"], int(r["length"]), r["implementation"])]
         for col in ("ns_per_message", "ns_per_byte", "cycles_per_byte", "instructions_per_byte"):
             s[col].append(float(r[col]))
-    return {k: {c: np.array(v) for c, v in s.items()} for k, s in out.items()}
+        s["run"].append(r.get("run", 0))
+    return {k: {c: pooled(v, s["run"]) for c, v in s.items() if c != "run"} for k, s in out.items()}
 
 
 def boot_medians(x):
-    idx = rng.integers(0, len(x), size=(RESAMPLES, len(x)))
-    return np.median(x[idx], axis=1)
+    """Medians of RESAMPLES resamples of `x`, over its runs when it has more
+    than one."""
+    run = getattr(x, "run", None)
+    x = np.asarray(x)
+    labels = [] if run is None else sorted(set(run.tolist()))
+    if len(labels) < 2:
+        idx = rng.integers(0, len(x), size=(RESAMPLES, len(x)))
+        return np.median(x[idx], axis=1)
+    groups = [x[run == label] for label in labels]
+    k = len(groups)
+    if k not in RUN_DRAWS:
+        RUN_DRAWS[k] = rng.integers(0, k, size=(RESAMPLES, k))
+    drawn = RUN_DRAWS[k]
+    width = max(len(g) for g in groups)
+    slots = []
+    for j in range(k):
+        slot = np.full((RESAMPLES, width), np.nan)
+        for r, g in enumerate(groups):
+            pick = drawn[:, j] == r
+            slot[pick, : len(g)] = g[rng.integers(0, len(g), size=(int(pick.sum()), len(g)))]
+        slots.append(slot)
+    return np.nanmedian(np.concatenate(slots, axis=1), axis=1)
 
 
 def interval(draws):
@@ -175,9 +229,9 @@ def main():
     numbers = {"machines": {}, "cells": {}, "best": {}, "geomean": {}, "spread": {}}
     raw = {}
     for m, spec in MACHINES.items():
-        path = next(RESULTS / f for f in spec["files"] if (RESULTS / f).exists())
-        header, rows = read(path, spec["cpus"])
-        _, all_rows = read(path)
+        paths = run_files("batch", spec["host"])
+        header, runs, rows = read_runs(paths, spec["cpus"])
+        _, _, all_rows = read_runs(paths)
         s = series(rows)
         raw[m] = s
         # The clock of each repetition is cycles over time. go-krypto's loop
@@ -196,6 +250,10 @@ def main():
         }
         numbers["machines"][m] = {
             "header": header,
+            "runs": [
+                {"file": p.name, "commit": h["commit"][:7], "started": h["started"], "repetitions": len(rr)}
+                for p, (h, rr) in zip(paths, runs)
+            ],
             "repetitions": len(rows),
             "repetitions_all": len(all_rows),
             "reps": int(header["method"].split()[0]),
@@ -346,7 +404,7 @@ def derived(numbers):
 
 
 def ksphincs():
-    """K-SPHINCS+ on each machine with results/ksphincs/<host>.tsv, keyed by
+    """K-SPHINCS+ on each machine with runs in results/ksphincs/, keyed by
     machine: for each parameter set and operation, the median cycles, time
     and instructions of every instance (provider and framework), and the
     speedup of each shimeji instance, in the machine's `ksphincs` metric,
@@ -356,20 +414,25 @@ def ksphincs():
     columns = {"cyc": "cycles_per_op", "ns": "ns_per_op", "ins": "instructions_per_op"}
     out = {}
     for m, spec in MACHINES.items():
-        path = RESULTS / "ksphincs" / f"{spec['host']}.tsv"
-        if not path.exists():
+        paths = run_files("ksphincs", spec["host"])
+        if not paths:
             continue
-        header, rows = read(path, spec["cpus"])
-        _, all_rows = read(path)
+        header, runs, rows = read_runs(paths, spec["cpus"])
+        _, _, all_rows = read_runs(paths)
         cells = defaultdict(lambda: defaultdict(list))
         for r in rows:
             k = (r["params"], r["operation"], f'{r["hash"]}/{r["framework"]}')
             for c in columns.values():
                 cells[k][c].append(float(r[c]))
-        cells = {k: {c: np.array(v) for c, v in s.items()} for k, s in cells.items()}
+            cells[k]["run"].append(r["run"])
+        cells = {k: {c: pooled(v, s["run"]) for c, v in s.items() if c != "run"} for k, s in cells.items()}
         metric = spec["ksphincs"]
         o_m = out[m] = {
             "header": header,
+            "runs": [
+                {"file": p.name, "commit": h["commit"][:7], "started": h["started"], "repetitions": len(rr)}
+                for p, (h, rr) in zip(paths, runs)
+            ],
             "repetitions": len(rows),
             "repetitions_all": len(all_rows),
             "metric": metric,
@@ -472,7 +535,7 @@ def rerun():
     the largest relative difference in the instructions per byte of the
     series those speedups compare."""
     spec = MACHINES["m6"]
-    runs = {"earlier": RESULTS / "batch" / "altar-2026-11-30.tsv", "reported": RESULTS / spec["files"][0]}
+    runs = {"earlier": RESULTS / "batch" / "altar-2026-11-30.tsv", "reported": run_files("batch", spec["host"])[0]}
     out, all_series = {}, {}
     for key, path in runs.items():
         header, rows = read(path, spec["cpus"])
