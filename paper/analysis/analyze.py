@@ -10,6 +10,7 @@ the i9) and mcrypto with its two-message LSH-256. Also reads the runs in
 results/ksphincs/ of each machine that has them, named the same way
 (SPHINCS+ and K-SPHINCS+ over KISA's C, on the i9 also KISA's AVX2 code,
 and shimeji),
+results/efficiency/altar-<n>.tsv (the M6's efficiency cores),
 results/asm-barrier/*.tsv, paper/data/footprint-<host>.json (written by
 footprint.py on each machine), results/toolchains/ (stable against nightly
 rustc), the earlier M6 run results/batch/altar-2026-11-30.tsv and the
@@ -361,6 +362,7 @@ def main():
             }
 
     numbers["ksphincs"] = ksphincs()
+    numbers["efficiency"] = efficiency()
     numbers["barrier"] = barrier()
     # The known-answer vectors tests/kat.rs checks.
     kat = {
@@ -449,6 +451,64 @@ def ksphincs():
                     if inst.startswith("shimeji"):
                         o["vs_kisa"][inst] = ratio(t["kisa-ref/x1"], t[inst])
                         o["vs_kisa_best"][inst] = {"name": kisa, **ratio(t[kisa], t[inst])}
+    return out
+
+
+def efficiency():
+    """The M6's efficiency cores: the runs in results/efficiency/, made with
+    `harness bench --qos background`, which keeps the thread on CPUs 0 to 5.
+    Per family and length, in cycles, with the repetitions of all runs: the
+    speedup of shimeji's default code over KISA's C (vs_kisa), over the
+    fastest other one-message implementation (vs_best, which names it) and
+    over its own portable variant (technique), the speedup of each batch
+    over KISA's C, and every implementation's instructions per cycle; then
+    the geometric means of the speedups over the lengths."""
+    spec = MACHINES["m6"]
+    paths = sorted((RESULTS / "efficiency").glob(f"{spec['host']}-[0-9].tsv"))
+    if not paths:
+        return {}
+    header, runs, rows = read_runs(paths, set(range(6)))
+    _, _, all_rows = read_runs(paths)
+    s = series(rows)
+    cyc = "cycles_per_byte"
+    out = {
+        "header": header,
+        "runs": [
+            {"file": p.name, "commit": h["commit"][:7], "started": h["started"], "repetitions": len(rr)}
+            for p, (h, rr) in zip(paths, runs)
+        ],
+        "repetitions": len(rows),
+        "repetitions_all": len(all_rows),
+        "clock_ghz": float(np.median(np.concatenate([
+            v[cyc] / v["ns_per_byte"] for k, v in s.items() if not k[2].startswith("go-krypto")
+        ]))),
+    }
+    for fam, digest in DIGESTS.items():
+        lengths = sorted({l for (d, l, i) in s if d == digest})
+        if not lengths:
+            continue
+        per = {}
+        for length in lengths:
+            t = {i: v for (d, l, i), v in s.items() if d == digest and l == length}
+            fastest = min((i for i in t if is_other(i)), key=lambda i: np.median(t[i][cyc]))
+            c = {
+                "vs_kisa": ratio(t["kisa-ref"][cyc], t["shimeji"][cyc]),
+                "vs_best": {"name": fastest, **ratio(t[fastest][cyc], t["shimeji"][cyc])},
+                "batch": {i: ratio(t["kisa-ref"][cyc], t[i][cyc]) for i in sorted(t) if i.startswith("shimeji-batch")},
+                "ipc": {i: float(np.median(v["instructions_per_byte"]) / np.median(v[cyc])) for i, v in sorted(t.items())},
+                "cyc": {i: float(np.median(v[cyc])) for i, v in sorted(t.items())},
+            }
+            if "shimeji-portable" in t:
+                c["technique"] = ratio(t["shimeji-portable"][cyc], t["shimeji"][cyc])
+            per[str(length)] = c
+        first = per[str(lengths[0])]
+        out[fam] = {
+            "lengths": per,
+            "geomean": {
+                **{k: geomean(per[str(l)][k]["ratio"] for l in lengths) for k in ("vs_kisa", "vs_best", "technique") if k in first},
+                "batch": {i: geomean(per[str(l)]["batch"][i]["ratio"] for l in lengths) for i in first["batch"]},
+            },
+        }
     return out
 
 
