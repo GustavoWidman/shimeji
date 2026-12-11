@@ -13,7 +13,7 @@ We summarize LSH-256 as specified in @kim2014lsh and note what changes in LSH-51
     [$(alpha, beta)$, odd steps], [(5, 17)], [(7, 3)],
     [$gamma_0, ..., gamma_7$], [0, 8, 16, 24, 24, 16, 8, 0], [0, 16, 32, 48, 8, 24, 40, 56],
     [Digest bits], [224, 256], [224, 256, 384, 512], table.hline()),
-  caption: [Parameters of LSH-256 and LSH-512.],
+  caption: [Parameters of LSH-256 and LSH-512],
 ) <tab:params>
 
 *Message expansion.* The compression function reads the block as two sub-messages, $M_0$ (words 0 to 15) and $M_1$ (words 16 to 31), and expands them into $N_s + 1$ sub-messages:

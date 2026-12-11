@@ -7,11 +7,11 @@ shimeji's single-message path has one compression function, written in Rust and 
 #assert(n.unsafe.files.pairs().filter(p => not arch-file(p.at(0))).map(p => p.at(1).unsafe).sum() <= 1)
 Intrinsics are `unsafe` in Rust, so #num(n.unsafe.unsafe) of the crate's #num(n.unsafe.code) lines of code sit in `unsafe` blocks, all in its NEON and x86-64 modules except the call that dispatches to the AVX2 batch. The portable variant has none. Each x86-64 kernel is a function compiled for its extension and is reached only through a wrapper that asserts the detected extension, and the AVX2 batch takes as an argument a value that only the detection creates. The NEON code compiles only for AArch64, where every CPU has NEON. Retired instructions come from the hardware counters on 1 MiB messages, and static counts from the disassembly of the release build.
 
-== The portable variant <portable>
+== The Portable Variant <portable>
 
 A macro unrolls all 26 or 28 steps and the message expansion between them, so the permutation $sigma$ only decides which variables the next step reads and compiles to no instruction. On AArch64, the portable LSH-512 block function has #mnem("m6", "lsh512", "shimeji-portable", "mov") register moves among its #num(insns("m6", "lsh512", "shimeji-portable")) instructions. Building a 64-bit step constant takes four AArch64 instructions, or 896 per LSH-512 block, so the constants are read instead through a pointer passed through `core::hint::black_box`, two per `ldp`.
 
-== The integer and vector units together <hybrid>
+== The Hybrid Variant <hybrid>
 
 #let p = "shimeji-portable"
 #let h = "shimeji"

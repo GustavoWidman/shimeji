@@ -12,7 +12,7 @@
 
 We report LSH-256-256 and LSH-512-512, since the other four digests differ from them only in IV and output length. Over all six digests, shimeji's geometric-mean speedup over the fastest other implementation lies between #r2(calc.min(..spread("m6"))) and #r2(calc.max(..spread("m6"))) on the M6 and between #r2(calc.min(..spread("i9"))) and #r2(calc.max(..spread("i9"))) on the i9.#for fam in fams { for i in ("kisa-neon", "go-krypto-neon") { assert(ipc("m6", fam, big, i) < ipc("m6", fam, big, "kisa-ref") / 2) } }#for i in ("kisa-avx2", "lsh-simd-avx2") { for j in ("shimeji-ssse3", "kisa-ssse3", "lsh-simd-ssse3", "go-krypto-ssse3") { let r = ipc("i9", "lsh256", big, i) / ipc("i9", "lsh256", big, j); assert(r > 0.4 and r < 0.6) } }
 
-== Instructions per byte <ins>
+== Instructions per Byte <ins>
 
 #let rows = (
   m6: ("shimeji", "shimeji-portable", "kisa-ref", "kisa-neon", "go-krypto-neon", "mcrypto"),
@@ -75,7 +75,7 @@ We report LSH-256-256 and LSH-512-512, since the other four digests differ from 
 
 On the i9, the SSSE3 code of shimeji, KISA, Kim et al. and go-krypto retires #r1(lo("i9", "lsh256", ssse3, ipb)) to #r1(hi("i9", "lsh256", ssse3, ipb)) instructions per byte of LSH-256. shimeji's has the highest rate of the four, since no permute sits on its critical path,#assert(ssse3.slice(1).all(i => ipc("i9", "lsh256", big, i) < ipc("i9", "lsh256", big, "shimeji-ssse3"))) and its AVX2 build retires fewer instructions than any of them. KISA's and Kim et al.’s AVX2 code retire still fewer,#for i in ("kisa-avx2", "lsh-simd-avx2") { assert(ipb("i9", "lsh256", big, i) < ipb("i9", "lsh256", big, "shimeji")) } but at about half the rate, since lane-crossing permutes sit on the critical path of every step, and both run slower than their own SSSE3 code.#for v in ("kisa", "lsh-simd") { assert(cpb("i9", "lsh256", big, v + "-avx2") > cpb("i9", "lsh256", big, v + "-ssse3")) } For LSH-512, the AVX2 kernels of shimeji, KISA, Kim et al. and go-krypto retire #r1(lo("i9", "lsh512", avx2-512, ipb)) to #r1(hi("i9", "lsh512", avx2-512, ipb)) instructions per byte and spend #r1(lo("i9", "lsh512", avx2-512, cpb) * block.lsh512 / steps.lsh512) to #r1(hi("i9", "lsh512", avx2-512, cpb) * block.lsh512 / steps.lsh512) cycles per step, bound by the chain of the mix function and the permutes between steps. shimeji's SSSE3 kernel of LSH-512, which runs only on CPUs without AVX2, is slower than KISA's and Kim et al.’s SSSE3 code.#assert(cpb("i9", "lsh512", big, "shimeji-ssse3") > calc.max(cpb("i9", "lsh512", big, "kisa-ssse3"), cpb("i9", "lsh512", big, "lsh-simd-ssse3")))
 
-== Cycles per byte <cycles>
+== Cycles per Byte <cycles>
 
 @tab:ratio gives shimeji's speedup over the fastest other implementation at each length, the time of that implementation over shimeji's, with a letter that names it.
 
@@ -108,8 +108,9 @@ On the i9, the SSSE3 code of shimeji, KISA, Kim et al. and go-krypto retires #r1
     table.hline(stroke: 0.5pt),
     [Geo. mean], ..("m6", "i9").map(m => fams.map(fam => [#r2(geo(m, fam))])).flatten(),
     table.hline(),
+    table.cell(colspan: 5, align: left)[#text(size: 7pt)[#names.map(x => [#super[#mark(x)]#label.at(x)]).join(", ")]],
   ),
-  caption: [Speedup of shimeji over the fastest other implementation. #names.map(x => [#mark(x): #label.at(x)]).join(", ")],
+  caption: [Speedup of shimeji over the fastest other implementation],
 ) <tab:ratio>
 
 On the M6, KISA's portable C is the fastest other implementation at every length,#for fam in fams { for l in lengths { assert(best("m6", fam, l).name == "kisa-ref") } } and as a geometric mean over the lengths shimeji is #if r2(geo("m6", "lsh256")) == r2(geo("m6", "lsh512")) [#r2(geo("m6", "lsh256")) times as fast as it for both families.] else [#r2(geo("m6", "lsh256")) and #r2(geo("m6", "lsh512")) times as fast as it for LSH-256 and LSH-512.] Bang et al. measured their single-message NEON cores at 0.75 to 0.90 times the speed of KISA's C compiled by clang on an M1 @bang2026batched. On long messages on the M6, KISA's NEON code runs at #r2(speedup("m6", "lsh256", big, "kisa-neon", "kisa-ref")) and #r2(speedup("m6", "lsh512", big, "kisa-neon", "kisa-ref")) times the speed of KISA's C for LSH-256 and LSH-512, and go-krypto's at #pair(speedup("m6", "lsh256", big, "go-krypto-neon", "kisa-ref"), speedup("m6", "lsh512", big, "go-krypto-neon", "kisa-ref")).
