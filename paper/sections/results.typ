@@ -126,3 +126,14 @@ These speedups mix two comparisons, one between languages and one between techni
 #assert(extra > 0)
 
 Neither shimeji nor KISA's code allocates memory. Hashing a 1000-byte message, shimeji's default code peaks at #num(calc.min(..peaks)) to #num(calc.max(..peaks)) bytes of stack, measured as the deepest word that the call overwrites in a fresh thread's stack filled with a known pattern. Every variant of KISA's code takes at least #pct(calc.floor(extra * 100) / 100) more on the same machine and digest, since it keeps its context and its expanded sub-messages on the stack.
+
+== Efficiency Cores <efficiency>
+
+#let e = n.efficiency
+#let eg(fam, k) = e.at(fam).geomean.at(k)
+#let e-ipc = fams.map(f => integer.map(i => e.at(f).lengths.at(str(big)).ipc.at(i))).flatten()
+#assert(e.runs.len() == 3 and e.runs.all(r => r.commit == e.runs.at(0).commit) and e.repetitions == e.repetitions_all)
+#assert(fams.all(f => eg(f, "vs_kisa") > geo("m6", f) and eg(f, "rust_vs_c") > lang.m6.at(f).rust_vs_c and eg(f, "technique") > 1))
+#assert(calc.max(..e-ipc) < rate("m6", integer).at(0))
+
+On a Super core, the integer code paths retire #r1(rate("m6", integer).at(0)) to #r1(rate("m6", integer).at(1)) instructions per cycle, and the hybrid split runs the message schedule on vector units that the scalar steps leave idle. The M6’s six Efficiency cores run the same code paths at #r1(calc.min(..e-ipc)) to #r1(calc.max(..e-ipc)) instructions per cycle on a 1 MiB message. macOS keeps a thread at the background quality of service on these cores, and three runs of the benchmark there, for LSH-256-256 and LSH-512-512 at commit #e.runs.at(0).commit, gave #num(e.repetitions) repetitions, all on CPUs 0 to 5, at a median clock of #r2(e.clock_ghz) GHz. As geometric means over the lengths, shimeji's default code runs #r2(eg("lsh256", "technique")) and #r2(eg("lsh512", "technique")) times as fast as its portable variant on these cores, against #r2(lang.m6.lsh256.technique) and #r2(lang.m6.lsh512.technique) on the Super cores, so the split still pays on the narrower core. Its speedup over KISA's C grows from #pair(geo("m6", "lsh256"), geo("m6", "lsh512")) to #r2(eg("lsh256", "vs_kisa")) and #r2(eg("lsh512", "vs_kisa")), because shimeji's portable variant, at #r2(lang.m6.lsh256.rust_vs_c) and #r2(lang.m6.lsh512.rust_vs_c) times the speed of KISA's C on a Super core, runs #r2(eg("lsh256", "rust_vs_c")) and #r2(eg("lsh512", "rust_vs_c")) times as fast as it here. These are Apple's own cores; we measured no Arm Cortex core.
