@@ -15,7 +15,10 @@
   assert(batch("i9", "lsh512", l, shift, "vs_kisa_best").name == "kisa-avx2")
 }
 
-@fig:batch shows the speedup per message of shimeji's batches, and of mcrypto's two-message LSH-256, over KISA's fastest code on each machine: its C code on the M6, and on the i9 its SSSE3 code for LSH-256 and its AVX2 code for LSH-512. The LSH-512 batch on the M6 is the one with XAR, and each error bar spans a 95% interval.
+// The series of @fig:batch, and how far any 95% interval of theirs reaches from its speedup.
+#let plotted = (("m6", "lsh256", shift), ("m6", "lsh512", xar), ("m6", "lsh256", "mcrypto-batch"), ("i9", "lsh256", shift), ("i9", "lsh512", shift), ("i9", "lsh256", "mcrypto-batch"))
+#let reach = calc.max(..plotted.map(((m, f, i)) => lengths.map(l => { let b = batch(m, f, l, i, "vs_kisa_best"); calc.max(b.hi / b.ratio - 1, 1 - b.lo / b.ratio) })).flatten())
+@fig:batch shows the speedup per message of shimeji's batches, and of mcrypto's two-message LSH-256, over KISA's fastest code on each machine: its C code on the M6, and on the i9 its SSSE3 code for LSH-256 and its AVX2 code for LSH-512. The LSH-512 batch on the M6 is the one with XAR, and the 95% interval of each speedup in the figure lies within #fix(calc.ceil(reach * 1000) / 10, 1)% of it.
 
 On the M6, four LSH-256 messages per register run #span(over("m6", "lsh256", shift, "vs_kisa_best")) times as fast as KISA's C and #span(over("m6", "lsh256", shift, "vs_shimeji")) times as fast as `digest`. On long messages the batch retires #r1(ipb("m6", "lsh256", big, shift)) instructions per byte, fewer than the NEON code of KISA and go-krypto, which holds one message in a register, since one NEON instruction works on four messages.#assert(("kisa-neon", "go-krypto-neon").all(i => ipb("m6", "lsh256", big, i) > ipb("m6", "lsh256", big, shift))) It retires them at #r1(ipc("m6", "lsh256", big, shift)) per cycle, where KISA's NEON code reaches #r1(ipc("m6", "lsh256", big, "kisa-neon")), because the eight chains of a step are independent and no word moves between lanes.#assert(ipc("m6", "lsh256", big, shift) > 2 * ipc("m6", "lsh256", big, "kisa-neon"))
 

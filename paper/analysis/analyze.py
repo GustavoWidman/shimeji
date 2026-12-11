@@ -983,11 +983,8 @@ def batch_figure(numbers):
     for ax, m in zip(axes, MACHINES):
         ax.axhline(1, color="#9e9e9e", linewidth=0.6, zorder=1)
         for fam, imp, label, style in BATCH_SERIES:
-            cells = [numbers["batch"][m][fam][str(n)][imp[m]]["vs_kisa_best"] for n in LENGTHS]
-            y = [c["ratio"] for c in cells]
+            y = [numbers["batch"][m][fam][str(n)][imp[m]]["vs_kisa_best"]["ratio"] for n in LENGTHS]
             color = style["color"]
-            ax.errorbar(xs, y, yerr=[[c["ratio"] - c["lo"] for c in cells], [c["hi"] - c["ratio"] for c in cells]],
-                        fmt="none", ecolor=color, elinewidth=0.5, capsize=1.2, capthick=0.5, zorder=2)
             ax.plot(xs[:-1], y[:-1], color=color, linewidth=style["linewidth"], zorder=2)
             ax.plot(xs[-2:], y[-2:], color=color, linewidth=0.6, linestyle=(0, (1, 1.5)), zorder=2)
             ax.plot(xs, y, linestyle="none", marker=style["marker"], color=color,
