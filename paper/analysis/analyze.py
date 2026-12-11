@@ -412,7 +412,9 @@ def ksphincs():
     speedup of each shimeji instance, in the machine's `ksphincs` metric,
     over KISA's C with one message per call (vs_kisa) and over KISA's
     fastest instance in any framework and with any KISA provider
-    (vs_kisa_best, which names it)."""
+    (vs_kisa_best, which names it). `per_run` gives each run on its own:
+    its median clock and the vs_kisa_best point estimates of every
+    shimeji instance."""
     columns = {"cyc": "cycles_per_op", "ns": "ns_per_op", "ins": "instructions_per_op"}
     out = {}
     for m, spec in MACHINES.items():
@@ -443,6 +445,20 @@ def ksphincs():
         for (params, op, inst), s in sorted(cells.items()):
             o = o_m["sets"].setdefault(params, {}).setdefault(op, {"cells": {}, "vs_kisa": {}, "vs_kisa_best": {}})
             o["cells"][inst] = {short: float(np.median(s[c])) for short, c in columns.items()}
+        o_m["per_run"] = []
+        for j in range(len(runs)):
+            mine = {k: {c: v[c][v[c].run == j] for c in v} for k, v in cells.items()}
+            per = {
+                "ghz": float(np.median(np.concatenate([v["cycles_per_op"] / v["ns_per_op"] for v in mine.values()]))),
+                "sets": {},
+            }
+            for (params, op, inst) in mine:
+                if not inst.startswith("shimeji"):
+                    continue
+                t = {i: np.median(mine[(params, op, i)][metric]) for (p_, o_, i) in mine if p_ == params and o_ == op}
+                kisa = min((i for i in t if i.startswith("kisa")), key=lambda i: t[i])
+                per["sets"].setdefault(params, {}).setdefault(op, {})[inst] = float(t[kisa] / t[inst])
+            o_m["per_run"].append(per)
         for params, ops in o_m["sets"].items():
             for op, o in ops.items():
                 t = {inst: cells[(params, op, inst)][metric] for inst in o["cells"]}
@@ -460,7 +476,8 @@ def efficiency():
     Per family and length, in cycles, with the repetitions of all runs: the
     speedup of shimeji's default code over KISA's C (vs_kisa), over the
     fastest other one-message implementation (vs_best, which names it) and
-    over its own portable variant (technique), the speedup of each batch
+    over its own portable variant (technique), the speedup of the portable
+    variant over KISA's C (rust_vs_c), the speedup of each batch
     over KISA's C, and every implementation's instructions per cycle; then
     the geometric means of the speedups over the lengths."""
     spec = MACHINES["m6"]
@@ -500,12 +517,13 @@ def efficiency():
             }
             if "shimeji-portable" in t:
                 c["technique"] = ratio(t["shimeji-portable"][cyc], t["shimeji"][cyc])
+                c["rust_vs_c"] = ratio(t["kisa-ref"][cyc], t["shimeji-portable"][cyc])
             per[str(length)] = c
         first = per[str(lengths[0])]
         out[fam] = {
             "lengths": per,
             "geomean": {
-                **{k: geomean(per[str(l)][k]["ratio"] for l in lengths) for k in ("vs_kisa", "vs_best", "technique") if k in first},
+                **{k: geomean(per[str(l)][k]["ratio"] for l in lengths) for k in ("vs_kisa", "vs_best", "technique", "rust_vs_c") if k in first},
                 "batch": {i: geomean(per[str(l)]["batch"][i]["ratio"] for l in lengths) for i in first["batch"]},
             },
         }
@@ -588,23 +606,23 @@ def toolchains():
 
 
 def rerun():
-    """An earlier M6 run of code whose aarch64 paths are those of the
-    reported run, results/batch/altar-2026-11-30.tsv, against the reported
-    run: per run, the median clock over all repetitions and shimeji's
-    geometric-mean speedup over KISA's C for one message; across the runs,
-    the largest relative difference in the instructions per byte of the
-    series those speedups compare."""
+    """Each M6 run on its own: the runs of the benchmark, then an earlier run
+    of code whose aarch64 paths are those of the others,
+    results/batch/altar-2026-11-30.tsv. Per run, the median clock over all
+    repetitions and shimeji's geometric-mean speedup over KISA's C for one
+    message; across the runs, the largest relative difference from the first
+    run in the instructions per byte of the series those speedups compare."""
     spec = MACHINES["m6"]
-    runs = {"earlier": RESULTS / "batch" / "altar-2026-11-30.tsv", "reported": run_files("batch", spec["host"])[0]}
-    out, all_series = {}, {}
-    for key, path in runs.items():
+    paths = run_files("batch", spec["host"]) + [RESULTS / "batch" / "altar-2026-11-30.tsv"]
+    runs, all_series = [], []
+    for path in paths:
         header, rows = read(path, spec["cpus"])
         s = series(rows)
-        all_series[key] = s
-        ghz = float(np.median([float(r["cycles_per_byte"]) / float(r["ns_per_byte"]) for r in rows]))
-        out[key] = {
+        all_series.append(s)
+        runs.append({
+            "file": path.name,
             "commit": header["commit"][:7],
-            "ghz": ghz,
+            "ghz": float(np.median([float(r["cycles_per_byte"]) / float(r["ns_per_byte"]) for r in rows])),
             **{
                 fam: geomean(
                     np.median(s[(digest, l, "kisa-ref")]["cycles_per_byte"]) / np.median(s[(digest, l, "shimeji")]["cycles_per_byte"])
@@ -612,13 +630,17 @@ def rerun():
                 )
                 for fam, digest in DIGESTS.items()
             },
-        }
-    e, r = all_series["earlier"], all_series["reported"]
-    out["ins_diff"] = max(
-        abs(float(np.median(r[k]["instructions_per_byte"]) / np.median(e[k]["instructions_per_byte"])) - 1)
-        for k in ((digest, l, name) for digest in DIGESTS.values() for l in LENGTHS for name in ("shimeji", "kisa-ref"))
-    )
-    return out
+        })
+    first = all_series[0]
+    keys = [(digest, l, name) for digest in DIGESTS.values() for l in LENGTHS for name in ("shimeji", "kisa-ref")]
+    return {
+        "runs": runs[:-1],
+        "earlier": runs[-1],
+        "ins_diff": max(
+            abs(float(np.median(other[k]["instructions_per_byte"]) / np.median(first[k]["instructions_per_byte"])) - 1)
+            for other in all_series[1:] for k in keys
+        ),
+    }
 
 
 def language(numbers):
