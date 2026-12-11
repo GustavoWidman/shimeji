@@ -1,8 +1,10 @@
-# K-SPHINCS+ runs, 2026-12-07
+# K-SPHINCS+ runs, 2026-12-07 and 2026-12-11
 
 key generation, signing and verification of SPHINCS+-SHA2 and K-SPHINCS+
-(`ksphincs/readme.md` defines the construction) on both machines, taken at
-commit 243780b after the runs in `../batch/` and with the same compilers.
+(`ksphincs/readme.md` defines the construction) on both machines, each
+taken after the run of `../batch/` with the same commit and compilers:
+243780b on 2026-12-07, and fc2f002 on 2026-12-11 for `altar-2.tsv` and
+`altar-3.tsv`.
 each `.tsv` has one row per repetition of one hash provider, framework,
 parameter set and operation, with nanoseconds, cycles and retired
 instructions per operation; each `-summary.txt` is `harness
@@ -12,10 +14,12 @@ and over the fastest KISA series of each parameter set and operation.
 - `desktop-nixos.tsv`: Intel Core i9-13900K, NixOS, in bench mode with the
   harness pinned to CPU 8, as in `../batch/`. command: `harness ksphincs
   --cpu 8 --reps 30`. 7,020 repetitions, all on CPU 8.
-- `altar.tsv`: Apple M6, macOS, QoS user-interactive, unpinned. the summary
-  keeps the repetitions on the two Super cores (6 and 7), 5,807 of 5,940,
-  and at least 25 of the 30 of every series. command: `harness ksphincs
-  --reps 30`, summary with `--cpus 6,7`.
+- `altar.tsv`, `altar-2.tsv`, `altar-3.tsv`: Apple M6, macOS, QoS
+  user-interactive, unpinned, three runs of the same command. the summaries
+  keep the repetitions on the two Super cores (6 and 7): 5,807, 5,934 and
+  5,937 of 5,940, and at least 25 of the 30 of every series. command:
+  `harness ksphincs --reps 30`, summary with `--cpus 6,7`. the paper pools
+  the three runs.
 - `hash` is the provider: `sha2` (SPHINCS+-SHA2), `kisa-ref` (KISA's
   portable C), `kisa-simd` (KISA's SSSE3 LSH-256 and AVX2 LSH-512, on the
   i9 only), `shimeji` (one message per call) or `shimeji-batch`

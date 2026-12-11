@@ -1,9 +1,11 @@
-# runs with batches, 2026-12-07
+# runs with batches, 2026-12-07 and 2026-12-11
 
 the measurements the paper reports: every implementation of the one-message
 runs in `../single/`, plus mcrypto and the batches of shimeji and mcrypto,
-taken at commit 243780b with rustc 1.102.0-nightly (2026-11-12), clang
-21.1.8 and Mojo 1.0.0. each `.tsv` has one row per repetition and a header
+taken at commit 243780b on 2026-12-07 and, for `altar-2.tsv` and
+`altar-3.tsv`, at commit fc2f002 on 2026-12-11, with rustc 1.102.0-nightly
+(2026-11-12), clang 21.1.8 and Mojo 1.0.0. the two commits differ only in
+the harness's `--qos` option, which these runs leave at its default. each `.tsv` has one row per repetition and a header
 with the host, compiler versions and every flag; each `-summary.txt` is
 `harness summary` of it.
 
@@ -13,15 +15,17 @@ with the host, compiler versions and every flag; each `-summary.txt` is
   out of scheduling, timer ticks and RCU callbacks (`isolcpus`, `nohz_full`,
   `rcu_nocbs` on CPUs 8-15). command: `harness bench --cpu 8 --reps 30`.
   23,310 repetitions, all on CPU 8.
-- `altar.tsv`: Apple M6, macOS. the thread runs at QoS user-interactive and
-  records the core of every repetition; the summary keeps the repetitions on
-  the two Super cores (6 and 7), 14,728 of 15,120. command: `harness bench
-  --reps 30`, summary with `--cpus 6,7`.
+- `altar.tsv`, `altar-2.tsv`, `altar-3.tsv`: Apple M6, macOS, three runs
+  of the same command. the thread runs at QoS user-interactive and records
+  the core of every repetition; the summaries keep the repetitions on the
+  two Super cores (6 and 7): 14,728, 15,058 and 15,110 of 15,120. command:
+  `harness bench --reps 30`, summary with `--cpus 6,7`. the paper pools the
+  three runs.
 - `altar-2026-11-30.tsv`: an earlier M6 run, at commit fd3fb0f, with the
   same command. the commits from fd3fb0f to 243780b change only x86-64 code,
   so it measures the same aarch64 code as `altar.tsv`, without mcrypto.
   13,426 of 13,440 repetitions ran on cores 6 and 7. the paper compares its
-  one-message speedups with those of `altar.tsv`.
+  one-message speedups with those of the three runs.
 - `shimeji-batch` is `digest_batch`: four LSH-256 or two LSH-512 messages
   per call with `shl` and `sri` on the M6, eight or four with AVX2 on the
   i9. `shimeji-batch-xar` is the M6's LSH-512 batch with `xar`. `mcrypto`
@@ -37,8 +41,10 @@ desktop-nixos the median is 3.00 GHz for every implementation and length
 except go-krypto's, whose loop runs inside the Go runtime: at 16 to 4096
 bytes its median falls to 2.3 to 2.9 GHz, because the timed thread spends
 part of the loop off the CPU while the cycle counter counts only that
-thread, and at 1 MiB it is 2.99 GHz. the M6 sets its clock itself: the
-median is 4.23 to 4.30 GHz for every implementation but `mcrypto-batch`
-(4.53 GHz), while single repetitions ran as low as 2.7 GHz. the paper
+thread, and at 1 MiB it is 2.99 GHz. the M6 sets its clock itself: in `altar.tsv`
+the median is 4.23 to 4.30 GHz for every implementation but `mcrypto-batch`
+(4.53 GHz), while single repetitions ran as low as 2.7 GHz, and in
+`altar-2.tsv` and `altar-3.tsv` it is 4.48 to 4.67 GHz for every
+implementation. the paper
 therefore compares implementations on the M6 by the cycles its counters
 report.
