@@ -48,6 +48,8 @@ matplotlib.use("svg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
 from matplotlib.ticker import FixedLocator, NullLocator  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -380,6 +382,7 @@ def main():
     numbers["language"] = language(numbers)
     numbers["unsafe"] = unsafe_lines()
     numbers["relative"] = relative(numbers)
+    numbers["instructions"] = instructions(numbers)
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "numbers.json").write_text(json.dumps(numbers, indent=1, sort_keys=True) + "\n")
     figures(numbers)
@@ -776,6 +779,145 @@ def relative_speed(numbers, m):
     return [(k, found[k]) for k in order]
 
 
+# Code paths of the instruction figure, per machine. Every code path left
+# out is slower than KISA's fastest code on the machine, which the paper
+# checks. go-krypto takes its SSSE3 code for LSH-256 and its AVX2 code for
+# LSH-512 on the i9.
+INSTRUCTION_ROWS = {
+    "m6": ["shimeji", "shimeji-portable", "kisa-ref", "kisa-neon", "go-krypto-neon", "mcrypto"],
+    "i9": ["shimeji", "shimeji-ssse3", "kisa-ssse3", "kisa-avx2", "lsh-simd-ssse3", "lsh-simd-avx2", "go-krypto", "mcrypto"],
+}
+
+
+def instructions(numbers):
+    """For each code path of the instruction figure, its instructions per
+    byte and per cycle on a 1 MiB message and its speed relative to
+    shimeji's in the machine's metric."""
+    out = {}
+    for m in MACHINES:
+        key = "cyc" if MACHINES[m]["metric"] == "cycles_per_byte" else "ns"
+        out[m] = {}
+        for fam in DIGESTS:
+            cells = numbers["cells"][m][fam]["1048576"]
+            out[m][fam] = {}
+            for row in INSTRUCTION_ROWS[m]:
+                name = row
+                if row == "go-krypto":
+                    name = "go-krypto-ssse3" if fam == "lsh256" else "go-krypto-avx2"
+                c = cells[name]
+                out[m][fam][name] = {
+                    "ipb": c["ins"],
+                    "ipc": c["ipc"],
+                    "speed": cells["shimeji"][key] / c[key],
+                }
+    return out
+
+
+# Axes of the instruction figure per machine, and the instructions per cycle
+# of its guide curves.
+INSTRUCTION_AXES = {
+    "m6": {"x": (5, 40), "y": (0.35, 1.07), "xticks": [8, 16, 32], "yticks": [0.4, 0.6, 0.8, 1], "ipc": [2, 4, 8]},
+    "i9": {"x": (2.2, 16), "y": (0.64, 1.06), "xticks": [4, 8, 16], "yticks": [0.7, 0.8, 0.9, 1], "ipc": [1.5, 2, 3, 4]},
+}
+# Labels of the instruction figure: the code path a label sits beside, its
+# text (one label can name a cluster of points), its offset from the point
+# in points and its horizontal alignment.
+INSTRUCTION_LABELS = {
+    ("m6", "lsh256"): [
+        ("shimeji", "shimeji, hybrid", -4.5, 0, "right"),
+        ("kisa-ref", "KISA C", 0, 6, "center"),
+        ("shimeji-portable", "shimeji, portable", -1, -6, "center"),
+        ("mcrypto", "mcrypto", 0, 6, "center"),
+        ("kisa-neon", "KISA, go-krypto NEON", 4.5, 0, "left"),
+    ],
+    ("m6", "lsh512"): [
+        ("shimeji", "shimeji, hybrid", 4.5, 0, "left"),
+        ("kisa-ref", "KISA C", 4.5, 0, "left"),
+        ("shimeji-portable", "shimeji, portable", 4.5, -1.5, "left"),
+        ("mcrypto", "mcrypto", 0, 6, "center"),
+        ("kisa-neon", "KISA, go-krypto\nNEON", 6.5, -2, "left"),
+    ],
+    ("i9", "lsh256"): [
+        ("shimeji", "shimeji, AVX2", -4, 0.5, "right"),
+        ("shimeji-ssse3", "shimeji, SSSE3", 4, 0.5, "left"),
+        ("lsh-simd-ssse3", "Kim et al. SSSE3", -4, 0, "right"),
+        ("go-krypto-ssse3", "go-krypto, KISA SSSE3", 4.5, -1, "left"),
+        ("kisa-avx2", "KISA, Kim et al.\nAVX2, mcrypto", 4.5, 2, "left"),
+    ],
+    ("i9", "lsh512"): [
+        ("shimeji", "shimeji, AVX2", 0, 6, "center"),
+        ("go-krypto-avx2", "go-krypto", 4.5, 1, "left"),
+        ("kisa-avx2", "KISA AVX2", 5, -2.5, "left"),
+        ("lsh-simd-avx2", "Kim et al.\nAVX2", -4, 0, "right"),
+        ("mcrypto", "mcrypto", 0, -5, "center"),
+        ("lsh-simd-ssse3", "Kim et al. SSSE3", -3.5, 0, "right"),
+        ("kisa-ssse3", "KISA SSSE3", -3.5, 0, "right"),
+        ("shimeji-ssse3", "shimeji, SSSE3", -3.5, 0, "right"),
+    ],
+}
+GUIDE = "#bdbdbd"
+LEAD = "#e6e6e6"
+
+
+def instruction_figure(numbers):
+    """Figure: each code path's speed relative to shimeji's against its
+    instructions per byte on a 1 MiB message, over curves of equal
+    instructions per cycle and a band from the fastest other code up to
+    shimeji."""
+    fig, axes = plt.subplots(2, 2, figsize=(3.5, 3.2))
+    for r, m in enumerate(MACHINES):
+        spec = INSTRUCTION_AXES[m]
+        (x0, x1), (y0, y1) = spec["x"], spec["y"]
+        for c, fam in enumerate(DIGESTS):
+            ax = axes[r][c]
+            pts = numbers["instructions"][m][fam]
+            assert all(x0 < p["ipb"] < x1 and y0 < p["speed"] < y1 for p in pts.values())
+            ax.set_xscale("log")
+            ax.set_xlim(x0, x1)
+            ax.set_ylim(y0, y1)
+            best = max(p["speed"] for i, p in pts.items() if not i.startswith("shimeji"))
+            ax.axhspan(best, 1, color=LEAD, linewidth=0, zorder=0)
+            # A code path at k instructions per cycle runs at shimeji's
+            # cycles per byte times k over its own instructions per byte.
+            ours = pts["shimeji"]["ipb"] / pts["shimeji"]["ipc"]
+            xs = np.geomspace(x0, x1, 80)
+            for k in spec["ipc"]:
+                ax.plot(xs, ours * k / xs, color=GUIDE, linewidth=0.5, zorder=1)
+                top = ours * k / y1
+                if x0 < top < x1:
+                    ax.text(top, y1, f"{k:g}", fontsize=5, color="#7a7a7a", ha="center", va="bottom")
+                else:
+                    # Clear of the tick labels, just right of the curve.
+                    at = x0 * 1.12
+                    ax.text(at, ours * k / at, f" {k:g}", fontsize=5, color="#7a7a7a", ha="left", va="bottom")
+            for i, p in pts.items():
+                own = i.startswith("shimeji")
+                ax.plot(p["ipb"], p["speed"], "o", color="black" if own else "#8a8a8a",
+                        markerfacecolor="black" if own else "white", markersize=3.4,
+                        markeredgewidth=0.7, zorder=3)
+            for i, text, dx, dy, ha in INSTRUCTION_LABELS[(m, fam)]:
+                ax.annotate(text, (pts[i]["ipb"], pts[i]["speed"]), xytext=(dx, dy),
+                            textcoords="offset points", fontsize=5.5, ha=ha, va="center",
+                            zorder=4, linespacing=1.0)
+            ax.xaxis.set_major_locator(FixedLocator(spec["xticks"]))
+            ax.xaxis.set_minor_locator(NullLocator())
+            ax.xaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
+            ax.yaxis.set_major_locator(FixedLocator(spec["yticks"]))
+            ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
+            ax.set_title(f"{MACHINE_NAMES[m]}, {FAMILY_NAMES[fam]}", pad=8)
+            frame(ax)
+            if c == 0:
+                ax.set_ylabel("Speed relative to shimeji")
+            if r == 1:
+                ax.set_xlabel("Instructions per byte")
+    handles = [Line2D([], [], color=GUIDE, linewidth=0.5), Patch(color=LEAD, linewidth=0)]
+    fig.legend(handles, ["Equal instructions per cycle", "Lead over the fastest other code"],
+               loc="upper center", ncol=2, handlelength=1.8, columnspacing=1.2)
+    fig.tight_layout(pad=0.2, h_pad=0.5, w_pad=0.8, rect=(0, 0, 1, 0.94))
+    fig.savefig(FIGURES / "instructions.svg", metadata={"Date": None})
+    plt.close(fig)
+
+
 def speed_figure(numbers):
     """Figure: the speed of every other implementation relative to
     shimeji's, one panel per machine and family."""
@@ -850,6 +992,7 @@ def batch_figure(numbers):
 
 def figures(numbers):
     plot_style()
+    instruction_figure(numbers)
     speed_figure(numbers)
     batch_figure(numbers)
 

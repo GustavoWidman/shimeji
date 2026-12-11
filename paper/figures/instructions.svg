@@ -1,0 +1,1631 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="252pt" height="230.4pt" viewBox="0 0 252 230.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 230.4 
+L 252 230.4 
+L 252 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 24.656781 104.358609 
+L 111.434587 104.358609 
+L 111.434587 28.705 
+L 24.656781 28.705 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 24.656781 56.447793 
+L 111.434587 56.447793 
+L 111.434587 36.060212 
+L 24.656781 36.060212 
+z
+" clip-path="url(#pd72fcd776d)" style="fill: #e6e6e6"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m80f77e6387" d="M 0 0 
+L 0 2 
+" style="stroke: #000000; stroke-width: 0.5"/>
+      </defs>
+      <g>
+       <use xlink:href="#m80f77e6387" x="44.270645" y="104.358609" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="44.270645" y="113.339609" transform="rotate(-0 44.270645 113.339609)">8</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m80f77e6387" x="73.19658" y="104.358609" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="73.19658" y="113.339609" transform="rotate(-0 73.19658 113.339609)">16</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m80f77e6387" x="102.122516" y="104.358609" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="102.122516" y="113.339609" transform="rotate(-0 102.122516 113.339609)">32</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_4">
+      <defs>
+       <path id="md571341bc8" d="M 0 0 
+L -2 0 
+" style="stroke: #000000; stroke-width: 0.5"/>
+      </defs>
+      <g>
+       <use xlink:href="#md571341bc8" x="24.656781" y="99.104887" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="21.156781" y="101.845387" transform="rotate(-0 21.156781 101.845387)">0.4</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#md571341bc8" x="24.656781" y="78.089995" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="21.156781" y="80.830495" transform="rotate(-0 21.156781 80.830495)">0.6</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#md571341bc8" x="24.656781" y="57.075104" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="21.156781" y="59.815604" transform="rotate(-0 21.156781 59.815604)">0.8</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#md571341bc8" x="24.656781" y="36.060212" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="21.156781" y="38.800712" transform="rotate(-0 21.156781 38.800712)">1</text>
+     </g>
+    </g>
+    <g id="text_8">
+     <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="6.881" y="66.531805" transform="rotate(-90 6.881 66.531805)">Speed relative to shimeji</text>
+    </g>
+   </g>
+   <g id="line2d_8">
+    <path d="M 24.656781 39.115777 
+L 25.755234 41.766089 
+L 26.853688 44.34755 
+L 27.952141 46.861947 
+L 29.050594 49.311025 
+L 30.149047 51.696478 
+L 31.247501 54.01996 
+L 32.345954 56.283082 
+L 33.444407 58.487411 
+L 34.54286 60.634474 
+L 35.641314 62.72576 
+L 36.739767 64.762717 
+L 37.83822 66.746756 
+L 38.936673 68.679253 
+L 40.035127 70.561546 
+L 41.13358 72.39494 
+L 42.232033 74.180704 
+L 43.330486 75.920077 
+L 44.428939 77.614264 
+L 45.527393 79.264437 
+L 46.625846 80.871742 
+L 47.724299 82.437291 
+L 48.822752 83.962169 
+L 49.921206 85.447432 
+L 51.019659 86.894111 
+L 52.118112 88.303207 
+L 53.216565 89.675697 
+L 54.315019 91.012531 
+L 55.413472 92.314636 
+L 56.511925 93.582914 
+L 57.610378 94.818244 
+L 58.708832 96.021481 
+L 59.807285 97.193461 
+L 60.905738 98.334993 
+L 62.004191 99.446871 
+L 63.102644 100.529863 
+L 64.201098 101.584721 
+L 65.299551 102.612175 
+L 66.398004 103.612937 
+L 67.496457 104.5877 
+L 68.594911 105.537141 
+L 69.693364 106.461916 
+L 70.791817 107.362667 
+L 71.89027 108.240018 
+L 72.988724 109.094576 
+L 74.087177 109.926934 
+L 75.18563 110.737668 
+L 76.284083 111.527341 
+L 77.382536 112.296499 
+L 78.48099 113.045676 
+L 79.579443 113.77539 
+L 80.677896 114.486146 
+L 81.776349 115.178439 
+L 82.874803 115.852746 
+L 83.973256 116.509536 
+L 85.071709 117.149264 
+L 86.170162 117.772372 
+L 87.268616 118.379293 
+L 88.367069 118.970446 
+L 89.465522 119.546243 
+L 90.563975 120.107081 
+L 91.662429 120.653349 
+L 92.760882 121.185426 
+L 93.859335 121.70368 
+L 94.957788 122.208471 
+L 96.056241 122.700148 
+L 97.154695 123.179051 
+L 98.253148 123.645514 
+L 99.351601 124.099858 
+L 100.450054 124.5424 
+L 101.548508 124.973444 
+L 102.646961 125.393291 
+L 103.745414 125.80223 
+L 104.843867 126.200546 
+L 105.942321 126.588515 
+L 107.040774 126.966404 
+L 108.139227 127.334476 
+L 109.23768 127.692986 
+L 110.336134 128.042183 
+L 111.434587 128.382308 
+" clip-path="url(#pd72fcd776d)" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 39.746719 -1 
+L 40.035127 -0.011578 
+L 41.13358 3.65521 
+L 42.232033 7.226739 
+L 43.330486 10.705485 
+L 44.428939 14.093858 
+L 45.527393 17.394205 
+L 46.625846 20.608814 
+L 47.724299 23.739912 
+L 48.822752 26.789668 
+L 49.921206 29.760195 
+L 51.019659 32.653553 
+L 52.118112 35.471745 
+L 53.216565 38.216724 
+L 54.315019 40.890392 
+L 55.413472 43.494602 
+L 56.511925 46.031158 
+L 57.610378 48.501818 
+L 58.708832 50.908293 
+L 59.807285 53.252252 
+L 60.905738 55.535317 
+L 62.004191 57.759072 
+L 63.102644 59.925057 
+L 64.201098 62.034772 
+L 65.299551 64.08968 
+L 66.398004 66.091204 
+L 67.496457 68.040731 
+L 68.594911 69.939612 
+L 69.693364 71.789163 
+L 70.791817 73.590664 
+L 71.89027 75.345366 
+L 72.988724 77.054482 
+L 74.087177 78.719198 
+L 75.18563 80.340668 
+L 76.284083 81.920013 
+L 77.382536 83.458329 
+L 78.48099 84.956682 
+L 79.579443 86.41611 
+L 80.677896 87.837623 
+L 81.776349 89.222208 
+L 82.874803 90.570823 
+L 83.973256 91.884403 
+L 85.071709 93.163858 
+L 86.170162 94.410075 
+L 87.268616 95.623916 
+L 88.367069 96.806223 
+L 89.465522 97.957816 
+L 90.563975 99.079492 
+L 91.662429 100.172028 
+L 92.760882 101.236182 
+L 93.859335 102.27269 
+L 94.957788 103.282272 
+L 96.056241 104.265626 
+L 97.154695 105.223433 
+L 98.253148 106.156358 
+L 99.351601 107.065047 
+L 100.450054 107.95013 
+L 101.548508 108.812219 
+L 102.646961 109.651912 
+L 103.745414 110.469791 
+L 104.843867 111.266423 
+L 105.942321 112.04236 
+L 107.040774 112.798138 
+L 108.139227 113.534283 
+L 109.23768 114.251303 
+L 110.336134 114.949696 
+L 111.434587 115.629946 
+" clip-path="url(#pd72fcd776d)" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 68.670766 -1 
+L 69.693364 2.443656 
+L 70.791817 6.046659 
+L 71.89027 9.556062 
+L 72.988724 12.974295 
+L 74.087177 16.303727 
+L 75.18563 19.546666 
+L 76.284083 22.705356 
+L 77.382536 25.781989 
+L 78.48099 28.778695 
+L 79.579443 31.69755 
+L 80.677896 34.540577 
+L 81.776349 37.309747 
+L 82.874803 40.006977 
+L 83.973256 42.634137 
+L 85.071709 45.193047 
+L 86.170162 47.68548 
+L 87.268616 50.113162 
+L 88.367069 52.477777 
+L 89.465522 54.780963 
+L 90.563975 57.024315 
+L 91.662429 59.209387 
+L 92.760882 61.337695 
+L 93.859335 63.410711 
+L 94.957788 65.429874 
+L 96.056241 67.396582 
+L 97.154695 69.312197 
+L 98.253148 71.178047 
+L 99.351601 72.995425 
+L 100.450054 74.76559 
+L 101.548508 76.489768 
+L 102.646961 78.169155 
+L 103.745414 79.804913 
+L 104.843867 81.398177 
+L 105.942321 82.95005 
+L 107.040774 84.461607 
+L 108.139227 85.933896 
+L 109.23768 87.367937 
+L 110.336134 88.764723 
+L 111.434587 90.125223 
+" clip-path="url(#pd72fcd776d)" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 24.656781 104.358609 
+L 24.656781 28.705 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 24.656781 104.358609 
+L 111.434587 104.358609 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 5px; font-family: 'TeX Gyre Termes'; text-anchor: start; fill: #7a7a7a" x="29.386135" y="48.961373" transform="rotate(-0 29.386135 48.961373)"> 2</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 5px; font-family: 'TeX Gyre Termes'; text-anchor: middle; fill: #7a7a7a" x="49.527692" y="27.62" transform="rotate(-0 49.527692 27.62)">4</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 5px; font-family: 'TeX Gyre Termes'; text-anchor: middle; fill: #7a7a7a" x="78.453627" y="27.62" transform="rotate(-0 78.453627 27.62)">8</text>
+   </g>
+   <g id="line2d_11">
+    <defs>
+     <path id="m0d1054db10" d="M 0 1.7 
+C 0.450845 1.7 0.883286 1.520877 1.202082 1.202082 
+C 1.520877 0.883286 1.7 0.450845 1.7 0 
+C 1.7 -0.450845 1.520877 -0.883286 1.202082 -1.202082 
+C 0.883286 -1.520877 0.450845 -1.7 0 -1.7 
+C -0.450845 -1.7 -0.883286 -1.520877 -1.202082 -1.202082 
+C -1.520877 -0.883286 -1.7 -0.450845 -1.7 0 
+C -1.7 0.450845 -1.520877 0.883286 -1.202082 1.202082 
+C -0.883286 1.520877 -0.450845 1.7 0 1.7 
+z
+" style="stroke: #000000; stroke-width: 0.7"/>
+    </defs>
+    <g clip-path="url(#pd72fcd776d)">
+     <use xlink:href="#m0d1054db10" x="81.259055" y="36.060212" style="stroke: #000000; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_12">
+    <g clip-path="url(#pd72fcd776d)">
+     <use xlink:href="#m0d1054db10" x="92.680157" y="57.826739" style="stroke: #000000; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_13">
+    <defs>
+     <path id="m17571ba4d1" d="M 0 1.7 
+C 0.450845 1.7 0.883286 1.520877 1.202082 1.202082 
+C 1.520877 0.883286 1.7 0.450845 1.7 0 
+C 1.7 -0.450845 1.520877 -0.883286 1.202082 -1.202082 
+C 0.883286 -1.520877 0.450845 -1.7 0 -1.7 
+C -0.450845 -1.7 -0.883286 -1.520877 -1.202082 -1.202082 
+C -1.520877 -0.883286 -1.7 -0.450845 -1.7 0 
+C -1.7 0.450845 -1.520877 0.883286 -1.202082 1.202082 
+C -0.883286 1.520877 -0.450845 1.7 0 1.7 
+z
+" style="stroke: #8a8a8a; stroke-width: 0.7"/>
+    </defs>
+    <g clip-path="url(#pd72fcd776d)">
+     <use xlink:href="#m17571ba4d1" x="95.687216" y="56.447793" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_14">
+    <g clip-path="url(#pd72fcd776d)">
+     <use xlink:href="#m17571ba4d1" x="59.406454" y="95.809861" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_15">
+    <g clip-path="url(#pd72fcd776d)">
+     <use xlink:href="#m17571ba4d1" x="58.82827" y="96.158347" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_16">
+    <g clip-path="url(#pd72fcd776d)">
+     <use xlink:href="#m17571ba4d1" x="46.510657" y="91.731326" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="68.045684" y="20.705" transform="rotate(-0 68.045684 20.705)">Apple M6, LSH-256</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="76.759055" y="37.338962" transform="rotate(-0 76.759055 37.338962)">shimeji, hybrid</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="95.687216" y="52.26795" transform="rotate(-0 95.687216 52.26795)">KISA C</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="91.680157" y="65.105489" transform="rotate(-0 91.680157 65.105489)">shimeji, portable</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="46.510657" y="86.724334" transform="rotate(-0 46.510657 86.724334)">mcrypto</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="63.906454" y="97.088611" transform="rotate(-0 63.906454 97.088611)">KISA, go-krypto NEON</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_6">
+    <path d="M 160.322195 104.358609 
+L 247.1 104.358609 
+L 247.1 28.705 
+L 160.322195 28.705 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 160.322195 56.810745 
+L 247.1 56.810745 
+L 247.1 36.060212 
+L 160.322195 36.060212 
+z
+" clip-path="url(#p98fa49b477)" style="fill: #e6e6e6"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_4">
+     <g id="line2d_17">
+      <g>
+       <use xlink:href="#m80f77e6387" x="179.936058" y="104.358609" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_18">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="179.936058" y="113.339609" transform="rotate(-0 179.936058 113.339609)">8</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#m80f77e6387" x="208.861994" y="104.358609" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_19">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="208.861994" y="113.339609" transform="rotate(-0 208.861994 113.339609)">16</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_19">
+      <g>
+       <use xlink:href="#m80f77e6387" x="237.787929" y="104.358609" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_20">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="237.787929" y="113.339609" transform="rotate(-0 237.787929 113.339609)">32</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_5">
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#md571341bc8" x="160.322195" y="99.104887" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_21">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="156.822195" y="101.845387" transform="rotate(-0 156.822195 101.845387)">0.4</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_21">
+      <g>
+       <use xlink:href="#md571341bc8" x="160.322195" y="78.089995" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_22">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="156.822195" y="80.830495" transform="rotate(-0 156.822195 80.830495)">0.6</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_22">
+      <g>
+       <use xlink:href="#md571341bc8" x="160.322195" y="57.075104" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_23">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="156.822195" y="59.815604" transform="rotate(-0 156.822195 59.815604)">0.8</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_23">
+      <g>
+       <use xlink:href="#md571341bc8" x="160.322195" y="36.060212" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_24">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="156.822195" y="38.800712" transform="rotate(-0 156.822195 38.800712)">1</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_24">
+    <path d="M 160.322195 85.497744 
+L 161.420648 86.943116 
+L 162.519101 88.350939 
+L 163.617554 89.722188 
+L 164.716007 91.057815 
+L 165.814461 92.358743 
+L 166.912914 93.625875 
+L 168.011367 94.860089 
+L 169.10982 96.06224 
+L 170.208274 97.23316 
+L 171.306727 98.373662 
+L 172.40518 99.484534 
+L 173.503633 100.566548 
+L 174.602087 101.620453 
+L 175.70054 102.646978 
+L 176.798993 103.646836 
+L 177.897446 104.620719 
+L 178.995899 105.569302 
+L 180.094353 106.493242 
+L 181.192806 107.393179 
+L 182.291259 108.269737 
+L 183.389712 109.123523 
+L 184.488166 109.955129 
+L 185.586619 110.765131 
+L 186.685072 111.554091 
+L 187.783525 112.322554 
+L 188.881979 113.071053 
+L 189.980432 113.800108 
+L 191.078885 114.510223 
+L 192.177338 115.20189 
+L 193.275792 115.875588 
+L 194.374245 116.531784 
+L 195.472698 117.170934 
+L 196.571151 117.793479 
+L 197.669604 118.399852 
+L 198.768058 118.990471 
+L 199.866511 119.565747 
+L 200.964964 120.126079 
+L 202.063417 120.671853 
+L 203.161871 121.203449 
+L 204.260324 121.721235 
+L 205.358777 122.22557 
+L 206.45723 122.716803 
+L 207.555684 123.195274 
+L 208.654137 123.661315 
+L 209.75259 124.115249 
+L 210.851043 124.55739 
+L 211.949497 124.988045 
+L 213.04795 125.407513 
+L 214.146403 125.816083 
+L 215.244856 126.214039 
+L 216.343309 126.601657 
+L 217.441763 126.979204 
+L 218.540216 127.346944 
+L 219.638669 127.705131 
+L 220.737122 128.054012 
+L 221.835576 128.393829 
+L 222.934029 128.724819 
+L 224.032482 129.04721 
+L 225.130935 129.361226 
+L 226.229389 129.667084 
+L 227.327842 129.964996 
+L 228.426295 130.255169 
+L 229.524748 130.537804 
+L 230.623201 130.813096 
+L 231.721655 131.081236 
+L 232.820108 131.342411 
+L 233.918561 131.5968 
+L 235.017014 131.844581 
+L 236.115468 132.085925 
+L 237.213921 132.320999 
+L 238.312374 132.549966 
+L 239.410827 132.772985 
+L 240.509281 132.99021 
+L 241.607734 133.201792 
+L 242.706187 133.407878 
+L 243.80464 133.608609 
+L 244.903094 133.804126 
+L 246.001547 133.994564 
+L 247.1 134.180054 
+" clip-path="url(#p98fa49b477)" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_25">
+    <path d="M 160.322195 29.860819 
+L 161.420648 32.751562 
+L 162.519101 35.567208 
+L 163.617554 38.309707 
+L 164.716007 40.98096 
+L 165.814461 43.582817 
+L 166.912914 46.117081 
+L 168.011367 48.585509 
+L 169.10982 50.98981 
+L 170.208274 53.331651 
+L 171.306727 55.612654 
+L 172.40518 57.834399 
+L 173.503633 59.998427 
+L 174.602087 62.106236 
+L 175.70054 64.159287 
+L 176.798993 66.159003 
+L 177.897446 68.106769 
+L 178.995899 70.003934 
+L 180.094353 71.851814 
+L 181.192806 73.651689 
+L 182.291259 75.404805 
+L 183.389712 77.112377 
+L 184.488166 78.775589 
+L 185.586619 80.395593 
+L 186.685072 81.973512 
+L 187.783525 83.510438 
+L 188.881979 85.007437 
+L 189.980432 86.465546 
+L 191.078885 87.885776 
+L 192.177338 89.26911 
+L 193.275792 90.616506 
+L 194.374245 91.928899 
+L 195.472698 93.207198 
+L 196.571151 94.452289 
+L 197.669604 95.665034 
+L 198.768058 96.846273 
+L 199.866511 97.996825 
+L 200.964964 99.117488 
+L 202.063417 100.209037 
+L 203.161871 101.272229 
+L 204.260324 102.307801 
+L 205.358777 103.31647 
+L 206.45723 104.298936 
+L 207.555684 105.255878 
+L 208.654137 106.18796 
+L 209.75259 107.095828 
+L 210.851043 107.980111 
+L 211.949497 108.841421 
+L 213.04795 109.680356 
+L 214.146403 110.497496 
+L 215.244856 111.293408 
+L 216.343309 112.068644 
+L 217.441763 112.823739 
+L 218.540216 113.559219 
+L 219.638669 114.275592 
+L 220.737122 114.973354 
+L 221.835576 115.652989 
+L 222.934029 116.314969 
+L 224.032482 116.959751 
+L 225.130935 117.587782 
+L 226.229389 118.199498 
+L 227.327842 118.795323 
+L 228.426295 119.375669 
+L 229.524748 119.940938 
+L 230.623201 120.491522 
+L 231.721655 121.027803 
+L 232.820108 121.550152 
+L 233.918561 122.058931 
+L 235.017014 122.554493 
+L 236.115468 123.037181 
+L 237.213921 123.507329 
+L 238.312374 123.965263 
+L 239.410827 124.411301 
+L 240.509281 124.845751 
+L 241.607734 125.268915 
+L 242.706187 125.681086 
+L 243.80464 126.082549 
+L 244.903094 126.473583 
+L 246.001547 126.854458 
+L 247.1 127.225438 
+" clip-path="url(#p98fa49b477)" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_26">
+    <path d="M 179.033587 -1 
+L 180.094353 2.568959 
+L 181.192806 6.168708 
+L 182.291259 9.67494 
+L 183.389712 13.090085 
+L 184.488166 16.416509 
+L 185.586619 19.656517 
+L 186.685072 22.812354 
+L 187.783525 25.886207 
+L 188.881979 28.880205 
+L 189.980432 31.796423 
+L 191.078885 34.636882 
+L 192.177338 37.40355 
+L 193.275792 40.098343 
+L 194.374245 42.723129 
+L 195.472698 45.279727 
+L 196.571151 47.769908 
+L 197.669604 50.195398 
+L 198.768058 52.557876 
+L 199.866511 54.858981 
+L 200.964964 57.100306 
+L 202.063417 59.283404 
+L 203.161871 61.409789 
+L 204.260324 63.480933 
+L 205.358777 65.498271 
+L 206.45723 67.463202 
+L 207.555684 69.377086 
+L 208.654137 71.241251 
+L 209.75259 73.056987 
+L 210.851043 74.825552 
+L 211.949497 76.548173 
+L 213.04795 78.226042 
+L 214.146403 79.860323 
+L 215.244856 81.452147 
+L 216.343309 83.002618 
+L 217.441763 84.512809 
+L 218.540216 85.983768 
+L 219.638669 87.416514 
+L 220.737122 88.812038 
+L 221.835576 90.171309 
+L 222.934029 91.495268 
+L 224.032482 92.784832 
+L 225.130935 94.040895 
+L 226.229389 95.264327 
+L 227.327842 96.455976 
+L 228.426295 97.616668 
+L 229.524748 98.747206 
+L 230.623201 99.848375 
+L 231.721655 100.920937 
+L 232.820108 101.965635 
+L 233.918561 102.983193 
+L 235.017014 103.974316 
+L 236.115468 104.939692 
+L 237.213921 105.879988 
+L 238.312374 106.795857 
+L 239.410827 107.687932 
+L 240.509281 108.556833 
+L 241.607734 109.403161 
+L 242.706187 110.227502 
+L 243.80464 111.030429 
+L 244.903094 111.812496 
+L 246.001547 112.574246 
+L 247.1 113.316207 
+" clip-path="url(#p98fa49b477)" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 160.322195 104.358609 
+L 160.322195 28.705 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 160.322195 104.358609 
+L 247.1 104.358609 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 5px; font-family: 'TeX Gyre Termes'; text-anchor: start; fill: #7a7a7a" x="165.051548" y="90.373843" transform="rotate(-0 165.051548 90.373843)"> 2</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 5px; font-family: 'TeX Gyre Termes'; text-anchor: start; fill: #7a7a7a" x="165.051548" y="40.698017" transform="rotate(-0 165.051548 40.698017)"> 4</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 5px; font-family: 'TeX Gyre Termes'; text-anchor: middle; fill: #7a7a7a" x="188.816896" y="27.62" transform="rotate(-0 188.816896 27.62)">8</text>
+   </g>
+   <g id="line2d_27">
+    <g clip-path="url(#p98fa49b477)">
+     <use xlink:href="#m0d1054db10" x="190.592927" y="36.060212" style="stroke: #000000; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_28">
+    <g clip-path="url(#p98fa49b477)">
+     <use xlink:href="#m0d1054db10" x="201.494301" y="62.36676" style="stroke: #000000; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_29">
+    <g clip-path="url(#p98fa49b477)">
+     <use xlink:href="#m17571ba4d1" x="205.591353" y="56.810745" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_30">
+    <g clip-path="url(#p98fa49b477)">
+     <use xlink:href="#m17571ba4d1" x="191.686066" y="93.322658" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_31">
+    <g clip-path="url(#p98fa49b477)">
+     <use xlink:href="#m17571ba4d1" x="193.671202" y="96.568084" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_32">
+    <g clip-path="url(#p98fa49b477)">
+     <use xlink:href="#m17571ba4d1" x="177.652513" y="78.555175" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="203.711097" y="20.705" transform="rotate(-0 203.711097 20.705)">Apple M6, LSH-512</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="195.092927" y="37.338962" transform="rotate(-0 195.092927 37.338962)">shimeji, hybrid</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="210.091353" y="58.630901" transform="rotate(-0 210.091353 58.630901)">KISA C</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="205.994301" y="65.14551" transform="rotate(-0 205.994301 65.14551)">shimeji, portable</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="177.652513" y="73.548183" transform="rotate(-0 177.652513 73.548183)">mcrypto</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'" transform="translate(198.186066 93.851408)">KISA, go-krypto</text>
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'" transform="translate(198.186066 99.892814)">NEON</text>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="patch_10">
+    <path d="M 24.656781 207.493219 
+L 111.434587 207.493219 
+L 111.434587 131.839609 
+L 24.656781 131.839609 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 24.656781 150.966843 
+L 111.434587 150.966843 
+L 111.434587 142.647268 
+L 24.656781 142.647268 
+z
+" clip-path="url(#pc696864ab8)" style="fill: #e6e6e6"/>
+   </g>
+   <g id="matplotlib.axis_5">
+    <g id="xtick_7">
+     <g id="line2d_33">
+      <g>
+       <use xlink:href="#m80f77e6387" x="50.803731" y="207.493219" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_34">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="50.803731" y="216.474219" transform="rotate(-0 50.803731 216.474219)">4</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_34">
+      <g>
+       <use xlink:href="#m80f77e6387" x="81.119159" y="207.493219" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_35">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="81.119159" y="216.474219" transform="rotate(-0 81.119159 216.474219)">8</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_35">
+      <g>
+       <use xlink:href="#m80f77e6387" x="111.434587" y="207.493219" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_36">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="111.434587" y="216.474219" transform="rotate(-0 111.434587 216.474219)">16</text>
+     </g>
+    </g>
+    <g id="text_37">
+     <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="68.045684" y="227.474219" transform="rotate(-0 68.045684 227.474219)">Instructions per byte</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_6">
+    <g id="ytick_9">
+     <g id="line2d_36">
+      <g>
+       <use xlink:href="#md571341bc8" x="24.656781" y="196.68556" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_38">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="21.156781" y="199.42606" transform="rotate(-0 21.156781 199.42606)">0.7</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_37">
+      <g>
+       <use xlink:href="#md571341bc8" x="24.656781" y="178.672796" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_39">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="21.156781" y="181.413296" transform="rotate(-0 21.156781 181.413296)">0.8</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_38">
+      <g>
+       <use xlink:href="#md571341bc8" x="24.656781" y="160.660032" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_40">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="21.156781" y="163.400532" transform="rotate(-0 21.156781 163.400532)">0.9</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_39">
+      <g>
+       <use xlink:href="#md571341bc8" x="24.656781" y="142.647268" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_41">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="21.156781" y="145.387768" transform="rotate(-0 21.156781 145.387768)">1</text>
+     </g>
+    </g>
+    <g id="text_42">
+     <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="6.881" y="169.666414" transform="rotate(-90 6.881 169.666414)">Speed relative to shimeji</text>
+    </g>
+   </g>
+   <g id="line2d_40">
+    <path d="M 28.72357 -1 
+L 29.050594 1.433177 
+L 30.149047 9.403356 
+L 31.247501 17.175852 
+L 32.345954 24.755569 
+L 33.444407 32.147288 
+L 34.54286 39.355671 
+L 35.641314 46.385265 
+L 36.739767 53.240506 
+L 37.83822 59.925718 
+L 38.936673 66.445118 
+L 40.035127 72.802818 
+L 41.13358 79.00283 
+L 42.232033 85.049063 
+L 43.330486 90.945333 
+L 44.428939 96.695359 
+L 45.527393 102.302768 
+L 46.625846 107.771098 
+L 47.724299 113.103798 
+L 48.822752 118.304231 
+L 49.921206 123.37568 
+L 51.019659 128.321342 
+L 52.118112 133.144337 
+L 53.216565 137.847709 
+L 54.315019 142.434424 
+L 55.413472 146.907376 
+L 56.511925 151.269386 
+L 57.610378 155.523205 
+L 58.708832 159.671518 
+L 59.807285 163.716942 
+L 60.905738 167.662027 
+L 62.004191 171.509263 
+L 63.102644 175.261077 
+L 64.201098 178.919835 
+L 65.299551 182.487846 
+L 66.398004 185.96736 
+L 67.496457 189.360572 
+L 68.594911 192.669623 
+L 69.693364 195.8966 
+L 70.791817 199.043539 
+L 71.89027 202.112426 
+L 72.988724 205.105195 
+L 74.087177 208.023735 
+L 75.18563 210.869887 
+L 76.284083 213.645446 
+L 77.382536 216.352164 
+L 78.48099 218.991748 
+L 79.579443 221.565862 
+L 80.677896 224.076132 
+L 81.776349 226.524139 
+L 82.874803 228.911429 
+L 83.973256 231.239507 
+L 84.050907 231.4 
+" clip-path="url(#pc696864ab8)" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_41">
+    <path d="M 41.304518 -1 
+L 42.232033 5.807115 
+L 43.330486 13.668808 
+L 44.428939 21.335509 
+L 45.527393 28.812055 
+L 46.625846 36.103161 
+L 47.724299 43.213427 
+L 48.822752 50.147339 
+L 49.921206 56.90927 
+L 51.019659 63.503486 
+L 52.118112 69.934147 
+L 53.216565 76.205309 
+L 54.315019 82.320929 
+L 55.413472 88.284865 
+L 56.511925 94.100878 
+L 57.610378 99.772637 
+L 58.708832 105.303721 
+L 59.807285 110.697619 
+L 60.905738 115.957733 
+L 62.004191 121.087381 
+L 63.102644 126.089799 
+L 64.201098 130.968143 
+L 65.299551 135.725491 
+L 66.398004 140.364843 
+L 67.496457 144.889126 
+L 68.594911 149.301194 
+L 69.693364 153.60383 
+L 70.791817 157.799749 
+L 71.89027 161.891598 
+L 72.988724 165.881957 
+L 74.087177 169.773343 
+L 75.18563 173.568213 
+L 76.284083 177.268959 
+L 77.382536 180.877916 
+L 78.48099 184.397361 
+L 79.579443 187.829513 
+L 80.677896 191.176539 
+L 81.776349 194.440549 
+L 82.874803 197.623602 
+L 83.973256 200.727707 
+L 85.071709 203.754821 
+L 86.170162 206.706854 
+L 87.268616 209.585669 
+L 88.367069 212.39308 
+L 89.465522 215.13086 
+L 90.563975 217.800736 
+L 91.662429 220.404391 
+L 92.760882 222.943468 
+L 93.859335 225.419568 
+L 94.957788 227.834255 
+L 96.056241 230.18905 
+L 96.635486 231.4 
+" clip-path="url(#pc696864ab8)" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_42">
+    <path d="M 59.038995 -1 
+L 59.807285 4.658974 
+L 60.905738 12.549144 
+L 62.004191 20.243616 
+L 63.102644 27.747244 
+L 64.201098 35.06476 
+L 65.299551 42.200782 
+L 66.398004 49.15981 
+L 67.496457 55.946234 
+L 68.594911 62.564337 
+L 69.693364 69.018291 
+L 70.791817 75.312169 
+L 71.89027 81.449942 
+L 72.988724 87.43548 
+L 74.087177 93.27256 
+L 75.18563 98.964865 
+L 76.284083 104.515984 
+L 77.382536 109.929419 
+L 78.48099 115.208586 
+L 79.579443 120.356815 
+L 80.677896 125.377354 
+L 81.776349 130.273369 
+L 82.874803 135.047949 
+L 83.973256 139.704106 
+L 85.071709 144.244777 
+L 86.170162 148.672827 
+L 87.268616 152.991048 
+L 88.367069 157.202166 
+L 89.465522 161.308836 
+L 90.563975 165.313649 
+L 91.662429 169.219131 
+L 92.760882 173.027747 
+L 93.859335 176.741898 
+L 94.957788 180.363928 
+L 96.056241 183.896121 
+L 97.154695 187.340706 
+L 98.253148 190.699855 
+L 99.351601 193.975688 
+L 100.450054 197.170271 
+L 101.548508 200.28562 
+L 102.646961 203.323699 
+L 103.745414 206.286425 
+L 104.843867 209.175667 
+L 105.942321 211.993248 
+L 107.040774 214.740945 
+L 108.139227 217.420492 
+L 109.23768 220.033578 
+L 110.336134 222.581852 
+L 111.434587 225.066922 
+" clip-path="url(#pc696864ab8)" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_43">
+    <path d="M 71.620709 -1 
+L 71.89027 1.008286 
+L 72.988724 8.989004 
+L 74.087177 16.771777 
+L 75.18563 24.361516 
+L 76.284083 31.763008 
+L 77.382536 38.980923 
+L 78.48099 46.019812 
+L 79.579443 52.884117 
+L 80.677896 59.578169 
+L 81.776349 66.106189 
+L 82.874803 72.472295 
+L 83.973256 78.680505 
+L 85.071709 84.734733 
+L 86.170162 90.638799 
+L 87.268616 96.396428 
+L 88.367069 102.011252 
+L 89.465522 107.486812 
+L 90.563975 112.826562 
+L 91.662429 118.033872 
+L 92.760882 123.112026 
+L 93.859335 128.064228 
+L 94.957788 132.8936 
+L 96.056241 137.603191 
+L 97.154695 142.195971 
+L 98.253148 146.674837 
+L 99.351601 151.042614 
+L 100.450054 155.302059 
+L 101.548508 159.455857 
+L 102.646961 163.506629 
+L 103.745414 167.45693 
+L 104.843867 171.309254 
+L 105.942321 175.066028 
+L 107.040774 178.729624 
+L 108.139227 182.302353 
+L 109.23768 185.786467 
+L 110.336134 189.184166 
+L 111.434587 192.497593 
+" clip-path="url(#pc696864ab8)" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 24.656781 207.493219 
+L 24.656781 131.839609 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 24.656781 207.493219 
+L 111.434587 207.493219 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 5px; font-family: 'TeX Gyre Termes'; text-anchor: middle; fill: #7a7a7a" x="51.818223" y="130.754609" transform="rotate(-0 51.818223 130.754609)">1.5</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 5px; font-family: 'TeX Gyre Termes'; text-anchor: middle; fill: #7a7a7a" x="64.400263" y="130.754609" transform="rotate(-0 64.400263 130.754609)">2</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 5px; font-family: 'TeX Gyre Termes'; text-anchor: middle; fill: #7a7a7a" x="82.133651" y="130.754609" transform="rotate(-0 82.133651 130.754609)">3</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 5px; font-family: 'TeX Gyre Termes'; text-anchor: middle; fill: #7a7a7a" x="94.715691" y="130.754609" transform="rotate(-0 94.715691 130.754609)">4</text>
+   </g>
+   <g id="line2d_44">
+    <g clip-path="url(#pc696864ab8)">
+     <use xlink:href="#m0d1054db10" x="79.29389" y="142.647268" style="stroke: #000000; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_45">
+    <g clip-path="url(#pc696864ab8)">
+     <use xlink:href="#m0d1054db10" x="83.615997" y="143.869057" style="stroke: #000000; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_46">
+    <g clip-path="url(#pc696864ab8)">
+     <use xlink:href="#m17571ba4d1" x="84.927324" y="159.85598" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_47">
+    <g clip-path="url(#pc696864ab8)">
+     <use xlink:href="#m17571ba4d1" x="64.112548" y="182.234252" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_48">
+    <g clip-path="url(#pc696864ab8)">
+     <use xlink:href="#m17571ba4d1" x="82.139335" y="150.966843" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_49">
+    <g clip-path="url(#pc696864ab8)">
+     <use xlink:href="#m17571ba4d1" x="57.086207" y="180.2949" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_50">
+    <g clip-path="url(#pc696864ab8)">
+     <use xlink:href="#m17571ba4d1" x="84.737492" y="157.925148" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_51">
+    <g clip-path="url(#pc696864ab8)">
+     <use xlink:href="#m17571ba4d1" x="59.950038" y="179.259859" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="68.045684" y="123.839609" transform="rotate(-0 68.045684 123.839609)">i9-13900K, LSH-256</text>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="75.29389" y="143.426018" transform="rotate(-0 75.29389 143.426018)">shimeji, AVX2</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="87.615997" y="144.647807" transform="rotate(-0 87.615997 144.647807)">shimeji, SSSE3</text>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="78.139335" y="152.806335" transform="rotate(-0 78.139335 152.806335)">Kim et al. SSSE3</text>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="89.237492" y="160.203898" transform="rotate(-0 89.237492 160.203898)">go-krypto, KISA SSSE3</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'" transform="translate(68.612548 178.974838)">KISA, Kim et al.</text>
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'" transform="translate(68.612548 184.243666)">AVX2, mcrypto</text>
+   </g>
+  </g>
+  <g id="axes_4">
+   <g id="patch_14">
+    <path d="M 160.322195 207.493219 
+L 247.1 207.493219 
+L 247.1 131.839609 
+L 160.322195 131.839609 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 160.322195 146.065881 
+L 247.1 146.065881 
+L 247.1 142.647268 
+L 160.322195 142.647268 
+z
+" clip-path="url(#pd5c0af55b9)" style="fill: #e6e6e6"/>
+   </g>
+   <g id="matplotlib.axis_7">
+    <g id="xtick_10">
+     <g id="line2d_52">
+      <g>
+       <use xlink:href="#m80f77e6387" x="186.469144" y="207.493219" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_53">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="186.469144" y="216.474219" transform="rotate(-0 186.469144 216.474219)">4</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_53">
+      <g>
+       <use xlink:href="#m80f77e6387" x="216.784572" y="207.493219" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_54">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="216.784572" y="216.474219" transform="rotate(-0 216.784572 216.474219)">8</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_54">
+      <g>
+       <use xlink:href="#m80f77e6387" x="247.1" y="207.493219" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_55">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="247.1" y="216.474219" transform="rotate(-0 247.1 216.474219)">16</text>
+     </g>
+    </g>
+    <g id="text_56">
+     <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="203.711097" y="227.474219" transform="rotate(-0 203.711097 227.474219)">Instructions per byte</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_8">
+    <g id="ytick_13">
+     <g id="line2d_55">
+      <g>
+       <use xlink:href="#md571341bc8" x="160.322195" y="196.68556" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_57">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="156.822195" y="199.42606" transform="rotate(-0 156.822195 199.42606)">0.7</text>
+     </g>
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_56">
+      <g>
+       <use xlink:href="#md571341bc8" x="160.322195" y="178.672796" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_58">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="156.822195" y="181.413296" transform="rotate(-0 156.822195 181.413296)">0.8</text>
+     </g>
+    </g>
+    <g id="ytick_15">
+     <g id="line2d_57">
+      <g>
+       <use xlink:href="#md571341bc8" x="160.322195" y="160.660032" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_59">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="156.822195" y="163.400532" transform="rotate(-0 156.822195 163.400532)">0.9</text>
+     </g>
+    </g>
+    <g id="ytick_16">
+     <g id="line2d_58">
+      <g>
+       <use xlink:href="#md571341bc8" x="160.322195" y="142.647268" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_60">
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="156.822195" y="145.387768" transform="rotate(-0 156.822195 145.387768)">1</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_59">
+    <path d="M 160.322195 72.411816 
+L 161.420648 78.621525 
+L 162.519101 84.677216 
+L 163.617554 90.582709 
+L 164.716007 96.341729 
+L 165.814461 101.95791 
+L 166.912914 107.434793 
+L 168.011367 112.775834 
+L 169.10982 117.984402 
+L 170.208274 123.063783 
+L 171.306727 128.017181 
+L 172.40518 132.847721 
+L 173.503633 137.558449 
+L 174.602087 142.152339 
+L 175.70054 146.632287 
+L 176.798993 151.00112 
+L 177.897446 155.261593 
+L 178.995899 159.416395 
+L 180.094353 163.468146 
+L 181.192806 167.419402 
+L 182.291259 171.272656 
+L 183.389712 175.030338 
+L 184.488166 178.694819 
+L 185.586619 182.268411 
+L 186.685072 185.753368 
+L 187.783525 189.151887 
+L 188.881979 192.466114 
+L 189.980432 195.698139 
+L 191.078885 198.850001 
+L 192.177338 201.923687 
+L 193.275792 204.921138 
+L 194.374245 207.844243 
+L 195.472698 210.694847 
+L 196.571151 213.474748 
+L 197.669604 216.1857 
+L 198.768058 218.829412 
+L 199.866511 221.407553 
+L 200.964964 223.921749 
+L 202.063417 226.373585 
+L 203.161871 228.764609 
+L 204.260324 231.096329 
+L 204.407019 231.4 
+" clip-path="url(#pd5c0af55b9)" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_60">
+    <path d="M 161.660484 -1 
+L 162.519101 5.311319 
+L 163.617554 13.185309 
+L 164.716007 20.864003 
+L 165.814461 28.352243 
+L 166.912914 35.654754 
+L 168.011367 42.776142 
+L 169.10982 49.720899 
+L 170.208274 56.493407 
+L 171.306727 63.097938 
+L 172.40518 69.538658 
+L 173.503633 75.819629 
+L 174.602087 81.944815 
+L 175.70054 87.918079 
+L 176.798993 93.74319 
+L 177.897446 99.423821 
+L 178.995899 104.963557 
+L 180.094353 110.365891 
+L 181.192806 115.634233 
+L 182.291259 120.771905 
+L 183.389712 125.782148 
+L 184.488166 130.668122 
+L 185.586619 135.432911 
+L 186.685072 140.07952 
+L 187.783525 144.61088 
+L 188.881979 149.029849 
+L 189.980432 153.339216 
+L 191.078885 157.541698 
+L 192.177338 161.639947 
+L 193.275792 165.636547 
+L 194.374245 169.534021 
+L 195.472698 173.334826 
+L 196.571151 177.041361 
+L 197.669604 180.655963 
+L 198.768058 184.180913 
+L 199.866511 187.618434 
+L 200.964964 190.970695 
+L 202.063417 194.239811 
+L 203.161871 197.427843 
+L 204.260324 200.536803 
+L 205.358777 203.568652 
+L 206.45723 206.525303 
+L 207.555684 209.40862 
+L 208.654137 212.220423 
+L 209.75259 214.962485 
+L 210.851043 217.636537 
+L 211.949497 220.244264 
+L 213.04795 222.787313 
+L 214.146403 225.267287 
+L 215.244856 227.68575 
+L 216.343309 230.044229 
+L 216.990815 231.4 
+" clip-path="url(#pd5c0af55b9)" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_61">
+    <path d="M 179.394712 -1 
+L 180.094353 4.161382 
+L 181.192806 12.063894 
+L 182.291259 19.770402 
+L 183.389712 27.285767 
+L 184.488166 34.614729 
+L 185.586619 41.761913 
+L 186.685072 48.731826 
+L 187.783525 55.528866 
+L 188.881979 62.15732 
+L 189.980432 68.621369 
+L 191.078885 74.925092 
+L 192.177338 81.072465 
+L 193.275792 87.067366 
+L 194.374245 92.913577 
+L 195.472698 98.614785 
+L 196.571151 104.174587 
+L 197.669604 109.59649 
+L 198.768058 114.883915 
+L 199.866511 120.040197 
+L 200.964964 125.068588 
+L 202.063417 129.972261 
+L 203.161871 134.754309 
+L 204.260324 139.41775 
+L 205.358777 143.965523 
+L 206.45723 148.400499 
+L 207.555684 152.725475 
+L 208.654137 156.94318 
+L 209.75259 161.056273 
+L 210.851043 165.067351 
+L 211.949497 168.978942 
+L 213.04795 172.793515 
+L 214.146403 176.513476 
+L 215.244856 180.141171 
+L 216.343309 183.678889 
+L 217.441763 187.128862 
+L 218.540216 190.493266 
+L 219.638669 193.774223 
+L 220.737122 196.973803 
+L 221.835576 200.094024 
+L 222.934029 203.136855 
+L 224.032482 206.104216 
+L 225.130935 208.997977 
+L 226.229389 211.819966 
+L 227.327842 214.57196 
+L 228.426295 217.255698 
+L 229.524748 219.872872 
+L 230.623201 222.425132 
+L 231.721655 224.914089 
+L 232.820108 227.341312 
+L 233.918561 229.708334 
+L 234.723572 231.4 
+" clip-path="url(#pd5c0af55b9)" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_62">
+    <path d="M 191.975648 -1 
+L 192.177338 0.504984 
+L 193.275792 8.498185 
+L 194.374245 16.293133 
+L 195.472698 23.894743 
+L 196.571151 31.307813 
+L 197.669604 38.537017 
+L 198.768058 45.586917 
+L 199.866511 52.461959 
+L 200.964964 59.166481 
+L 202.063417 65.704712 
+L 203.161871 72.080776 
+L 204.260324 78.298696 
+L 205.358777 84.362394 
+L 206.45723 90.275696 
+L 207.555684 96.042331 
+L 208.654137 101.665937 
+L 209.75259 107.150062 
+L 210.851043 112.498165 
+L 211.949497 117.71362 
+L 213.04795 122.799717 
+L 214.146403 127.759664 
+L 215.244856 132.596591 
+L 216.343309 137.313549 
+L 217.441763 141.913513 
+L 218.540216 146.399384 
+L 219.638669 150.773994 
+L 220.737122 155.040101 
+L 221.835576 159.200396 
+L 222.934029 163.257504 
+L 224.032482 167.213985 
+L 225.130935 171.072334 
+L 226.229389 174.834984 
+L 227.327842 178.504311 
+L 228.426295 182.082628 
+L 229.524748 185.572192 
+L 230.623201 188.975206 
+L 231.721655 192.293815 
+L 232.820108 195.530113 
+L 233.918561 198.686142 
+L 235.017014 201.763893 
+L 236.115468 204.765307 
+L 237.213921 207.692277 
+L 238.312374 210.54665 
+L 239.410827 213.330227 
+L 240.509281 216.044763 
+L 241.607734 218.691971 
+L 242.706187 221.273521 
+L 243.80464 223.791041 
+L 244.903094 226.24612 
+L 246.001547 228.640305 
+L 247.1 230.975108 
+" clip-path="url(#pd5c0af55b9)" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 160.322195 207.493219 
+L 160.322195 131.839609 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 160.322195 207.493219 
+L 247.1 207.493219 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_61">
+    <text style="font-size: 5px; font-family: 'TeX Gyre Termes'; text-anchor: middle; fill: #7a7a7a" x="172.173649" y="130.754609" transform="rotate(-0 172.173649 130.754609)">1.5</text>
+   </g>
+   <g id="text_62">
+    <text style="font-size: 5px; font-family: 'TeX Gyre Termes'; text-anchor: middle; fill: #7a7a7a" x="184.755688" y="130.754609" transform="rotate(-0 184.755688 130.754609)">2</text>
+   </g>
+   <g id="text_63">
+    <text style="font-size: 5px; font-family: 'TeX Gyre Termes'; text-anchor: middle; fill: #7a7a7a" x="202.489077" y="130.754609" transform="rotate(-0 202.489077 130.754609)">3</text>
+   </g>
+   <g id="text_64">
+    <text style="font-size: 5px; font-family: 'TeX Gyre Termes'; text-anchor: middle; fill: #7a7a7a" x="215.071116" y="130.754609" transform="rotate(-0 215.071116 130.754609)">4</text>
+   </g>
+   <g id="line2d_63">
+    <g clip-path="url(#pd5c0af55b9)">
+     <use xlink:href="#m0d1054db10" x="187.827692" y="142.647268" style="stroke: #000000; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_64">
+    <g clip-path="url(#pd5c0af55b9)">
+     <use xlink:href="#m0d1054db10" x="232.904975" y="199.74877" style="stroke: #000000; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_65">
+    <g clip-path="url(#pd5c0af55b9)">
+     <use xlink:href="#m17571ba4d1" x="234.24412" y="194.093057" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_66">
+    <g clip-path="url(#pd5c0af55b9)">
+     <use xlink:href="#m17571ba4d1" x="194.605032" y="149.056412" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_67">
+    <g clip-path="url(#pd5c0af55b9)">
+     <use xlink:href="#m17571ba4d1" x="232.386483" y="188.645437" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_68">
+    <g clip-path="url(#pd5c0af55b9)">
+     <use xlink:href="#m17571ba4d1" x="187.99379" y="150.552266" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_69">
+    <g clip-path="url(#pd5c0af55b9)">
+     <use xlink:href="#m17571ba4d1" x="199.53614" y="146.065881" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_70">
+    <g clip-path="url(#pd5c0af55b9)">
+     <use xlink:href="#m17571ba4d1" x="188.893632" y="156.596381" style="fill: #ffffff; stroke: #8a8a8a; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="text_65">
+    <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="203.711097" y="123.839609" transform="rotate(-0 203.711097 123.839609)">i9-13900K, LSH-512</text>
+   </g>
+   <g id="text_66">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="187.827692" y="137.926018" transform="rotate(-0 187.827692 137.926018)">shimeji, AVX2</text>
+   </g>
+   <g id="text_67">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="204.03614" y="146.344631" transform="rotate(-0 204.03614 146.344631)">go-krypto</text>
+   </g>
+   <g id="text_68">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="199.605032" y="153.376568" transform="rotate(-0 199.605032 153.376568)">KISA AVX2</text>
+   </g>
+   <g id="text_69">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'" transform="translate(162.147618 149.650352)">Kim et al.</text>
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'" transform="translate(170.045274 155.131016)">AVX2</text>
+   </g>
+   <g id="text_70">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: middle" x="188.893632" y="162.589388" transform="rotate(-0 188.893632 162.589388)">mcrypto</text>
+   </g>
+   <g id="text_71">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="228.886483" y="190.484929" transform="rotate(-0 228.886483 190.484929)">Kim et al. SSSE3</text>
+   </g>
+   <g id="text_72">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="230.74412" y="195.913213" transform="rotate(-0 230.74412 195.913213)">KISA SSSE3</text>
+   </g>
+   <g id="text_73">
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="229.404975" y="201.02752" transform="rotate(-0 229.404975 201.02752)">shimeji, SSSE3</text>
+   </g>
+  </g>
+  <g id="legend_1">
+   <g id="line2d_71">
+    <path d="M 28.11457 8.6645 
+L 33.96457 8.6645 
+L 39.81457 8.6645 
+" style="fill: none; stroke: #bdbdbd; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="text_74">
+    <text style="font-size: 6.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="45.01457" y="10.9395" transform="rotate(-0 45.01457 10.9395)">Equal instructions per cycle</text>
+   </g>
+   <g id="patch_18">
+    <path d="M 124.946289 10.9395 
+L 136.646289 10.9395 
+L 136.646289 6.3895 
+L 124.946289 6.3895 
+z
+" style="fill: #e6e6e6"/>
+   </g>
+   <g id="text_75">
+    <text style="font-size: 6.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="141.846289" y="10.9395" transform="rotate(-0 141.846289 10.9395)">Lead over the fastest other code</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pd72fcd776d">
+   <rect x="24.656781" y="28.705" width="86.777805" height="75.653609"/>
+  </clipPath>
+  <clipPath id="p98fa49b477">
+   <rect x="160.322195" y="28.705" width="86.777805" height="75.653609"/>
+  </clipPath>
+  <clipPath id="pc696864ab8">
+   <rect x="24.656781" y="131.839609" width="86.777805" height="75.653609"/>
+  </clipPath>
+  <clipPath id="pd5c0af55b9">
+   <rect x="160.322195" y="131.839609" width="86.777805" height="75.653609"/>
+  </clipPath>
+ </defs>
+</svg>

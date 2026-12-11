@@ -14,15 +14,6 @@ We report LSH-256-256 and LSH-512-512, since the other four digests differ from 
 
 == Instructions per Byte <ins>
 
-#let rows = (
-  m6: ("shimeji", "shimeji-portable", "kisa-ref", "kisa-neon", "go-krypto-neon", "mcrypto"),
-  i9: ("shimeji", "shimeji-ssse3", "kisa-ssse3", "kisa-avx2", "lsh-simd-ssse3", "lsh-simd-avx2", "go-krypto", "mcrypto"),
-)
-// go-krypto takes a different code path per family on the i9.
-#let entry(m, fam, imp) = if imp == "go-krypto" { if fam == "lsh256" { "go-krypto-ssse3" } else { "go-krypto-avx2" } } else { imp }
-#let has(m, fam, imp) = entry(m, fam, imp) in n.cells.at(m).at(fam).at(str(big))
-#let name(m, imp) = if imp == "go-krypto" { "go-krypto" } else if m == "i9" and imp == "shimeji" { "shimeji, AVX2" } else if imp == "shimeji" { "shimeji, hybrid" } else { label.at(imp) }
-
 #let lo(m, fam, imps, f) = calc.min(..imps.map(i => f(m, fam, big, i)))
 #let hi(m, fam, imps, f) = calc.max(..imps.map(i => f(m, fam, big, i)))
 #let integer = ("kisa-ref", "shimeji-portable", "shimeji")
@@ -32,43 +23,23 @@ We report LSH-256-256 and LSH-512-512, since the other four digests differ from 
   calc.min(..fams.map(f => lo(m, f, imps, ipc))),
   calc.max(..fams.map(f => hi(m, f, imps, ipc))),
 )
-// From the values @tab:ins prints, so that the text agrees with the table.
-#let less(fam) = 1 - float(r2(cpb("m6", fam, big, "shimeji"))) / float(r2(cpb("m6", fam, big, "kisa-ref")))
+#let less(fam) = 1 - cpb("m6", fam, big, "shimeji") / cpb("m6", fam, big, "kisa-ref")
 #assert(ipb("i9", "lsh256", big, "shimeji") < lo("i9", "lsh256", ssse3, ipb))
 
-@tab:ins gives the instructions retired per byte of a 1 MiB message, the rate at which they retire as instructions per cycle (IPC), and cycles per byte. Every code path it leaves out is slower than KISA's fastest code on the same machine. On the M6, KISA's C and shimeji's portable and hybrid variants run the steps on the integer units at #r1(rate("m6", integer).at(0)) to #r1(rate("m6", integer).at(1)) instructions per cycle, so their speed follows their instruction count. The hybrid variant retires #pct(fewer("m6", "lsh256", "shimeji", "kisa-ref")) fewer instructions per byte of LSH-256 than KISA's C and #pct(fewer("m6", "lsh512", "shimeji", "kisa-ref")) fewer of LSH-512, and takes #if pct(less("lsh256")) == pct(less("lsh512")) [#pct(less("lsh256")) fewer cycles on both] else [#pct(less("lsh256")) and #pct(less("lsh512")) fewer cycles]. The NEON code of KISA and go-krypto retires fewer instructions than KISA's C, but at less than half its rate, so it needs more cycles.#for fam in fams { for i in ("kisa-neon", "go-krypto-neon") { assert(cpb("m6", fam, big, i) > cpb("m6", fam, big, "kisa-ref")) } } mcrypto's code retires the fewest instructions per byte of any one-message code, #r1(ipb("m6", "lsh256", big, "mcrypto")) for LSH-256 and #r1(ipb("m6", "lsh512", big, "mcrypto")) for LSH-512, but at #r1(ipc("m6", "lsh256", big, "mcrypto")) and #r1(ipc("m6", "lsh512", big, "mcrypto")) per cycle, and runs at #r2(speedup("m6", "lsh256", big, "mcrypto", "kisa-ref")) and #r2(speedup("m6", "lsh512", big, "mcrypto", "kisa-ref")) times the speed of KISA's C.#for fam in fams { let c = n.cells.m6.at(fam).at(str(big)); assert(c.keys().filter(i => not is-batched(i) and i != "mcrypto").all(i => c.at(i).ins > c.mcrypto.ins)); assert(cpb("m6", fam, big, "mcrypto") > cpb("m6", fam, big, "kisa-ref")) } Of the other two Rust crates, allcrypt is the faster, and shimeji's portable variant alone is #r2(speedup("m6", "lsh256", big, "shimeji-portable", "allcrypt")) and #r2(speedup("m6", "lsh512", big, "shimeji-portable", "allcrypt")) times as fast as allcrypt on long messages of LSH-256 and LSH-512.#for fam in fams { assert(ns("m6", fam, big, "allcrypt") < ns("m6", fam, big, "lsh256-rs")) }
-
+@fig:ins plots each code path's speed relative to shimeji's default code on a 1 MiB message against the instructions it retires per byte. Cycles per byte are instructions per byte over instructions per cycle (IPC), so code that retires its instructions at the same rate lies on one grey curve, and code rises only by retiring fewer instructions or retiring them faster. The grey band spans shimeji's lead over the fastest other code, and the i9’s panels span a narrower range of speeds than the M6’s. Every code path the figure leaves out is slower than KISA's fastest code on the same machine.
 
 #figure(
-  table(
-    columns: (auto, auto, auto, auto, auto, auto, auto),
-    align: (left, right, right, right, right, right, right),
-    stroke: none,
-    table.hline(),
-    table.header(
-      [], table.cell(colspan: 3, align: center)[LSH-256-256], table.cell(colspan: 3, align: center)[LSH-512-512],
-    ),
-    table.hline(start: 1, end: 4, stroke: 0.5pt), table.hline(start: 4, end: 7, stroke: 0.5pt),
-    [], [ins./B], [IPC], [cyc./B], [ins./B], [IPC], [cyc./B],
-    ..("m6", "i9").map(m => (
-      table.hline(stroke: 0.5pt),
-      table.cell(colspan: 7)[_#if m == "m6" [Apple M6] else [Intel Core i9-13900K]_],
-      ..rows.at(m).map(imp => (
-        [#name(m, imp)],
-        ..fams.map(fam => if has(m, fam, imp) {
-          let e = entry(m, fam, imp)
-          ([#r2(ipb(m, fam, big, e))], [#r2(ipc(m, fam, big, e))], [#r2(cpb(m, fam, big, e))])
-        } else { ([–], [–], [–]) }).flatten(),
-      )).flatten(),
-    )).flatten(),
-    table.hline(),
-  ),
-  caption: [Instructions, IPC and cycles per byte on 1 MiB],
-) <tab:ins>
+  image("/figures/instructions.svg", width: 100%),
+  caption: [Speed against instructions per byte on a 1 MiB message],
+) <fig:ins>
+
+On the M6, KISA's C and shimeji's portable and hybrid variants run the steps on the integer units at #r1(rate("m6", integer).at(0)) to #r1(rate("m6", integer).at(1)) instructions per cycle, so their speed follows their instruction count. The hybrid variant retires #pct(fewer("m6", "lsh256", "shimeji", "kisa-ref")) fewer instructions per byte of LSH-256 than KISA's C and #pct(fewer("m6", "lsh512", "shimeji", "kisa-ref")) fewer of LSH-512, and takes #if pct(less("lsh256")) == pct(less("lsh512")) [#pct(less("lsh256")) fewer cycles on both] else [#pct(less("lsh256")) and #pct(less("lsh512")) fewer cycles]. The NEON code of KISA and go-krypto retires fewer instructions than KISA's C, but at less than half its rate, so it needs more cycles.#for fam in fams { for i in ("kisa-neon", "go-krypto-neon") { assert(cpb("m6", fam, big, i) > cpb("m6", fam, big, "kisa-ref")) } } mcrypto's code retires the fewest instructions per byte of any one-message code, #r1(ipb("m6", "lsh256", big, "mcrypto")) for LSH-256 and #r1(ipb("m6", "lsh512", big, "mcrypto")) for LSH-512, but at #r1(ipc("m6", "lsh256", big, "mcrypto")) and #r1(ipc("m6", "lsh512", big, "mcrypto")) per cycle, and runs at #r2(speedup("m6", "lsh256", big, "mcrypto", "kisa-ref")) and #r2(speedup("m6", "lsh512", big, "mcrypto", "kisa-ref")) times the speed of KISA's C.#for fam in fams { let c = n.cells.m6.at(fam).at(str(big)); assert(c.keys().filter(i => not is-batched(i) and i != "mcrypto").all(i => c.at(i).ins > c.mcrypto.ins)); assert(cpb("m6", fam, big, "mcrypto") > cpb("m6", fam, big, "kisa-ref")) } Of the other two Rust crates, allcrypt is the faster, and shimeji's portable variant alone is #r2(speedup("m6", "lsh256", big, "shimeji-portable", "allcrypt")) and #r2(speedup("m6", "lsh512", big, "shimeji-portable", "allcrypt")) times as fast as allcrypt on long messages of LSH-256 and LSH-512.#for fam in fams { assert(ns("m6", fam, big, "allcrypt") < ns("m6", fam, big, "lsh256-rs")) }
+
+
 #for m in ("m6", "i9") { for fam in fams {
   let c = n.cells.at(m).at(fam).at(str(big))
   let kisa = calc.min(..c.keys().filter(i => i.starts-with("kisa")).map(i => c.at(i).ns))
-  let shown = rows.at(m).map(i => entry(m, fam, i))
+  let shown = n.instructions.at(m).at(fam).keys()
   for (i, v) in c.pairs() { if not is-batched(i) and i != "shimeji-avx2" and i not in shown { assert(v.ns > kisa) } }
 } }
 
