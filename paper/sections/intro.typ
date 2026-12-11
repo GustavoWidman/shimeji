@@ -13,4 +13,4 @@ We present shimeji, an implementation of LSH-256 and LSH-512 written entirely in
 - batched LSH-256 and LSH-512 for AVX2, with one message in each 32- or 64-bit lane, which to our knowledge no earlier LSH code does on x86;
 - a two-message LSH-512 batch for NEON that is faster than sequential C, in which one XAR, the rotate-and-XOR instruction of the ARMv8.2 SHA-3 extension, does both a rotation and the XOR with the step constant;
 - #box[K-SPHINCS#super(typographic: false)[+]] on the SPHINCS#super(typographic: false)[+] reference code, with LSH from KISA's C or SIMD code or from shimeji, where shimeji's batches sign #r2(calc.min(..ks-sign("m6"))) to #r2(calc.max(..ks-sign("m6"))) times as fast as KISA's C on the M6 and #r2(calc.min(..ks-sign("i9"))) to #r2(calc.max(..ks-sign("i9"))) times as fast as its SIMD code on the i9;
-- a comparison of LSH implementations in C, C++, Go, Mojo and Rust in cycles and instructions per byte, which separates the language from the technique.
+- a comparison of LSH implementations in C, C++, Go, Mojo and Rust in cycles and instructions per byte, measuring the language and the technique separately.
