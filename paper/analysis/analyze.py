@@ -49,8 +49,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.patches import Patch  # noqa: E402
+from matplotlib.patches import Patch, Rectangle  # noqa: E402
 from matplotlib.ticker import FixedLocator, NullLocator  # noqa: E402
+from matplotlib.transforms import blended_transform_factory  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results"
@@ -957,35 +958,70 @@ def speed_figure(numbers):
     plt.close(fig)
 
 
+# Series of the batch figure: family, entry per machine, label and style.
+BATCH_SERIES = [
+    ("lsh256", {"m6": "shimeji-batch", "i9": "shimeji-batch"}, "shimeji, LSH-256",
+     dict(color="black", marker="o", markerfacecolor="black", linewidth=1.0)),
+    ("lsh512", {"m6": "shimeji-batch-xar", "i9": "shimeji-batch"}, "shimeji, LSH-512",
+     dict(color="black", marker="s", markerfacecolor="black", markersize=2.7, linewidth=1.0)),
+    ("lsh256", {"m6": "mcrypto-batch", "i9": "mcrypto-batch"}, "mcrypto, LSH-256",
+     dict(color="#8a8a8a", marker="o", markerfacecolor="white", linewidth=0.8)),
+]
+# Where the batch figure names each series in the M6 panel: the length
+# index the label sits over and its offset above the line in points.
+BATCH_LABELS = {"shimeji, LSH-256": (2.5, 5), "shimeji, LSH-512": (4.5, 6), "mcrypto, LSH-256": (4.5, 3)}
+
+
 def batch_figure(numbers):
     """Figure: the speedup per message of shimeji's batches and of
-    mcrypto's two-message LSH-256 over KISA's fastest code, by length."""
-    fig, axes = plt.subplots(1, 2, figsize=(3.5, 1.75), sharey=True)
+    mcrypto's two-message LSH-256 over KISA's fastest code, by length.
+    The lengths up to 16 KiB step by a factor of four and sit evenly
+    spaced; 1 MiB sits past a break in the axis."""
+    xs = list(range(len(LENGTHS) - 1)) + [len(LENGTHS) - 0.3]
+    cut = (xs[-2] + xs[-1]) / 2
+    fig, axes = plt.subplots(1, 2, figsize=(3.5, 1.7), sharey=True)
     for ax, m in zip(axes, MACHINES):
-        series = [
-            ("lsh256", "shimeji-batch", "shimeji, LSH-256", dict(color="black", linestyle="-", marker="o", markerfacecolor="black", linewidth=1.2)),
-            ("lsh512", "shimeji-batch-xar" if m == "m6" else "shimeji-batch", "shimeji, LSH-512", dict(color="black", linestyle=(0, (4, 1.5)), marker="s", markerfacecolor="white", linewidth=0.9)),
-            ("lsh256", "mcrypto-batch", "mcrypto, LSH-256", dict(color="#8a8a8a", linestyle=(0, (5, 1, 1, 1)), marker="p", markerfacecolor="white", linewidth=0.9)),
-        ]
-        for fam, imp, label, style in series:
-            y = [numbers["batch"][m][fam][str(n)][imp]["vs_kisa_best"]["ratio"] for n in LENGTHS]
-            ax.plot(LENGTHS, y, label=label, markeredgewidth=0.6, **style)
-        ax.axhline(1, color="#9e9e9e", linewidth=0.6)
-        ax.set_xscale("log", base=2)
-        ax.xaxis.set_major_locator(FixedLocator(LENGTHS))
+        ax.axhline(1, color="#9e9e9e", linewidth=0.6, zorder=1)
+        for fam, imp, label, style in BATCH_SERIES:
+            cells = [numbers["batch"][m][fam][str(n)][imp[m]]["vs_kisa_best"] for n in LENGTHS]
+            y = [c["ratio"] for c in cells]
+            color = style["color"]
+            ax.errorbar(xs, y, yerr=[[c["ratio"] - c["lo"] for c in cells], [c["hi"] - c["ratio"] for c in cells]],
+                        fmt="none", ecolor=color, elinewidth=0.5, capsize=1.2, capthick=0.5, zorder=2)
+            ax.plot(xs[:-1], y[:-1], color=color, linewidth=style["linewidth"], zorder=2)
+            ax.plot(xs[-2:], y[-2:], color=color, linewidth=0.6, linestyle=(0, (1, 1.5)), zorder=2)
+            ax.plot(xs, y, linestyle="none", marker=style["marker"], color=color,
+                    markerfacecolor=style["markerfacecolor"], markersize=style.get("markersize", 3),
+                    markeredgewidth=0.6, zorder=3)
+            if m == "m6":
+                at, dy = BATCH_LABELS[label]
+                lo, hi = int(at), min(int(at) + 1, len(xs) - 1)
+                base = y[lo] + (y[hi] - y[lo]) * (at - lo)
+                ax.annotate(label, (at, base), xytext=(0, dy), textcoords="offset points",
+                            fontsize=5.5, ha="center", va="bottom", color="black")
+        if m == "m6":
+            ax.annotate("KISA's fastest code", (xs[-1], 1), xytext=(0, -2), textcoords="offset points",
+                        fontsize=5.5, ha="right", va="top", color="#6e6e6e")
+        ax.set_xlim(-0.5, xs[-1] + 0.5)
+        ax.xaxis.set_major_locator(FixedLocator(xs))
         ax.xaxis.set_minor_locator(NullLocator())
         ax.set_xticklabels(["16", "64", "256", "1K", "4K", "16K", "1M"])
-        ax.set_ylim(0.6, 2.5)
-        ax.yaxis.set_major_locator(FixedLocator([0.75, 1, 1.5, 2, 2.5]))
+        ax.set_ylim(0.6, 2.6)
+        ax.yaxis.set_major_locator(FixedLocator([1, 1.5, 2, 2.5]))
         ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
-        ax.grid(True, axis="y", color="#e0e0e0", linewidth=0.4)
+        ax.grid(True, axis="y", color="#e8e8e8", linewidth=0.4)
         ax.set_title(MACHINE_NAMES[m], pad=2)
-        ax.set_xlabel("Message length (bytes)")
         frame(ax)
+        # Break marks on the length axis between 16 KiB and 1 MiB.
+        trans = blended_transform_factory(ax.transData, ax.transAxes)
+        ax.add_patch(Rectangle((cut - 0.12, -0.02), 0.24, 0.04, transform=trans,
+                               color="white", clip_on=False, zorder=5))
+        for dx in (-0.08, 0.08):
+            ax.plot([cut + dx - 0.06, cut + dx + 0.06], [-0.025, 0.025], transform=trans,
+                    color="black", linewidth=0.5, clip_on=False, zorder=6)
     axes[0].set_ylabel("Speedup per message")
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=3, handlelength=2.6, columnspacing=1.2, handletextpad=0.4, borderaxespad=0.1)
-    fig.tight_layout(pad=0.2, w_pad=0.6, rect=(0, 0, 1, 0.9))
+    fig.tight_layout(pad=0.2, w_pad=0.6, rect=(0, 0.07, 1, 1))
+    fig.text(0.5, 0.01, "Message length (bytes)", ha="center", va="bottom")
     fig.savefig(FIGURES / "batches.svg", metadata={"Date": None})
     plt.close(fig)
 
