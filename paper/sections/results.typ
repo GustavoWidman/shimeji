@@ -77,46 +77,24 @@ On the i9, the SSSE3 code of shimeji, KISA, Kim et al. and go-krypto retires #r1
 
 == Cycles per Byte <cycles>
 
-@tab:ratio gives shimeji's speedup over the fastest other implementation at each length, the time of that implementation over shimeji's, with a letter that names it.
-
-#let letters = (:)
-#let marks = ("a", "b", "c", "d", "e", "f", "g")
-#let names = ()
-#for m in ("m6", "i9") { for fam in fams { for l in lengths { names.push(best(m, fam, l).name) } } }
-#let names = names.dedup()
-#let mark(name) = marks.at(names.position(x => x == name))
-#let ratio-cell(m, fam, l) = {
-  let b = best(m, fam, l)
-  if b.close {
-    [#r2(b.ratio)#super[#mark(b.name)] #text(size: 6pt)[\[#fix(b.lo, 3), #fix(b.hi, 3)\]]]
-  } else [#r2(b.ratio)#super[#mark(b.name)]]
-}
+@fig:speed shows the speed of every other implementation relative to shimeji's, in cycles on the M6 and in time on the i9: each bar is the geometric mean over the lengths, and the line across it spans the slowest and the fastest length.
 
 #figure(
-  table(
-    columns: (auto, auto, auto, 1fr, 1fr),
-    align: (left, center, center, center, center),
-    stroke: none,
-    table.hline(),
-    table.header(
-      [], table.cell(colspan: 2, align: center)[Apple M6], table.cell(colspan: 2, align: center)[i9-13900K],
-    ),
-    table.hline(start: 1, end: 3, stroke: 0.5pt), table.hline(start: 3, end: 5, stroke: 0.5pt),
-    [Length], [LSH-256], [LSH-512], [LSH-256], [LSH-512],
-    table.hline(stroke: 0.5pt),
-    ..lengths.map(l => ([#size(l)], ..("m6", "i9").map(m => fams.map(fam => ratio-cell(m, fam, l))).flatten())).flatten(),
-    table.hline(stroke: 0.5pt),
-    [Geo. mean], ..("m6", "i9").map(m => fams.map(fam => [#r2(geo(m, fam))])).flatten(),
-    table.hline(),
-    table.cell(colspan: 5, align: left)[#text(size: 7pt)[#names.map(x => [#super[#mark(x)]#label.at(x)]).join(", ")]],
-  ),
-  caption: [Speedup of shimeji over the fastest other implementation],
-) <tab:ratio>
+  image("/figures/relative-speed.svg", width: 100%),
+  caption: [Speed of every other implementation relative to shimeji],
+) <fig:speed>
+
+#let rel = n.relative
+#let crates = ("m6", "i9").map(m => fams.map(f => ("allcrypt", "lsh256-rs").map(i => rel.at(m).at(f).at(i).geomean))).flatten()
+#assert(rel.pairs().all(((m, fs)) => fs.pairs().all(((f, xs)) => xs.pairs().all(((i, r)) => r.geomean < 1 and (r.hi < 1 or (m, f, i) == ("i9", "lsh512", "kisa-avx2"))))))
+As a geometric mean over the lengths, every other implementation is slower than shimeji on both machines, and only KISA's AVX2 code of LSH-512 on the i9 is faster at any length. The other two Rust crates run at #r2(calc.min(..crates)) to #r2(calc.max(..crates)) of shimeji's speed.
 
 On the M6, KISA's portable C is the fastest other implementation at every length,#for fam in fams { for l in lengths { assert(best("m6", fam, l).name == "kisa-ref") } } and as a geometric mean over the lengths shimeji is #if r2(geo("m6", "lsh256")) == r2(geo("m6", "lsh512")) [#r2(geo("m6", "lsh256")) times as fast as it for both families.] else [#r2(geo("m6", "lsh256")) and #r2(geo("m6", "lsh512")) times as fast as it for LSH-256 and LSH-512.] Bang et al. measured their single-message NEON cores at 0.75 to 0.90 times the speed of KISA's C compiled by clang on an M1 @bang2026batched. On long messages on the M6, KISA's NEON code runs at #r2(speedup("m6", "lsh256", big, "kisa-neon", "kisa-ref")) and #r2(speedup("m6", "lsh512", big, "kisa-neon", "kisa-ref")) times the speed of KISA's C for LSH-256 and LSH-512, and go-krypto's at #pair(speedup("m6", "lsh256", big, "go-krypto-neon", "kisa-ref"), speedup("m6", "lsh512", big, "go-krypto-neon", "kisa-ref")).
 
 #let kisa-up = lengths.filter(l => best("i9", "lsh256", l).name == "kisa-ssse3").last()
-On the i9, the fastest other implementation of LSH-256 is KISA's SSSE3 code on messages up to #size(kisa-up) and Kim et al.’s on longer ones,#for l in lengths { assert(best("i9", "lsh256", l).name == if l <= kisa-up { "kisa-ssse3" } else { "lsh-simd-ssse3" }) } and shimeji is #r2(geo("i9", "lsh256")) times as fast as a geometric mean. For LSH-512 the four AVX2 kernels lie within #pct(hi("i9", "lsh512", avx2-512, cpb) / lo("i9", "lsh512", avx2-512, cpb) - 1) of each other on long messages,#assert(hi("i9", "lsh512", avx2-512, cpb) / lo("i9", "lsh512", avx2-512, cpb) < 1.05) and shimeji's geometric-mean speedup is #r2(geo("i9", "lsh512")). #assert(slower("i9", "lsh512").len() > 0 and slower("i9", "lsh512").all(l => best("i9", "lsh512", l).name == "kisa-avx2"))KISA's AVX2 code is faster at #slower("i9", "lsh512").map(size).join(" and "), where shimeji runs at #r2(worst("i9", "lsh512")) of its speed. Lee et al. moved the state into AVX-512 registers and report 1.16 and 1.61 times the speed of KISA's AVX2 code for LSH-256 and LSH-512 on 4 KiB messages on an Intel Tiger Lake core @lee2026avx512. The i9 has no AVX-512, and at 4 KiB shimeji's AVX2 code runs at #r2(speedup("i9", "lsh256", 4096, "shimeji", "kisa-avx2")) and #r2(speedup("i9", "lsh512", 4096, "shimeji", "kisa-avx2")) times the speed of the same KISA code.
+On the i9, the fastest other implementation of LSH-256 is KISA's SSSE3 code on messages up to #size(kisa-up) and Kim et al.’s on longer ones,#for l in lengths { assert(best("i9", "lsh256", l).name == if l <= kisa-up { "kisa-ssse3" } else { "lsh-simd-ssse3" }) } and shimeji is #r2(geo("i9", "lsh256")) times as fast as a geometric mean. Its speedup at each length lies between #r2(calc.min(..lengths.map(l => best("i9", "lsh256", l).ratio))) and #r2(calc.max(..lengths.map(l => best("i9", "lsh256", l).ratio))), and no 95% interval reaches below #fix(calc.min(..lengths.map(l => best("i9", "lsh256", l).lo)), 3). For LSH-512 the four AVX2 kernels lie within #pct(hi("i9", "lsh512", avx2-512, cpb) / lo("i9", "lsh512", avx2-512, cpb) - 1) of each other on long messages,#assert(hi("i9", "lsh512", avx2-512, cpb) / lo("i9", "lsh512", avx2-512, cpb) < 1.05) and shimeji's geometric-mean speedup is #r2(geo("i9", "lsh512")). #let dip = slower("i9", "lsh512")
+#let rest = lengths.filter(l => l not in dip).map(l => best("i9", "lsh512", l))
+#assert(dip.len() == 1 and best("i9", "lsh512", dip.first()).name == "kisa-avx2")KISA's AVX2 code is faster at #size(dip.first()), where shimeji runs at #r2(worst("i9", "lsh512")) of its speed, with a 95% interval of #fix(best("i9", "lsh512", dip.first()).lo, 3) to #fix(best("i9", "lsh512", dip.first()).hi, 3). At the other lengths shimeji's speedup lies between #r2(calc.min(..rest.map(b => b.ratio))) and #r2(calc.max(..rest.map(b => b.ratio))), and no 95% interval reaches below #fix(calc.min(..rest.map(b => b.lo)), 3). Lee et al. moved the state into AVX-512 registers and report 1.16 and 1.61 times the speed of KISA's AVX2 code for LSH-256 and LSH-512 on 4 KiB messages on an Intel Tiger Lake core @lee2026avx512. The i9 has no AVX-512, and at 4 KiB shimeji's AVX2 code runs at #r2(speedup("i9", "lsh256", 4096, "shimeji", "kisa-avx2")) and #r2(speedup("i9", "lsh512", 4096, "shimeji", "kisa-avx2")) times the speed of the same KISA code.
 
 #let lang = n.language
 These speedups mix two comparisons, one between languages and one between techniques. With the same technique, shimeji's portable variant runs at #r2(lang.m6.lsh256.rust_vs_c) and #r2(lang.m6.lsh512.rust_vs_c) times the speed of KISA's portable C on the M6 and at #r2(lang.i9.lsh256.rust_vs_c) and #r2(lang.i9.lsh512.rust_vs_c) times on the i9, as geometric means over the lengths. With the same language, shimeji's default code runs #r2(lang.m6.lsh256.technique) and #r2(lang.m6.lsh512.technique) times as fast as its portable variant on the M6 and #r2(lang.i9.lsh256.technique) and #r2(lang.i9.lsh512.technique) times on the i9. Most of each speedup thus comes from the technique, the hybrid split on the M6 and the vector kernels on the i9, and not from Rust.#assert(("m6", "i9").all(m => fams.all(f => lang.at(m).at(f).technique > lang.at(m).at(f).rust_vs_c)))

@@ -379,9 +379,10 @@ def main():
     numbers["rerun"] = rerun()
     numbers["language"] = language(numbers)
     numbers["unsafe"] = unsafe_lines()
+    numbers["relative"] = relative(numbers)
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "numbers.json").write_text(json.dumps(numbers, indent=1, sort_keys=True) + "\n")
-    figure(numbers)
+    figures(numbers)
 
 
 def derived(numbers):
@@ -711,54 +712,7 @@ LABELS = {
     "mcrypto": "mcrypto",
 }
 
-# Grayscale styles: shimeji in black, the others in grays, with a marker per
-# project (square KISA, triangle Kim et al., diamond go-krypto, pentagon
-# mcrypto). Each implementation keeps its style in every panel; mcrypto's
-# dash pattern is its own, so it stands apart in any panel it enters.
-DARK = dict(color="#555555", linestyle=(0, (4, 1.5)))
-MID = dict(color="#7a7a7a", linestyle=(0, (1, 1)))
-LIGHT = dict(color="#9e9e9e", linestyle=(0, (5, 1, 1, 1)))
-STYLE = {
-    "shimeji": dict(color="black", linestyle="-", marker="o", markerfacecolor="black", linewidth=1.3),
-    "shimeji-portable": dict(color="black", linestyle="--", marker="o", markerfacecolor="white", linewidth=0.9),
-    "kisa-ref": dict(**DARK, marker="s"),
-    "kisa-avx2": dict(**DARK, marker="s"),
-    "kisa-ssse3": dict(**MID, marker="s"),
-    "kisa-neon": dict(**LIGHT, marker="s"),
-    "go-krypto-neon": dict(**MID, marker="D"),
-    "lsh-simd-ssse3": dict(**DARK, marker="^"),
-    "lsh-simd-avx2": dict(**LIGHT, marker="^"),
-    "mcrypto": dict(color="#666666", linestyle=(0, (5, 1, 1, 1, 1, 1)), marker="p"),
-}
-MARKERS = {
-    "kisa": "s",
-    "lsh-simd": "^",
-    "go-krypto": "D",
-    "cryptopp": "v",
-    "digestpp": "x",
-    "lsh256": "+",
-    "allcrypt": "*",
-    "mcrypto": "p",
-}
-
-
-def project(name):
-    for p in MARKERS:
-        if name.startswith(p):
-            return p
-    return name
-
-
-def plotted(numbers, m, fam):
-    """shimeji, its portable code, and the three fastest other
-    implementations by geometric-mean time over the lengths."""
-    cells = numbers["cells"][m][fam]
-    names = [i for i in cells["16"] if is_other(i)]
-    rank = sorted(names, key=lambda i: sum(math.log(cells[str(n)][i]["ns"]) for n in LENGTHS))
-    return ["shimeji", "shimeji-portable"] + rank[:3]
-
-
-def figure(numbers):
+def plot_style():
     fonts = Path(os.environ["TYPST_FONT_PATHS"]) / "opentype"
     for f in fonts.glob("texgyretermes-*.otf"):
         font_manager.fontManager.addfont(str(f))
@@ -766,10 +720,9 @@ def figure(numbers):
         "font.family": "TeX Gyre Termes",
         "font.size": 7,
         "axes.linewidth": 0.5,
+        "axes.titlesize": 7,
         "xtick.major.width": 0.5,
         "ytick.major.width": 0.5,
-        "xtick.minor.width": 0.4,
-        "ytick.minor.width": 0.4,
         "lines.markersize": 3,
         "svg.fonttype": "none",
         "svg.hashsalt": "shimeji",
@@ -777,57 +730,128 @@ def figure(numbers):
         "legend.frameon": False,
     })
     FIGURES.mkdir(parents=True, exist_ok=True)
-    width = 3.5
-    fig, axes = plt.subplots(2, 2, figsize=(width, 4.1), sharex=True)
-    panels = [("m6", "lsh256"), ("m6", "lsh512"), ("i9", "lsh256"), ("i9", "lsh512")]
-    clock = numbers["machines"]["i9"]["clock_ghz"]
-    used = {}
-    for ax, (m, fam), letter in zip(axes.flat, panels, "abcd"):
-        cells = numbers["cells"][m][fam]
-        names = plotted(numbers, m, fam)
-        used[f"{m}-{fam}"] = names
-        for name in names:
-            # On the i9 every core ran at its fixed base clock, so cycles are
-            # time times that clock, also for go-krypto, whose thread is off
-            # the CPU for part of its loop. The M6 has no fixed clock and
-            # counts cycles per thread.
-            y = [
-                cells[str(n)][name]["ns"] * clock if m == "i9" else cells[str(n)][name]["cyc"]
-                for n in LENGTHS
-            ]
-            style = STYLE.get(name, dict(**LIGHT, marker=MARKERS.get(project(name), "o")))
-            style = {"markerfacecolor": "white", "linewidth": 0.8, **style}
-            ax.plot(LENGTHS, y, label=LABELS[name], markeredgewidth=0.6, **style)
+
+
+def frame(ax):
+    ax.tick_params(length=2, pad=1.5)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+
+
+MACHINE_NAMES = {"m6": "Apple M6", "i9": "i9-13900K"}
+FAMILY_NAMES = {"lsh256": "LSH-256", "lsh512": "LSH-512"}
+
+
+def relative(numbers):
+    """The speed of every other one-message implementation relative to
+    shimeji's in the machine's metric, the time or cycles of shimeji over
+    its own, as the geometric mean, the lowest and the highest over the
+    lengths."""
+    out = {}
+    for m in MACHINES:
+        key = "cyc" if MACHINES[m]["metric"] == "cycles_per_byte" else "ns"
+        out[m] = {}
+        for fam in DIGESTS:
+            cells = numbers["cells"][m][fam]
+            out[m][fam] = {}
+            for name in cells["16"]:
+                if is_other(name):
+                    r = [cells[str(n)]["shimeji"][key] / cells[str(n)][name][key] for n in LENGTHS]
+                    out[m][fam][name] = {"geomean": geomean(r), "lo": min(r), "hi": max(r)}
+    return out
+
+
+def relative_speed(numbers, m):
+    """The rows of the speed figure for a machine, (label, {family:
+    (geometric mean, lowest, highest)}), fastest first by the mean over the
+    families. go-krypto has SSSE3 code only for LSH-256 and AVX2 code only
+    for LSH-512, so its two i9 entries share a row."""
+    found = {}
+    for fam, imps in numbers["relative"][m].items():
+        for name, r in imps.items():
+            label = "go-krypto" if m == "i9" and name.startswith("go-krypto") else LABELS[name]
+            found.setdefault(label, {})[fam] = (r["geomean"], r["lo"], r["hi"])
+    order = sorted(found, key=lambda k: -geomean(v[0] for v in found[k].values()))
+    return [(k, found[k]) for k in order]
+
+
+def speed_figure(numbers):
+    """Figure: the speed of every other implementation relative to
+    shimeji's, one panel per machine and family."""
+    rows = {m: relative_speed(numbers, m) for m in MACHINES}
+    fig, axes = plt.subplots(
+        2, 2, figsize=(3.5, 3.3), sharex=True,
+        gridspec_kw={"height_ratios": [len(rows[m]) + 1.2 for m in MACHINES]},
+    )
+    for r, m in enumerate(MACHINES):
+        labels = [k for k, _ in rows[m]]
+        for c, fam in enumerate(DIGESTS):
+            ax = axes[r][c]
+            for y, (_, fams) in enumerate(rows[m]):
+                if fam not in fams:
+                    ax.text(1.05, y, "–", va="center", ha="left", fontsize=5.5)
+                    continue
+                g, lo, hi = fams[fam]
+                ax.barh(y, g, height=0.62, color="#c8c8c8", linewidth=0)
+                ax.plot([lo, hi], [y, y], color="#3a3a3a", linewidth=0.6, solid_capstyle="butt")
+                ax.text(1.05, y, f"{g:.2f}", va="center", ha="left", fontsize=5.5)
+            ax.axvline(1, color="black", linewidth=0.8)
+            ax.set_ylim(len(labels) - 0.5, -0.7)
+            ax.set_yticks(range(len(labels)))
+            ax.set_yticklabels(labels if c == 0 else [])
+            ax.set_xlim(0, 1.27)
+            ax.xaxis.set_major_locator(FixedLocator([0, 0.25, 0.5, 0.75, 1]))
+            ax.xaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
+            ax.grid(True, axis="x", color="#e0e0e0", linewidth=0.4)
+            ax.set_title(f"{MACHINE_NAMES[m]}, {FAMILY_NAMES[fam]}", pad=2)
+            frame(ax)
+            ax.tick_params(axis="y", length=0)
+            ax.spines["left"].set_visible(False)
+    for ax in axes[1]:
+        ax.set_xlabel("Speed relative to shimeji")
+    fig.tight_layout(pad=0.2, h_pad=0.5, w_pad=0.4)
+    fig.savefig(FIGURES / "relative-speed.svg", metadata={"Date": None})
+    plt.close(fig)
+
+
+def batch_figure(numbers):
+    """Figure: the speedup per message of shimeji's batches and of
+    mcrypto's two-message LSH-256 over KISA's fastest code, by length."""
+    fig, axes = plt.subplots(1, 2, figsize=(3.5, 1.75), sharey=True)
+    for ax, m in zip(axes, MACHINES):
+        series = [
+            ("lsh256", "shimeji-batch", "shimeji, LSH-256", dict(color="black", linestyle="-", marker="o", markerfacecolor="black", linewidth=1.2)),
+            ("lsh512", "shimeji-batch-xar" if m == "m6" else "shimeji-batch", "shimeji, LSH-512", dict(color="black", linestyle=(0, (4, 1.5)), marker="s", markerfacecolor="white", linewidth=0.9)),
+            ("lsh256", "mcrypto-batch", "mcrypto, LSH-256", dict(color="#8a8a8a", linestyle=(0, (5, 1, 1, 1)), marker="p", markerfacecolor="white", linewidth=0.9)),
+        ]
+        for fam, imp, label, style in series:
+            y = [numbers["batch"][m][fam][str(n)][imp]["vs_kisa_best"]["ratio"] for n in LENGTHS]
+            ax.plot(LENGTHS, y, label=label, markeredgewidth=0.6, **style)
+        ax.axhline(1, color="#9e9e9e", linewidth=0.6)
         ax.set_xscale("log", base=2)
-        ax.set_yscale("log")
         ax.xaxis.set_major_locator(FixedLocator(LENGTHS))
         ax.xaxis.set_minor_locator(NullLocator())
         ax.set_xticklabels(["16", "64", "256", "1K", "4K", "16K", "1M"])
-        ticks = [1, 2, 3, 5, 10, 20, 50, 100, 200]
-        lo = min(min(line.get_ydata()) for line in ax.get_lines())
-        hi = max(max(line.get_ydata()) for line in ax.get_lines())
-        # Room above the curves for the legend in the upper right.
-        top = hi * 3.2
-        ax.set_ylim(lo / 1.15, top)
-        ax.yaxis.set_major_locator(FixedLocator([t for t in ticks if lo / 1.15 <= t <= top]))
-        ax.yaxis.set_minor_locator(NullLocator())
+        ax.set_ylim(0.6, 2.5)
+        ax.yaxis.set_major_locator(FixedLocator([0.75, 1, 1.5, 2, 2.5]))
         ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
-        ax.tick_params(length=2, pad=1.5)
-        ax.grid(True, which="major", color="#d0d0d0", linewidth=0.4)
-        ax.set_axisbelow(True)
-        for side in ("top", "right"):
-            ax.spines[side].set_visible(False)
-        ax.text(0.0, 1.03, f"({letter})", transform=ax.transAxes, ha="left", va="bottom")
-        ax.legend(loc="upper right", handlelength=2.6, borderaxespad=0.1, labelspacing=0.2, handletextpad=0.4)
-    for ax in axes[1]:
+        ax.grid(True, axis="y", color="#e0e0e0", linewidth=0.4)
+        ax.set_title(MACHINE_NAMES[m], pad=2)
         ax.set_xlabel("Message length (bytes)")
-    for ax in axes[:, 0]:
-        ax.set_ylabel("Cycles per byte")
-    fig.tight_layout(pad=0.2, h_pad=0.6, w_pad=0.6)
-    fig.savefig(FIGURES / "cycles-per-byte.svg", metadata={"Date": None})
+        frame(ax)
+    axes[0].set_ylabel("Speedup per message")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=3, handlelength=2.6, columnspacing=1.2, handletextpad=0.4, borderaxespad=0.1)
+    fig.tight_layout(pad=0.2, w_pad=0.6, rect=(0, 0, 1, 0.9))
+    fig.savefig(FIGURES / "batches.svg", metadata={"Date": None})
     plt.close(fig)
-    numbers["plotted"] = used
-    (DATA / "numbers.json").write_text(json.dumps(numbers, indent=1, sort_keys=True) + "\n")
+
+
+def figures(numbers):
+    plot_style()
+    speed_figure(numbers)
+    batch_figure(numbers)
 
 
 if __name__ == "__main__":
