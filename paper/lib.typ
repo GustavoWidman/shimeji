@@ -118,9 +118,6 @@
   "mcrypto": "mcrypto",
   "mcrypto-batch": "mcrypto, two messages",
 )
-// "factors of 1.25 and 1.26", or "a factor of 1.24 for both" when the two
-// print the same.
-#let factors(a, b) = if r2(a) == r2(b) [a factor of #r2(a) for both] else [factors of #r2(a) and #r2(b)]
 // "0.56 and 0.57", or "1.24 for both" when the two print the same.
 #let pair(a, b) = if r2(a) == r2(b) [#r2(a) for both] else [#r2(a) and #r2(b)]
 // The smallest peak stack of any KISA variant measured on machine `m`.
