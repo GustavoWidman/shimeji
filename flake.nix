@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    crane.url = "github:ipetkov/crane";
     flake-parts.url = "github:hercules-ci/flake-parts";
     devshell.url = "github:numtide/devshell";
     # Rust nightly 2026-11-12 (rustc 1.102.0-nightly 3ef0c22cd), the rev the
@@ -15,7 +16,12 @@
   };
 
   outputs =
-    inputs@{ flake-parts, devshell, ... }:
+    inputs@{
+      flake-parts,
+      crane,
+      devshell,
+      ...
+    }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [
         "aarch64-darwin"
@@ -33,6 +39,26 @@
           ...
         }:
         let
+          toolchain = inputs'.fenix.packages.complete.withComponents [
+            "cargo"
+            "clippy"
+            "rustc"
+            "rustfmt"
+            "rust-src"
+          ];
+          # The oldest compiler Cargo.toml supports. Raising rust-version there
+          # needs the new channel's hash here.
+          msrv =
+            (inputs'.fenix.packages.toolchainOf {
+              channel = "${(lib.importTOML ./Cargo.toml).package.rust-version}.0";
+              sha256 = "sha256-qqF33vNuAdU5vua96VKVIwuc43j4EFeEXbjQ6+l4mO4=";
+            }).minimalToolchain;
+          shimeji = pkgs.callPackage ./nix/package.nix {
+            craneLib = (crane.mkLib pkgs).overrideToolchain toolchain;
+            # nixpkgs' stable rust, for the tests on a stable compiler.
+            craneLibStable = crane.mkLib pkgs;
+            craneLibMsrv = (crane.mkLib pkgs).overrideToolchain msrv;
+          };
           env = [
             {
               name = "TYPST_FONT_PATHS";
@@ -101,16 +127,21 @@
             inherit system;
             config.allowUnfreePredicate = pkg: lib.getName pkg == "mojo-compiler";
           };
+          packages = {
+            default = shimeji;
+            # The dev shell's compiler, for CI jobs that need no other tool.
+            rust-nightly = toolchain;
+          };
+
+          checks = {
+            inherit shimeji;
+          }
+          // shimeji.passthru.checks;
+
           devshells.default = {
             inherit env;
             packages = [
-              (inputs'.fenix.packages.complete.withComponents [
-                "cargo"
-                "clippy"
-                "rustc"
-                "rustfmt"
-                "rust-src"
-              ])
+              toolchain
               # fuzz/: libFuzzer targets, built with the nightly rustc's
               # sanitizers.
               pkgs.cargo-fuzz
