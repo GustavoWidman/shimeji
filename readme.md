@@ -93,7 +93,7 @@ later. [docs.rs/shimeji](https://docs.rs/shimeji) has its documentation.
   plus lengths around 64 KiB and 1 MiB, at varying buffer offsets, with
   every implementation and code path the CPU runs and all six digests, and
   requires the digest of shimeji's portable code. LSH-512-224 has no
-  published test vector, so this comparison is its check.
+  published test vector, so this comparison and fuzzing check it.
 - **K-SPHINCS+ tests.** `ksphincs/tests/` builds the same SPHINCS+
   frameworks with SHA-2 and requires the official SPHINCS+-SHA2 known-answer
   checksums, then requires every LSH provider (KISA's C, KISA's SIMD code
@@ -137,7 +137,7 @@ detail.
 
 `results/` holds the runs the paper reports, each with a readme that gives
 the machine, its settings and the commands. `paper/analysis/analyze.py`
-turns them into the numbers and the figure the paper prints.
+turns them into the numbers and the figures the paper prints.
 
 ## Building
 
@@ -161,7 +161,7 @@ nix flake check
 cargo run -p harness --release -- bench --out results/run.tsv
 cargo run -p harness --release -- summary results/run.tsv
 
-# the numbers, the figure and the paper
+# the numbers, the figures and the paper
 python3 paper/analysis/analyze.py
 paper/build.sh
 
@@ -184,7 +184,7 @@ ksphincs/   K-SPHINCS+ on the SPHINCS+ reference code, with LSH from KISA or
             from shimeji
 refs/       KISA's LSH code, Kim et al.'s SIMD code, the SPHINCS+ reference
             code and the Crypto++ test vectors, pinned, with checksums
-results/    the benchmark runs the paper reports
+results/    the benchmark and fuzzing runs the paper reports
 paper/      typst sources, bibliography, analysis scripts and figures
 fast_lsh_256_and_lsh_512_in_pure_rust_on_arm_and_x86.pdf
             the compiled paper, named after its title by paper/build.sh
