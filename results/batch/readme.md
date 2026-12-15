@@ -27,8 +27,9 @@ summary` of it. the paper pools the three runs of each machine.
 - `altar-2026-11-30.tsv`: an earlier M6 run, at commit fd3fb0f, with the
   same command. the commits from fd3fb0f to 243780b change only x86-64 code,
   so it measures the same aarch64 code as `altar.tsv`, without mcrypto.
-  13,426 of 13,440 repetitions ran on cores 6 and 7. the paper compares its
-  one-message speedups with those of the three runs.
+  13,426 of 13,440 repetitions ran on cores 6 and 7. `analyze.py` checks its
+  one-message speedups against those of the three runs, and the paper's
+  numbers leave it out.
 - `shimeji-batch` is `digest_batch`: four LSH-256 or two LSH-512 messages
   per call with `shl` and `sri` on the M6, eight or four with AVX2 on the
   i9. `shimeji-batch-xar` is the M6's LSH-512 batch with `xar`. `mcrypto`
