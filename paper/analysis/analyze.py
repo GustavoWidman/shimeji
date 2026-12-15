@@ -13,8 +13,9 @@ and shimeji),
 results/efficiency/<host>-<n>.tsv (each machine's efficiency cores),
 results/asm-barrier/*.tsv, paper/data/footprint-<host>.json (written by
 footprint.py on each machine), results/toolchains/ (stable against nightly
-rustc), the earlier M6 run results/batch/altar-2026-11-30.tsv and the
-crate's sources in src/ (lines inside `unsafe`), and writes
+rustc), results/fuzz/ (libFuzzer's final statistics), the earlier M6 run
+results/batch/altar-2026-11-30.tsv and the crate's sources in src/ (lines
+inside `unsafe`), and writes
 paper/data/numbers.json and paper/figures/*.svg.
 
 Medians and 95% percentile-bootstrap intervals follow `harness summary`:
@@ -375,6 +376,7 @@ def main():
         for f in sorted((ROOT / "refs" / "kat").glob("*.txt"))
     }
     numbers["kat"] = {"files": kat, "total": sum(kat.values())}
+    numbers["fuzz"] = fuzz()
     numbers["footprint"] = {
         m: json.loads((DATA / f"footprint-{spec['host']}.json").read_text())
         for m, spec in MACHINES.items()
@@ -681,6 +683,22 @@ def rerun_i9():
         })
     own = [[t[(digest, l, "shimeji")] for t in medians] for digest in DIGESTS.values() for l in LENGTHS]
     return {"runs": runs, "own_diff": max(max(x) / min(x) - 1 for x in own)}
+
+
+def fuzz():
+    """Executions of each fuzz target on each machine, from libFuzzer's final
+    statistics, and the longest time one target ran, in seconds. A run that
+    ended early on a finding prints no `Done` line and fails here."""
+    out = {"total": 0, "seconds": 0}
+    for m, spec in MACHINES.items():
+        out[m] = {}
+        for target in ("stream", "batch"):
+            text = (RESULTS / "fuzz" / f"{spec['host']}-{target}.txt").read_text()
+            runs, seconds = map(int, re.search(r"^Done (\d+) runs in (\d+) second", text, re.M).groups())
+            out[m][target] = runs
+            out["total"] += runs
+            out["seconds"] = max(out["seconds"], seconds)
+    return out
 
 
 def language(numbers):

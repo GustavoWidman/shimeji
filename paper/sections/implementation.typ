@@ -30,4 +30,6 @@ shimeji splits the work between the two units, after the hybrid Keccak of Becker
 
 == Correctness <correctness>
 
-The known-answer tests check all #n.kat.total LSH test vectors of Crypto++, which cover five of the six digests, hashing each message whole and in calls to `update` cut at random offsets. A differential test hashes every length from 0 to 3000 bytes, plus four lengths around 64 KiB and 1 MiB, with all six digests and every implementation of @tab:impls on both machines, and requires every digest to equal that of shimeji's portable variant. It is the only check for LSH-512-224.
+The known-answer tests check all #n.kat.total LSH test vectors of Crypto++, which cover five of the six digests, hashing each message whole and in calls to `update` cut at random offsets. A differential test hashes every length from 0 to 3000 bytes, plus four lengths around 64 KiB and 1 MiB, with all six digests and every implementation of @tab:impls on both machines, and requires every digest to equal that of shimeji's portable variant.
+#assert(calc.round(n.fuzz.seconds / 60) == 20)
+Two fuzz targets, built with AddressSanitizer, cut random messages into `update` calls and batch messages of random lengths. In #num(n.fuzz.total) executions, 20 minutes per target on each machine, every digest equalled that of the `lsh256` crate and AddressSanitizer reported no invalid memory access.
