@@ -1,0 +1,17 @@
+# host: desktop-nixos
+# cpu: Intel Core i9-13900K, NixOS, x86_64
+# commit: 9b41c3d
+# command: cargo fuzz run stream corpus/stream seeds/stream -- -max_total_time=1200 -max_len=8192 -print_final_stats=1
+INFO: Seed: 1467873810
+INFO: Loaded 1 modules   (11969 inline 8-bit counters): 11969
+INFO:        0 files found in corpus/stream
+INFO:       48 files found in seeds/stream
+INFO: seed corpus: files: 48 min: 1b max: 2058b total: 29846b rss: 34Mb
+#49	INITED cov: 973 ft: 2084 corp: 25/8954b exec/s: 0 rss: 40Mb
+#2220557	DONE   cov: 976 ft: 2787 corp: 66/104Kb lim: 8192 exec/s: 1848 rss: 404Mb
+Done 2220557 runs in 1201 second(s)
+stat::number_of_executed_units: 2220557
+stat::average_exec_per_sec:     1848
+stat::new_units_added:          276
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              404

@@ -1,0 +1,17 @@
+# host: altar
+# cpu: Apple M6, macOS, aarch64
+# commit: 0c714e3
+# command: cargo fuzz run batch corpus/batch seeds/batch -- -max_total_time=1200 -max_len=8192 -print_final_stats=1
+INFO: Seed: 523244598
+INFO: Loaded 1 modules   (10323 inline 8-bit counters): 10323
+INFO:        0 files found in corpus/batch
+INFO:       38 files found in seeds/batch
+INFO: seed corpus: files: 38 min: 19b max: 8211b total: 95631b rss: 39Mb
+#39	INITED cov: 2425 ft: 7646 corp: 25/63Kb exec/s: 0 rss: 46Mb
+#2186940	DONE   cov: 2507 ft: 8160 corp: 91/85Kb lim: 8192 exec/s: 1820 rss: 405Mb
+Done 2186940 runs in 1201 second(s)
+stat::number_of_executed_units: 2186940
+stat::average_exec_per_sec:     1820
+stat::new_units_added:          628
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              405

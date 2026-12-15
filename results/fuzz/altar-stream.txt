@@ -1,0 +1,17 @@
+# host: altar
+# cpu: Apple M6, macOS, aarch64
+# commit: 0c714e3
+# command: cargo fuzz run stream corpus/stream seeds/stream -- -max_total_time=1200 -max_len=8192 -print_final_stats=1
+INFO: Seed: 523244437
+INFO: Loaded 1 modules   (10323 inline 8-bit counters): 10323
+INFO:        0 files found in corpus/stream
+INFO:       48 files found in seeds/stream
+INFO: seed corpus: files: 48 min: 1b max: 2058b total: 29846b rss: 37Mb
+#49	INITED cov: 1208 ft: 3639 corp: 24/7924b exec/s: 0 rss: 40Mb
+#3192900	DONE   cov: 1217 ft: 4643 corp: 65/90Kb lim: 8192 exec/s: 2658 rss: 388Mb
+Done 3192900 runs in 1201 second(s)
+stat::number_of_executed_units: 3192900
+stat::average_exec_per_sec:     2658
+stat::new_units_added:          279
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              388

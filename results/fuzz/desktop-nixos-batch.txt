@@ -1,0 +1,17 @@
+# host: desktop-nixos
+# cpu: Intel Core i9-13900K, NixOS, x86_64
+# commit: 9b41c3d
+# command: cargo fuzz run batch corpus/batch seeds/batch -- -max_total_time=1200 -max_len=8192 -print_final_stats=1
+INFO: Seed: 1410201433
+INFO: Loaded 1 modules   (12166 inline 8-bit counters): 12166
+INFO:        0 files found in corpus/batch
+INFO:       38 files found in seeds/batch
+INFO: seed corpus: files: 38 min: 19b max: 8211b total: 95631b rss: 35Mb
+#39	INITED cov: 3150 ft: 10016 corp: 26/63Kb exec/s: 0 rss: 52Mb
+#650271	DONE   cov: 3204 ft: 13901 corp: 111/198Kb lim: 8192 exec/s: 541 rss: 413Mb
+Done 650271 runs in 1201 second(s)
+stat::number_of_executed_units: 650271
+stat::average_exec_per_sec:     541
+stat::new_units_added:          558
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              413
