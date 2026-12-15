@@ -49,4 +49,4 @@ mcrypto's two-message LSH-256 interleaves the compression functions of two messa
 #let at64(m) = batch(m, "lsh256", 64, mb, "vs_kisa_best").ratio
 #assert(lengths.filter(l => calc.rem(l, block.lsh256) != 0) == (16, 64))
 #assert(("m6", "i9").all(m => lengths.all(l => batch(m, "lsh256", l, mb, "vs_kisa_best").ratio >= at64(m))))
-Where a message ends inside a block, as at 16 and 64 bytes, mcrypto copies that part into its padded block one byte at a time. Its two-message code thus retires #num(copy("m6")) and #num(copy("i9")) more instructions per message at 64 bytes than at 16 on the M6 and the i9, and at 64 bytes runs at #pair(at64("m6"), at64("i9")) times the speed of KISA's fastest code.
+mcrypto copies the partial last block of a message one byte at a time, so its two-message code retires #num(copy("m6")) and #num(copy("i9")) more instructions per message at 64 bytes than at 16 on the M6 and the i9, and at 64 bytes runs at #pair(at64("m6"), at64("i9")) times the speed of KISA's fastest code.

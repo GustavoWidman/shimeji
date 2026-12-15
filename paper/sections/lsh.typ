@@ -1,16 +1,16 @@
 = The LSH family <lsh>
 
-We summarize LSH-256 as specified in @kim2014lsh and note what changes in LSH-512; @tab:params lists the parameters that differ. LSH is a wide-pipe Merkle–Damgård construction @lucks2005failure on 32-bit words (LSH-256) or 64-bit words (LSH-512). Its chaining variable (CV) has sixteen words, twice the size of the longest digest, and the compression function mixes one block of 32 words into it. The message is padded with the byte 0x80 and zero bytes up to the end of a block, with no length field, and the bytes of a block are read as little-endian words. The initialization vector (IV), the initial value of the CV, is a fixed table for each digest length. Running the steps without a message on a CV that holds the largest digest length in bytes in word 0, the output length in bits in word 1 and zeros elsewhere gives the table, which is how Kim et al.’s code derives most of its IVs @kim2019simd.
+We summarize LSH-256 as specified in @kim2014lsh and note what changes in LSH-512; @tab:params lists the parameters that differ. LSH is a wide-pipe Merkle–Damgård construction @lucks2005failure on 32-bit words (LSH-256) or 64-bit words (LSH-512). Its chaining variable (CV) has sixteen words, twice the size of the longest digest, and the compression function mixes one block of 32 words into it. The message is padded with the byte 0x80 and zero bytes up to the end of a block, with no length field, and the bytes of a block are read as little-endian words. The initialization vector (IV), the initial value of the CV, is a fixed table for each digest length.
 
 #figure(
-  table(columns: (auto, auto, auto), inset: (x: 2pt, y: 2pt), align: left, stroke: none,
+  table(columns: (auto, auto, auto), column-gutter: 7pt, inset: (x: 2pt, y: 2pt), align: left, stroke: none,
     table.hline(), table.header([], [LSH-256], [LSH-512]), table.hline(stroke: 0.5pt),
     [Word size $w$], [32 bits], [64 bits],
     [CV], [64 bytes], [128 bytes],
     [Block], [128 bytes], [256 bytes],
     [Steps $N_s$], [26], [28],
-    [$(alpha, beta)$, even steps], [(29, 1)], [(23, 59)],
-    [$(alpha, beta)$, odd steps], [(5, 17)], [(7, 3)],
+    [$(alpha_j, beta_j)$, even $j$], [(29, 1)], [(23, 59)],
+    [$(alpha_j, beta_j)$, odd $j$], [(5, 17)], [(7, 3)],
     [$gamma_0, ..., gamma_7$], [0, 8, 16, 24, 24, 16, 8, 0], [0, 16, 32, 48, 8, 24, 40, 56],
     [Digest bits], [224, 256], [224, 256, 384, 512], table.hline()),
   caption: [Parameters of LSH-256 and LSH-512],
