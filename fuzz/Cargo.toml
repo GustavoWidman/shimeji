@@ -1,0 +1,32 @@
+[package]
+name = "shimeji-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+shimeji = { path = "..", features = ["kernels"] }
+lsh256 = { git = "https://github.com/corp0ratestarts-cmd/LSH-256-Korea-KS-X-3262-RUST", rev = "4dea1ccaec9e22a3e1c10df89ce7b180b38fbc67" }
+
+# Not a member of the repository's workspace: cargo-fuzz builds it with
+# its own flags and target directory.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "stream"
+path = "fuzz_targets/stream.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "batch"
+path = "fuzz_targets/batch.rs"
+test = false
+doc = false
+bench = false
