@@ -1,0 +1,76 @@
+name: release
+
+# Every push to main is checked. One whose Cargo.toml holds a version with no release yet is
+# then published to crates.io, tagged and released at that commit.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  # A failed API request fails the run rather than passing for a missing release, and a
+  # draft counts as a release, as in release-tag.sh.
+  version:
+    name: Find a version to release
+    # Forks and private copies check their pushes and release nothing.
+    if: github.repository == 'GustavoWidman/shimeji'
+    runs-on: ubuntu-24.04
+    outputs:
+      release: ${{ steps.find.outputs.release }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(python3 .github/scripts/version.py current)"
+          releases=$(gh api --paginate 'repos/{owner}/{repo}/releases?per_page=100')
+          if jq -es --arg tag "$tag" 'any(.[][]; .tag_name == $tag)' <<< "$releases" > /dev/null; then
+            echo "$tag is already released; nothing to do"
+            printf 'release=false\n' >> "$GITHUB_OUTPUT"
+          else
+            echo "Releasing $tag"
+            printf 'release=true\n' >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: [check, version]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: release-main
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      # crates.io trusts this workflow and trades its OIDC token for a short-lived one
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Look the version up on crates.io
+        id: crates-io
+        run: .github/scripts/crates-io >> "$GITHUB_OUTPUT"
+      # Trusted Publishing needs a crate that is already on crates.io, so the first version
+      # goes out with the CARGO_REGISTRY_TOKEN secret, and no later one uses it.
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+        if: steps.crates-io.outputs.crate == 'true' && steps.crates-io.outputs.version == 'false'
+      - name: Publish to crates.io
+        if: steps.crates-io.outputs.version == 'false'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-io.outputs.crate == 'true' && steps.auth.outputs.token || secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          : "${CARGO_REGISTRY_TOKEN:?the first publish needs the CARGO_REGISTRY_TOKEN secret}"
+          cargo publish --locked --package shimeji
+      - name: Tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: .github/scripts/release-tag.sh
