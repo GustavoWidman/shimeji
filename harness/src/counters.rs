@@ -95,10 +95,44 @@ mod os {
         }
     }
 
+    /// The `type` of the core PMU that counts on `cpu`, on a CPU whose cores
+    /// of each kind have their own PMU, such as `cpu_core` and `cpu_atom` on
+    /// Intel's hybrid CPUs. A PERF_TYPE_HARDWARE event without a PMU in the
+    /// upper half of its config counts only on the cores of one of them.
+    fn hybrid_pmu(cpu: usize) -> Option<u64> {
+        let pmus: Vec<(u64, String)> = std::fs::read_dir("/sys/bus/event_source/devices")
+            .ok()?
+            .flatten()
+            .filter_map(|pmu| {
+                let cpus = std::fs::read_to_string(pmu.path().join("cpus")).ok()?;
+                let kind = std::fs::read_to_string(pmu.path().join("type")).ok()?;
+                Some((kind.trim().parse().ok()?, cpus))
+            })
+            .collect();
+        if pmus.len() < 2 {
+            return None;
+        }
+        pmus.into_iter()
+            .find(|(_, cpus)| lists(cpus.trim(), cpu))
+            .map(|(kind, _)| kind)
+    }
+
+    /// Whether a CPU list such as `0-15` or `16-23,28` holds `cpu`.
+    fn lists(list: &str, cpu: usize) -> bool {
+        list.split(',').any(|part| match part.split_once('-') {
+            Some((first, last)) => {
+                first.parse().is_ok_and(|first: usize| first <= cpu)
+                    && last.parse().is_ok_and(|last: usize| cpu <= last)
+            }
+            None => part.parse() == Ok(cpu),
+        })
+    }
+
     impl Counters {
         pub fn open() -> Result<Counters, String> {
-            let leader = open(PERF_COUNT_HW_CPU_CYCLES, -1)?;
-            open(PERF_COUNT_HW_INSTRUCTIONS, leader)?;
+            let pmu = hybrid_pmu(crate::platform::current_cpu()).map_or(0, |kind| kind << 32);
+            let leader = open(pmu | PERF_COUNT_HW_CPU_CYCLES, -1)?;
+            open(pmu | PERF_COUNT_HW_INSTRUCTIONS, leader)?;
             // SAFETY: plain ioctl on the group leader we own.
             if unsafe { ioctl(leader, PERF_EVENT_IOC_ENABLE, PERF_IOC_FLAG_GROUP) } != 0 {
                 return Err(format!(
@@ -125,7 +159,8 @@ mod os {
     }
 
     pub const METHOD: &str = "perf_event_open, PERF_TYPE_HARDWARE cycles and instructions \
-        as one group on this thread, user mode only";
+        as one group on this thread, user mode only, from the PMU of the core the thread \
+        starts on where the CPU has cores of several kinds";
 }
 
 #[cfg(target_os = "macos")]
