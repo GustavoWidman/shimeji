@@ -47,6 +47,10 @@ from KISA's SSSE3 and AVX2 code on x86-64, or from shimeji
 
 ## Using the crate
 
+```sh
+cargo add shimeji
+```
+
 ```rust
 use shimeji::{Lsh256_256, Lsh512_512, lsh256};
 
@@ -69,7 +73,8 @@ The digest length in bytes is a type parameter. `Lsh256<28>` and
 `Lsh256<32>` are LSH-256-224 and LSH-256-256, and `Lsh512<28>`, `<32>`,
 `<48>` and `<64>` are LSH-512-224, -256, -384 and -512. The aliases
 `Lsh256_224` to `Lsh512_512` name the six, and any other length fails to
-compile. The crate is `no_std` and has no dependencies.
+compile. The crate is `no_std`, has no dependencies and needs Rust 1.94 or
+later. [docs.rs/shimeji](https://docs.rs/shimeji) has its documentation.
 
 ## Testing
 
@@ -103,6 +108,18 @@ compile. The crate is `no_std` and has no dependencies.
   and with `xar` and with `shl` and `sri` on aarch64. It also requires
   `finalize_batch` to equal finishing each message alone. The known-answer
   tests also hash every vector through `digest_batch`.
+- **Fuzzing and AddressSanitizer.** `fuzz/` holds two libFuzzer targets that
+  compare every code path and every batch lane, for all six digests, with the
+  lsh256 crate and with shimeji's portable code. All suites also run with the
+  Rust, C and C++ code built under AddressSanitizer. `testing.md` gives the
+  commands.
+
+GitHub Actions runs on every push: rustfmt, clippy and rustdoc, the crate's
+tests on the pinned nightly, stable and Rust 1.94, the known-answer and
+differential tests of the harness and the K-SPHINCS+ tests, on x86-64 Linux
+and on aarch64 macOS, then AddressSanitizer and a minute of each fuzz target
+on Linux. A push with a new version in `Cargo.toml` publishes it to
+crates.io once these pass.
 
 ## Benchmarks
 
@@ -137,6 +154,9 @@ stable Rust.
 # known-answer tests, documentation examples and the differential test
 cargo test --workspace --release
 
+# the library's checks: format, lints, documentation, packaging and tests
+nix flake check
+
 # a benchmark run, and its summary
 cargo run -p harness --release -- bench --out results/run.tsv
 cargo run -p harness --release -- summary results/run.tsv
@@ -156,6 +176,8 @@ refs/fetch.sh
 src/        the crate: the LSH construction, the parameters of LSH-256 and
             LSH-512, and the NEON and x86-64 code
 tests/      known-answer tests and batch tests
+fuzz/       libFuzzer targets and their seeds
+testing.md  how to run the tests, AddressSanitizer and the fuzz targets
 harness/    the other implementations, built side by side, the differential
             test and the benchmark
 ksphincs/   K-SPHINCS+ on the SPHINCS+ reference code, with LSH from KISA or
@@ -166,8 +188,10 @@ results/    the benchmark runs the paper reports
 paper/      typst sources, bibliography, analysis scripts and figures
 fast_lsh_256_and_lsh_512_in_pure_rust_on_arm_and_x86.pdf
             the compiled paper, named after its title by paper/build.sh
-flake.nix   the nix development shell
-nix/        the Mojo compiler, packaged from Modular's conda channel
+flake.nix   the nix development shells, the crate's package and its checks
+nix/        the crate's package and checks, and the Mojo compiler, packaged
+            from Modular's conda channel
+.github/    the checks on every push and the releases to crates.io
 ```
 
 ## License
