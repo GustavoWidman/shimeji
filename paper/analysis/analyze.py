@@ -10,7 +10,7 @@ the i9) and mcrypto with its two-message LSH-256. Also reads the runs in
 results/ksphincs/ of each machine that has them, named the same way
 (SPHINCS+ and K-SPHINCS+ over KISA's C, on the i9 also KISA's AVX2 code,
 and shimeji),
-results/efficiency/altar-<n>.tsv (the M6's efficiency cores),
+results/efficiency/<host>-<n>.tsv (each machine's efficiency cores),
 results/asm-barrier/*.tsv, paper/data/footprint-<host>.json (written by
 footprint.py on each machine), results/toolchains/ (stable against nightly
 rustc), the earlier M6 run results/batch/altar-2026-11-30.tsv and the
@@ -67,12 +67,14 @@ MACHINES = {
     "m6": {
         "host": "altar",
         "cpus": {6, 7},
+        "efficiency_cpus": set(range(6)),
         "metric": "cycles_per_byte",
         "ksphincs": "cycles_per_op",
     },
     "i9": {
         "host": "desktop-nixos",
         "cpus": None,
+        "efficiency_cpus": {28},
         "metric": "ns_per_message",
         "ksphincs": "ns_per_op",
     },
@@ -255,7 +257,7 @@ def main():
         numbers["machines"][m] = {
             "header": header,
             "runs": [
-                {"file": p.name, "commit": h["commit"][:7], "started": h["started"], "repetitions": len(rr)}
+                {"file": p.name, "commit": h["commit"][:7], "os": h["os"], "started": h["started"], "repetitions": len(rr)}
                 for p, (h, rr) in zip(paths, runs)
             ],
             "repetitions": len(rows),
@@ -476,20 +478,23 @@ def ksphincs():
 
 
 def efficiency():
-    """The M6's efficiency cores: the runs in results/efficiency/, made with
-    `harness bench --qos background`, which keeps the thread on CPUs 0 to 5.
-    Per family and length, in cycles, with the repetitions of all runs: the
+    """Each machine's efficiency cores: the runs in results/efficiency/, made
+    with `harness bench --qos background` on the M6, which keeps the thread on
+    CPUs 0 to 5, and with `harness bench --cpu 28` on the i9. Per machine,
+    family and length, in cycles, with the repetitions of all runs: the
     speedup of shimeji's default code over KISA's C (vs_kisa), over the
     fastest other one-message implementation (vs_best, which names it) and
     over its own portable variant (technique), the speedup of the portable
     variant over KISA's C (rust_vs_c), the speedup of each batch
     over KISA's C, and every implementation's instructions per cycle; then
     the geometric means of the speedups over the lengths."""
-    spec = MACHINES["m6"]
-    paths = sorted((RESULTS / "efficiency").glob(f"{spec['host']}-[0-9].tsv"))
-    if not paths:
-        return {}
-    header, runs, rows = read_runs(paths, set(range(6)))
+    return {m: efficiency_on(spec) for m, spec in MACHINES.items()}
+
+
+def efficiency_on(spec):
+    """One machine's entry of `efficiency`."""
+    paths = run_files("efficiency", spec["host"])
+    header, runs, rows = read_runs(paths, spec["efficiency_cpus"])
     _, _, all_rows = read_runs(paths)
     s = series(rows)
     cyc = "cycles_per_byte"
@@ -616,7 +621,8 @@ def rerun():
     results/batch/altar-2026-11-30.tsv. Per run, the median clock over all
     repetitions and shimeji's geometric-mean speedup over KISA's C for one
     message; across the runs, the largest relative difference from the first
-    run in the instructions per byte of the series those speedups compare."""
+    run in the instructions per byte of the series those speedups compare.
+    `i9` holds the same for the i9, see `rerun_i9`."""
     spec = MACHINES["m6"]
     paths = run_files("batch", spec["host"]) + [RESULTS / "batch" / "altar-2026-11-30.tsv"]
     runs, all_series = [], []
@@ -645,7 +651,36 @@ def rerun():
             abs(float(np.median(other[k]["instructions_per_byte"]) / np.median(first[k]["instructions_per_byte"])) - 1)
             for other in all_series[1:] for k in keys
         ),
+        "i9": rerun_i9(),
     }
+
+
+def rerun_i9():
+    """Each i9 run on its own: shimeji's geometric-mean speedup over the
+    fastest other implementation at each length, in time, and the largest
+    relative difference between two runs' medians of shimeji's default code,
+    over both reported digests and every length."""
+    spec = MACHINES["i9"]
+    metric = spec["metric"]
+    paths = run_files("batch", spec["host"])
+    runs, medians = [], []
+    for path in paths:
+        header, rows = read(path, spec["cpus"])
+        t = {k: float(np.median(v[metric])) for k, v in series(rows).items()}
+        medians.append(t)
+        runs.append({
+            "file": path.name,
+            "commit": header["commit"][:7],
+            **{
+                fam: geomean(
+                    min(v for (d, l2, i), v in t.items() if d == digest and l2 == l and is_other(i)) / t[(digest, l, "shimeji")]
+                    for l in LENGTHS
+                )
+                for fam, digest in DIGESTS.items()
+            },
+        })
+    own = [[t[(digest, l, "shimeji")] for t in medians] for digest in DIGESTS.values() for l in LENGTHS]
+    return {"runs": runs, "own_diff": max(max(x) / min(x) - 1 for x in own)}
 
 
 def language(numbers):

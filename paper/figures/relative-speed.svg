@@ -639,13 +639,13 @@ L 128.340324 94.568853
     <g id="ytick_19">
      <g id="line2d_67"/>
      <g id="text_35">
-      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="50.405469" y="120.149901" transform="rotate(-0 50.405469 120.149901)">Kim et al. SSSE3</text>
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="50.405469" y="120.149901" transform="rotate(-0 50.405469 120.149901)">KISA SSSE3</text>
      </g>
     </g>
     <g id="ytick_20">
      <g id="line2d_68"/>
      <g id="text_36">
-      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="50.405469" y="128.609364" transform="rotate(-0 50.405469 128.609364)">KISA SSSE3</text>
+      <text style="font-size: 7px; font-family: 'TeX Gyre Termes'; text-anchor: end" x="50.405469" y="128.609364" transform="rotate(-0 50.405469 128.609364)">Kim et al. SSSE3</text>
      </g>
     </g>
     <g id="ytick_21">
@@ -711,184 +711,184 @@ L 128.340324 94.568853
    </g>
    <g id="patch_23">
     <path d="M 51.905469 97.868043 
-L 113.095055 97.868043 
-L 113.095055 103.11291 
+L 113.008649 97.868043 
+L 113.008649 103.11291 
 L 51.905469 103.11291 
 z
 " clip-path="url(#pdc932eeff4)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_24">
     <path d="M 51.905469 106.327506 
-L 113.673624 106.327506 
-L 113.673624 111.572372 
+L 113.578715 106.327506 
+L 113.578715 111.572372 
 L 51.905469 111.572372 
 z
 " clip-path="url(#pdc932eeff4)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_25">
     <path d="M 51.905469 114.786968 
-L 123.404247 114.786968 
-L 123.404247 120.031835 
+L 123.091997 114.786968 
+L 123.091997 120.031835 
 L 51.905469 120.031835 
 z
 " clip-path="url(#pdc932eeff4)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_26">
     <path d="M 51.905469 123.24643 
-L 122.943024 123.24643 
-L 122.943024 128.491297 
+L 123.292085 123.24643 
+L 123.292085 128.491297 
 L 51.905469 128.491297 
 z
 " clip-path="url(#pdc932eeff4)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_27">
     <path d="M 51.905469 131.705893 
-L 104.993088 131.705893 
-L 104.993088 136.950759 
+L 106.921198 131.705893 
+L 106.921198 136.950759 
 L 51.905469 136.950759 
 z
 " clip-path="url(#pdc932eeff4)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_28">
     <path d="M 51.905469 140.165355 
-L 109.064854 140.165355 
-L 109.064854 145.410222 
+L 107.739045 140.165355 
+L 107.739045 145.410222 
 L 51.905469 145.410222 
 z
 " clip-path="url(#pdc932eeff4)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_29">
     <path d="M 51.905469 148.624818 
-L 104.757165 148.624818 
-L 104.757165 153.869684 
+L 104.811065 148.624818 
+L 104.811065 153.869684 
 L 51.905469 153.869684 
 z
 " clip-path="url(#pdc932eeff4)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_30">
     <path d="M 51.905469 157.08428 
-L 94.624883 157.08428 
-L 94.624883 162.329147 
+L 94.574982 157.08428 
+L 94.574982 162.329147 
 L 51.905469 162.329147 
 z
 " clip-path="url(#pdc932eeff4)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_31">
     <path d="M 51.905469 165.543742 
-L 87.961366 165.543742 
-L 87.961366 170.788609 
+L 87.854688 165.543742 
+L 87.854688 170.788609 
 L 51.905469 170.788609 
 z
 " clip-path="url(#pdc932eeff4)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_32">
     <path d="M 51.905469 174.003205 
-L 88.999297 174.003205 
-L 88.999297 179.248071 
+L 88.882861 174.003205 
+L 88.882861 179.248071 
 L 51.905469 179.248071 
 z
 " clip-path="url(#pdc932eeff4)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_33">
     <path d="M 51.905469 182.462667 
-L 83.811454 182.462667 
-L 83.811454 187.707534 
+L 83.724276 182.462667 
+L 83.724276 187.707534 
 L 51.905469 187.707534 
 z
 " clip-path="url(#pdc932eeff4)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_34">
     <path d="M 51.905469 190.922129 
-L 78.562288 190.922129 
-L 78.562288 196.166996 
+L 78.522602 190.922129 
+L 78.522602 196.166996 
 L 51.905469 196.166996 
 z
 " clip-path="url(#pdc932eeff4)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_35">
     <path d="M 51.905469 199.381592 
-L 71.24624 199.381592 
-L 71.24624 204.626459 
+L 71.136302 199.381592 
+L 71.136302 204.626459 
 L 51.905469 204.626459 
 z
 " clip-path="url(#pdc932eeff4)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_36">
     <path d="M 51.905469 207.841054 
-L 72.034454 207.841054 
-L 72.034454 213.085921 
+L 71.607315 207.841054 
+L 71.607315 213.085921 
 L 51.905469 213.085921 
 z
 " clip-path="url(#pdc932eeff4)" style="fill: #c8c8c8"/>
    </g>
    <g id="line2d_79">
-    <path d="M 111.542095 100.490477 
-L 116.07976 100.490477 
+    <path d="M 111.611443 100.490477 
+L 115.831903 100.490477 
 " clip-path="url(#pdc932eeff4)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_80">
-    <path d="M 112.365033 108.949939 
-L 115.064991 108.949939 
+    <path d="M 112.478185 108.949939 
+L 114.783889 108.949939 
 " clip-path="url(#pdc932eeff4)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_81">
-    <path d="M 121.149281 117.409401 
-L 124.823253 117.409401 
+    <path d="M 122.51042 117.409401 
+L 123.856057 117.409401 
 " clip-path="url(#pdc932eeff4)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_82">
-    <path d="M 121.038027 125.868864 
-L 124.077828 125.868864 
+    <path d="M 120.969025 125.868864 
+L 124.826907 125.868864 
 " clip-path="url(#pdc932eeff4)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_83">
-    <path d="M 79.940188 134.328326 
-L 113.28359 134.328326 
+    <path d="M 85.656054 134.328326 
+L 113.29131 134.328326 
 " clip-path="url(#pdc932eeff4)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_84">
-    <path d="M 92.802674 142.787789 
-L 121.857351 142.787789 
+    <path d="M 89.877472 142.787789 
+L 121.951164 142.787789 
 " clip-path="url(#pdc932eeff4)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_85">
-    <path d="M 104.081518 151.247251 
-L 105.341645 151.247251 
+    <path d="M 103.889979 151.247251 
+L 105.577411 151.247251 
 " clip-path="url(#pdc932eeff4)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_86">
-    <path d="M 93.365093 159.706713 
-L 97.384221 159.706713 
+    <path d="M 93.407169 159.706713 
+L 97.225183 159.706713 
 " clip-path="url(#pdc932eeff4)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_87">
-    <path d="M 86.482597 168.166176 
-L 91.561986 168.166176 
+    <path d="M 85.589022 168.166176 
+L 91.382276 168.166176 
 " clip-path="url(#pdc932eeff4)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_88">
-    <path d="M 87.914758 176.625638 
-L 91.219277 176.625638 
+    <path d="M 87.856052 176.625638 
+L 91.060604 176.625638 
 " clip-path="url(#pdc932eeff4)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_89">
-    <path d="M 82.630897 185.0851 
-L 85.800787 185.0851 
+    <path d="M 82.608131 185.0851 
+L 85.674212 185.0851 
 " clip-path="url(#pdc932eeff4)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_90">
-    <path d="M 78.142824 193.544563 
-L 78.800935 193.544563 
+    <path d="M 78.102983 193.544563 
+L 78.792534 193.544563 
 " clip-path="url(#pdc932eeff4)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_91">
-    <path d="M 67.570838 202.004025 
-L 73.77032 202.004025 
+    <path d="M 67.336343 202.004025 
+L 73.769627 202.004025 
 " clip-path="url(#pdc932eeff4)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_92">
-    <path d="M 60.497678 210.463488 
-L 87.961806 210.463488 
+    <path d="M 60.426555 210.463488 
+L 87.125571 210.463488 
 " clip-path="url(#pdc932eeff4)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_93">
@@ -908,16 +908,16 @@ L 148.977734 214.693219
     <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="132.162066" y="110.506439" transform="rotate(-0 132.162066 110.506439)">0.81</text>
    </g>
    <g id="text_49">
-    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="132.162066" y="118.965901" transform="rotate(-0 132.162066 118.965901)">0.94</text>
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="132.162066" y="118.965901" transform="rotate(-0 132.162066 118.965901)">0.93</text>
    </g>
    <g id="text_50">
     <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="132.162066" y="127.425364" transform="rotate(-0 132.162066 127.425364)">0.93</text>
    </g>
    <g id="text_51">
-    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="132.162066" y="135.884826" transform="rotate(-0 132.162066 135.884826)">0.69</text>
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="132.162066" y="135.884826" transform="rotate(-0 132.162066 135.884826)">0.72</text>
    </g>
    <g id="text_52">
-    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="132.162066" y="144.344289" transform="rotate(-0 132.162066 144.344289)">0.75</text>
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="132.162066" y="144.344289" transform="rotate(-0 132.162066 144.344289)">0.73</text>
    </g>
    <g id="text_53">
     <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="132.162066" y="152.803751" transform="rotate(-0 132.162066 152.803751)">0.69</text>
@@ -929,7 +929,7 @@ L 148.977734 214.693219
     <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="132.162066" y="169.722676" transform="rotate(-0 132.162066 169.722676)">0.47</text>
    </g>
    <g id="text_56">
-    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="132.162066" y="178.182138" transform="rotate(-0 132.162066 178.182138)">0.49</text>
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="132.162066" y="178.182138" transform="rotate(-0 132.162066 178.182138)">0.48</text>
    </g>
    <g id="text_57">
     <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="132.162066" y="186.6416" transform="rotate(-0 132.162066 186.6416)">0.42</text>
@@ -1082,171 +1082,171 @@ L 229.962589 94.568853
    </g>
    <g id="patch_39">
     <path d="M 153.527734 97.868043 
-L 228.051805 97.868043 
-L 228.051805 103.11291 
+L 227.841708 97.868043 
+L 227.841708 103.11291 
 L 153.527734 103.11291 
 z
 " clip-path="url(#pb4fb75dace)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_40">
     <path d="M 153.527734 106.327506 
-L 225.389079 106.327506 
-L 225.389079 111.572372 
+L 225.196539 106.327506 
+L 225.196539 111.572372 
 L 153.527734 111.572372 
 z
 " clip-path="url(#pb4fb75dace)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_41">
     <path d="M 153.527734 114.786968 
-L 208.352947 114.786968 
-L 208.352947 120.031835 
+L 208.387531 114.786968 
+L 208.387531 120.031835 
 L 153.527734 120.031835 
 z
 " clip-path="url(#pb4fb75dace)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_42">
     <path d="M 153.527734 123.24643 
-L 208.501383 123.24643 
-L 208.501383 128.491297 
+L 208.202881 123.24643 
+L 208.202881 128.491297 
 L 153.527734 128.491297 
 z
 " clip-path="url(#pb4fb75dace)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_43">
     <path d="M 153.527734 131.705893 
-L 217.511561 131.705893 
-L 217.511561 136.950759 
+L 217.352133 131.705893 
+L 217.352133 136.950759 
 L 153.527734 136.950759 
 z
 " clip-path="url(#pb4fb75dace)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_44">
     <path d="M 153.527734 140.165355 
-L 208.434124 140.165355 
-L 208.434124 145.410222 
+L 207.550787 140.165355 
+L 207.550787 145.410222 
 L 153.527734 145.410222 
 z
 " clip-path="url(#pb4fb75dace)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_45">
     <path d="M 153.527734 148.624818 
-L 203.537016 148.624818 
-L 203.537016 153.869684 
+L 203.434041 148.624818 
+L 203.434041 153.869684 
 L 153.527734 153.869684 
 z
 " clip-path="url(#pb4fb75dace)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_46">
     <path d="M 153.527734 165.543742 
-L 200.430614 165.543742 
-L 200.430614 170.788609 
+L 200.299889 165.543742 
+L 200.299889 170.788609 
 L 153.527734 170.788609 
 z
 " clip-path="url(#pb4fb75dace)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_47">
     <path d="M 153.527734 174.003205 
-L 193.953729 174.003205 
-L 193.953729 179.248071 
+L 193.886632 174.003205 
+L 193.886632 179.248071 
 L 153.527734 179.248071 
 z
 " clip-path="url(#pb4fb75dace)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_48">
     <path d="M 153.527734 182.462667 
-L 180.342949 182.462667 
-L 180.342949 187.707534 
+L 180.258622 182.462667 
+L 180.258622 187.707534 
 L 153.527734 187.707534 
 z
 " clip-path="url(#pb4fb75dace)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_49">
     <path d="M 153.527734 190.922129 
-L 184.124217 190.922129 
-L 184.124217 196.166996 
+L 183.732195 190.922129 
+L 183.732195 196.166996 
 L 153.527734 196.166996 
 z
 " clip-path="url(#pb4fb75dace)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_50">
     <path d="M 153.527734 199.381592 
-L 175.597529 199.381592 
-L 175.597529 204.626459 
+L 175.806763 199.381592 
+L 175.806763 204.626459 
 L 153.527734 204.626459 
 z
 " clip-path="url(#pb4fb75dace)" style="fill: #c8c8c8"/>
    </g>
    <g id="patch_51">
     <path d="M 153.527734 207.841054 
-L 164.771621 207.841054 
-L 164.771621 213.085921 
+L 164.814426 207.841054 
+L 164.814426 213.085921 
 L 153.527734 213.085921 
 z
 " clip-path="url(#pb4fb75dace)" style="fill: #c8c8c8"/>
    </g>
    <g id="line2d_118">
-    <path d="M 227.242951 100.490477 
-L 230.740438 100.490477 
+    <path d="M 226.951192 100.490477 
+L 230.503346 100.490477 
 " clip-path="url(#pb4fb75dace)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_119">
-    <path d="M 221.493953 108.949939 
-L 227.884633 108.949939 
+    <path d="M 221.114888 108.949939 
+L 227.658307 108.949939 
 " clip-path="url(#pb4fb75dace)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_120">
-    <path d="M 204.508131 117.409401 
-L 210.443856 117.409401 
+    <path d="M 207.464012 117.409401 
+L 210.425641 117.409401 
 " clip-path="url(#pb4fb75dace)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_121">
-    <path d="M 207.612371 125.868864 
-L 210.614315 125.868864 
+    <path d="M 204.226438 125.868864 
+L 210.381705 125.868864 
 " clip-path="url(#pb4fb75dace)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_122">
-    <path d="M 194.511409 134.328326 
-L 225.506203 134.328326 
+    <path d="M 194.25392 134.328326 
+L 225.264524 134.328326 
 " clip-path="url(#pb4fb75dace)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_123">
-    <path d="M 186.346854 142.787789 
-L 228.511945 142.787789 
+    <path d="M 186.878687 142.787789 
+L 228.670164 142.787789 
 " clip-path="url(#pb4fb75dace)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_124">
-    <path d="M 199.057375 151.247251 
-L 206.17093 151.247251 
+    <path d="M 198.82324 151.247251 
+L 206.156891 151.247251 
 " clip-path="url(#pb4fb75dace)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_125">
-    <path d="M 199.389886 168.166176 
-L 201.839299 168.166176 
+    <path d="M 199.35462 168.166176 
+L 201.604919 168.166176 
 " clip-path="url(#pb4fb75dace)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_126">
-    <path d="M 193.21447 176.625638 
-L 195.436378 176.625638 
+    <path d="M 193.202071 176.625638 
+L 195.348464 176.625638 
 " clip-path="url(#pb4fb75dace)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_127">
-    <path d="M 179.686683 185.0851 
-L 181.047667 185.0851 
+    <path d="M 179.673076 185.0851 
+L 180.868506 185.0851 
 " clip-path="url(#pb4fb75dace)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_128">
-    <path d="M 182.657419 193.544563 
-L 184.881486 193.544563 
+    <path d="M 182.206699 193.544563 
+L 184.574261 193.544563 
 " clip-path="url(#pb4fb75dace)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_129">
-    <path d="M 171.566429 202.004025 
-L 178.660645 202.004025 
+    <path d="M 171.602031 202.004025 
+L 179.107067 202.004025 
 " clip-path="url(#pb4fb75dace)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_130">
-    <path d="M 158.87781 210.463488 
-L 174.372869 210.463488 
+    <path d="M 158.895131 210.463488 
+L 174.443615 210.463488 
 " clip-path="url(#pb4fb75dace)" style="fill: none; stroke: #3a3a3a; stroke-width: 0.6"/>
    </g>
    <g id="line2d_131">
@@ -1260,7 +1260,7 @@ L 250.6 214.693219
 " style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_68">
-    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="233.784332" y="102.046977" transform="rotate(-0 233.784332 102.046977)">0.98</text>
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="233.784332" y="102.046977" transform="rotate(-0 233.784332 102.046977)">0.97</text>
    </g>
    <g id="text_69">
     <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="233.784332" y="110.506439" transform="rotate(-0 233.784332 110.506439)">0.94</text>
@@ -1275,7 +1275,7 @@ L 250.6 214.693219
     <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="233.784332" y="135.884826" transform="rotate(-0 233.784332 135.884826)">0.84</text>
    </g>
    <g id="text_73">
-    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="233.784332" y="144.344289" transform="rotate(-0 233.784332 144.344289)">0.72</text>
+    <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="233.784332" y="144.344289" transform="rotate(-0 233.784332 144.344289)">0.71</text>
    </g>
    <g id="text_74">
     <text style="font-size: 5.5px; font-family: 'TeX Gyre Termes'; text-anchor: start" x="233.784332" y="152.803751" transform="rotate(-0 233.784332 152.803751)">0.65</text>
