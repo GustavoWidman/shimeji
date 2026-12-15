@@ -52,3 +52,4 @@
 #include "sections/results.typ"
 #include "sections/batch_results.typ"
 #include "sections/ksphincs.typ"
+#include "sections/conclusion.typ"
