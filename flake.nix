@@ -98,10 +98,18 @@
               };
             }
           ]
-          ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin {
-            name = "MACOSX_DEPLOYMENT_TARGET";
-            value = "14.0";
-          };
+          ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+            {
+              name = "MACOSX_DEPLOYMENT_TARGET";
+              value = "14.0";
+            }
+            # Rust's standard library links libiconv, which nixpkgs' macOS SDK
+            # leaves out.
+            {
+              name = "LIBRARY_PATH";
+              prefix = "${lib.getLib pkgs.libiconv}/lib";
+            }
+          ];
           tools = with pkgs; [
             clang
             gnumake
