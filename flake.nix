@@ -111,6 +111,9 @@
                 "rustfmt"
                 "rust-src"
               ])
+              # fuzz/: libFuzzer targets, built with the nightly rustc's
+              # sanitizers.
+              pkgs.cargo-fuzz
             ]
             ++ tools;
           };
