@@ -9,7 +9,7 @@ versions and every flag; each `-summary.txt` is `harness summary` of it.
   (r3p1), in a KVM virtual machine of Oracle Cloud with two cores, NixOS on
   Linux 7.3.8. Linux on ARM does not name the CPU in `/proc/cpuinfo`, so the
   `cpu` line of the headers is empty. three runs of the same command, one
-  after the other, with the machine otherwise idle: `harness bench --cpu 0
+  after the other, with little else running: `harness bench --cpu 0
   --digest lsh256-256,lsh512-512 --impl <list> --reps 30`, where the list
   names every implementation of the M6's runs but the two below. 4,410
   repetitions each, all on CPU 0.
