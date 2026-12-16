@@ -33,17 +33,20 @@ compression function for each kind of CPU:
 LSH-256 or two LSH-512 messages in a NEON register on aarch64, and eight or
 four in an AVX2 register on x86-64. When the build enables the SHA-3
 extension, as Rust's aarch64 target for macOS does, the LSH-512 lanes rotate
-with `xar`, which also absorbs the XOR of the step constant. On x86-64 CPUs
-without AVX2, and on other targets, `digest_batch` hashes the messages one
-after another. `finalize_batch` finishes as many hashes from one hasher's
+with `xar`, which also absorbs the XOR of the step constant. Without that
+extension an LSH-512 batch is no faster than one `digest` per message on an
+Apple M6, and slower than that on an Arm Neoverse N1. On x86-64 CPUs without
+AVX2, and on other targets, `digest_batch` hashes the messages one after
+another. `finalize_batch` finishes as many hashes from one hasher's
 state, so that a prefix the messages share is compressed once.
 
 The paper describes the implementation and measures it against nine other
 implementations in C, C++, Go, Mojo and Rust on an Apple M6 and an Intel
-Core i9-13900K. It also measures K-SPHINCS+, SPHINCS+ with LSH in place of
-SHA-2, built from the SPHINCS+ reference code with LSH from KISA's C code,
-from KISA's SSSE3 and AVX2 code on x86-64, or from shimeji
-(`ksphincs/readme.md` gives the construction).
+Core i9-13900K, and against six of them on an Arm Neoverse N1. It also
+measures K-SPHINCS+, SPHINCS+ with LSH in place of SHA-2, built from the
+SPHINCS+ reference code with LSH from KISA's C code, from KISA's SSSE3 and
+AVX2 code on x86-64, or from shimeji (`ksphincs/readme.md` gives the
+construction).
 
 ## Using the crate
 
