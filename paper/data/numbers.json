@@ -6413,6 +6413,12 @@
      "batch": {
       "shimeji-batch": 3.0826969827933506
      },
+     "batch_vs_kisa_best": {
+      "shimeji-batch": 1.2439485356927278
+     },
+     "batch_vs_shimeji": {
+      "shimeji-batch": 1.2121231350155521
+     },
      "rust_vs_c": 1.2047375121208121,
      "technique": 2.11101667432322,
      "vs_best": 1.001768339819768,
@@ -6943,6 +6949,12 @@
     "geomean": {
      "batch": {
       "shimeji-batch": 1.6392999368699503
+     },
+     "batch_vs_kisa_best": {
+      "shimeji-batch": 1.1019499987541617
+     },
+     "batch_vs_shimeji": {
+      "shimeji-batch": 1.4144618498373014
      },
      "rust_vs_c": 1.1917273986390526,
      "technique": 0.9725014546058525,
@@ -7505,6 +7517,12 @@
      "batch": {
       "shimeji-batch": 2.798856700271547
      },
+     "batch_vs_kisa_best": {
+      "shimeji-batch": 2.798856700271547
+     },
+     "batch_vs_shimeji": {
+      "shimeji-batch": 1.8676658173825709
+     },
      "rust_vs_c": 1.2642162941346742,
      "technique": 1.1853868623370512,
      "vs_best": 1.4161294114717513,
@@ -7924,6 +7942,14 @@
      "batch": {
       "shimeji-batch": 1.682936630716413,
       "shimeji-batch-xar": 1.8097963608629883
+     },
+     "batch_vs_kisa_best": {
+      "shimeji-batch": 1.682936630716413,
+      "shimeji-batch-xar": 1.8097963608629883
+     },
+     "batch_vs_shimeji": {
+      "shimeji-batch": 1.1899816862249908,
+      "shimeji-batch-xar": 1.2796824823444537
      },
      "rust_vs_c": 1.0694434724954056,
      "technique": 1.3224207395209548,
@@ -15633,6 +15659,876 @@
     "lsh512": 1.2500668034778009
    }
   ]
+ },
+ "servers": {
+  "n1": {
+   "clock_ghz": 2.9811661243710343,
+   "header": {
+    "cc": "clang version 21.1.8",
+    "cflags kisa-neon lsh256": "-w -O3 -fPIC",
+    "cflags kisa-neon lsh512": "-w -O3 -fPIC",
+    "cflags kisa-ref lsh256": "-w -O3 -fPIC",
+    "cflags kisa-ref lsh512": "-w -O3 -fPIC",
+    "command": "harness bench --cpu 0 --digest lsh256-256,lsh512-512 --impl allcrypt,cryptopp-ref,digestpp,kisa-neon,kisa-ref,lsh256-rs,mcrypto,mcrypto-batch,shimeji,shimeji-batch,shimeji-portable --reps 30 --out results/servers/oracle-2-1.tsv",
+    "commit": "e4a255c58926d55ee4bfad278ec7299a34735657",
+    "counters": "perf_event_open, PERF_TYPE_HARDWARE cycles and instructions as one group on this thread, user mode only, from the PMU of the core the thread starts on where the CPU has cores of several kinds",
+    "cpu": "",
+    "cryptopp": "/nix/store/6vva7pd6nq5j4ri5y4gyimpsihfjymq8-cryptopp-5873a73a231c95771f5bbf3466a484952fb22780",
+    "cryptopp build": "make static CXX=clang++ CXXFLAGS=-O3 -fPIC -DNDEBUG CPPFLAGS=",
+    "cxxflags cryptopp": "clang++ -O3 -fPIC -DNDEBUG -c lsh256.cpp",
+    "cxxflags cryptopp shim": "-I /home/r3dlust/shimeji-runs/target/release/build/harness/480c00c3ac47004c/out/6vva7pd6nq5j4ri5y4gyimpsihfjymq8-cryptopp-5873a73a231c95771f5bbf3466a484952fb22780 -w -O3 -fPIC -DNDEBUG",
+    "cxxflags digestpp shim": "-I /nix/store/sql6dpdq7grrpz0h89vxx843ycqn20ry-digestpp-4beae7541f5c280389898ae6e6111028852f466a -w -O3 -fPIC -DNDEBUG",
+    "digestpp": "/nix/store/sql6dpdq7grrpz0h89vxx843ycqn20ry-digestpp-4beae7541f5c280389898ae6e6111028852f466a",
+    "digestpp patch": "harness/c/digestpp-rotate.patch",
+    "go": "go version go1.26.11 linux/arm64",
+    "go build": "CC=clang CGO_ENABLED=1 GOFLAGS=-mod=readonly GOTOOLCHAIN=local go build -buildmode=c-archive -trimpath",
+    "go-krypto": "github.com/RyuaNerin/go-krypto v1.3.0",
+    "host": "oracle-2",
+    "mcrypto": "/nix/store/y5y0x9jxi7aic027j7absif39cn580gl-mcrypto-7c5ba024e0aacd61ca22a5e3f6c15dfbad0c71eb",
+    "method": "30 repetitions per (implementation, digest, length), each one loop of at least 20 ms, implementation order alternating ABBA, after 500 ms of warm-up; before timing, each implementation's digests of the timed message equal those of shimeji's portable code",
+    "mojo": "Mojo 1.0.0 (ed45d567)",
+    "mojo build mcrypto": "mojo build -O3 --emit object --target-triple aarch64-unknown-linux-gnu --target-cpu generic harness/mojo/lsh.mojo",
+    "mojo target mcrypto": "--target-triple aarch64-unknown-linux-gnu --target-cpu generic --target-features +ete,+fp-armv8,+neon",
+    "os": "Linux 7.3.8 aarch64",
+    "rust profile": "release, opt-level = 3, codegen-units = 1, lto = \"fat\"",
+    "rustc": "rustc 1.102.0-nightly (3ef0c22cd 2026-11-11)",
+    "rustflags": "",
+    "started": "2026-12-16T23:31:55Z",
+    "thread": "pinned to CPU 0"
+   },
+   "lsh256": {
+    "geomean": {
+     "batch": {
+      "shimeji-batch": 1.829996213593704
+     },
+     "batch_vs_kisa_best": {
+      "shimeji-batch": 1.763754909193615
+     },
+     "batch_vs_shimeji": {
+      "shimeji-batch": 1.3789015506970879
+     },
+     "rust_vs_c": 0.9464884037576592,
+     "technique": 1.4021731083722346,
+     "vs_best": 1.1592688524888464,
+     "vs_kisa": 1.3271405871351518
+    },
+    "lengths": {
+     "1024": {
+      "batch": {
+       "shimeji-batch": {
+        "hi": 1.8698283107215752,
+        "lo": 1.8688650490796075,
+        "ratio": 1.86918377878857
+       }
+      },
+      "cyc": {
+       "allcrypt": 10.874600000000001,
+       "cryptopp-ref": 24.0891,
+       "digestpp": 13.2159,
+       "kisa-neon": 7.9131,
+       "kisa-ref": 7.7873,
+       "lsh256-rs": 12.2814,
+       "mcrypto": 6.45195,
+       "mcrypto-batch": 5.32315,
+       "shimeji": 5.8104499999999994,
+       "shimeji-batch": 4.16615,
+       "shimeji-portable": 8.19445
+      },
+      "ipc": {
+       "allcrypt": 3.6105879756496786,
+       "cryptopp-ref": 2.2375887849691356,
+       "digestpp": 3.2119870761733975,
+       "kisa-neon": 1.8562257522336378,
+       "kisa-ref": 3.908736018902572,
+       "lsh256-rs": 2.0176364258146466,
+       "mcrypto": 1.5013445547470146,
+       "mcrypto-batch": 1.917116744784573,
+       "shimeji": 3.7834246917192305,
+       "shimeji-batch": 2.356108157411519,
+       "shimeji-portable": 3.5909426502083726
+      },
+      "rust_vs_c": {
+       "hi": 0.9513267849288961,
+       "lo": 0.9497762004073519,
+       "ratio": 0.9503139319905546
+      },
+      "technique": {
+       "hi": 1.4107308844286843,
+       "lo": 1.4094247772387933,
+       "ratio": 1.4102952439139826
+      },
+      "vs_best": {
+       "hi": 1.1117281399593621,
+       "lo": 1.1089998450973304,
+       "name": "mcrypto",
+       "ratio": 1.1104045297696392
+      },
+      "vs_kisa": {
+       "hi": 1.3412336152401951,
+       "lo": 1.3394277654990927,
+       "ratio": 1.340223218511475
+      }
+     },
+     "1048576": {
+      "batch": {
+       "shimeji-batch": {
+        "hi": 1.8688136777870374,
+        "lo": 1.8630669778171187,
+        "ratio": 1.8653748087710353
+       }
+      },
+      "cyc": {
+       "allcrypt": 9.02335,
+       "cryptopp-ref": 21.398600000000002,
+       "digestpp": 7.3243,
+       "kisa-neon": 6.2806,
+       "kisa-ref": 6.950200000000001,
+       "lsh256-rs": 10.03125,
+       "mcrypto": 5.6241,
+       "mcrypto-batch": 4.7027,
+       "shimeji": 5.1333,
+       "shimeji-batch": 3.7259,
+       "shimeji-portable": 7.268050000000001
+      },
+      "ipc": {
+       "allcrypt": 3.6405658652274373,
+       "cryptopp-ref": 2.2280943613133566,
+       "digestpp": 3.03200305831274,
+       "kisa-neon": 1.8464477916122664,
+       "kisa-ref": 3.8841472187850705,
+       "lsh256-rs": 2.103945171339564,
+       "mcrypto": 1.478263188776871,
+       "mcrypto-batch": 1.8916367193314478,
+       "shimeji": 3.7794401262345856,
+       "shimeji-batch": 2.309965377492686,
+       "shimeji-portable": 3.577768452335908
+      },
+      "rust_vs_c": {
+       "hi": 0.9572638974994834,
+       "lo": 0.9560743420781115,
+       "ratio": 0.9562674995356388
+      },
+      "technique": {
+       "hi": 1.4161601994701571,
+       "lo": 1.414305755816219,
+       "ratio": 1.415863090020065
+      },
+      "vs_best": {
+       "hi": 1.0967163597388678,
+       "lo": 1.0944267019785012,
+       "name": "mcrypto",
+       "ratio": 1.095611010461107
+      },
+      "vs_kisa": {
+       "hi": 1.354489676665368,
+       "lo": 1.3536209853445589,
+       "ratio": 1.3539438567782909
+      }
+     },
+     "16": {
+      "batch": {
+       "shimeji-batch": {
+        "hi": 1.7438042776279299,
+        "lo": 1.732278495346081,
+        "ratio": 1.7412403420712428
+       }
+      },
+      "cyc": {
+       "allcrypt": 117.9034,
+       "cryptopp-ref": 178.34845,
+       "digestpp": 374.39905,
+       "kisa-neon": 104.0192,
+       "kisa-ref": 57.377700000000004,
+       "lsh256-rs": 105.25895,
+       "mcrypto": 62.8422,
+       "mcrypto-batch": 48.198949999999996,
+       "shimeji": 44.438950000000006,
+       "shimeji-batch": 32.9522,
+       "shimeji-portable": 61.44555
+      },
+      "ipc": {
+       "allcrypt": 3.494922114205358,
+       "cryptopp-ref": 2.24280614717986,
+       "digestpp": 3.4572125650425662,
+       "kisa-neon": 1.910110825693718,
+       "kisa-ref": 3.838606287808678,
+       "lsh256-rs": 2.2504081600661987,
+       "mcrypto": 1.6091941402433396,
+       "mcrypto-batch": 1.9081121061765869,
+       "shimeji": 3.6749900706474836,
+       "shimeji-batch": 2.352844423134116,
+       "shimeji-portable": 3.5254839447283004
+      },
+      "rust_vs_c": {
+       "hi": 0.9354860272168068,
+       "lo": 0.9301897626466529,
+       "ratio": 0.933797484113984
+      },
+      "technique": {
+       "hi": 1.3871321144288433,
+       "lo": 1.3798184461256655,
+       "ratio": 1.3826958107696061
+      },
+      "vs_best": {
+       "hi": 1.2954794214489953,
+       "lo": 1.2851241613369326,
+       "name": "kisa-ref",
+       "ratio": 1.2911578693916035
+      },
+      "vs_kisa": {
+       "hi": 1.2954839350314937,
+       "lo": 1.2851304114009143,
+       "ratio": 1.2911578693916035
+      }
+     },
+     "16384": {
+      "batch": {
+       "shimeji-batch": {
+        "hi": 1.8865522290920924,
+        "lo": 1.8844518470371574,
+        "ratio": 1.8863217268684238
+       }
+      },
+      "cyc": {
+       "allcrypt": 9.0952,
+       "cryptopp-ref": 21.43715,
+       "digestpp": 7.6686499999999995,
+       "kisa-neon": 6.3591999999999995,
+       "kisa-ref": 6.956,
+       "lsh256-rs": 10.512450000000001,
+       "mcrypto": 5.7787500000000005,
+       "mcrypto-batch": 4.7111,
+       "shimeji": 5.15485,
+       "shimeji-batch": 3.6876,
+       "shimeji-portable": 7.28435
+      },
+      "ipc": {
+       "allcrypt": 3.6552247339255866,
+       "cryptopp-ref": 2.241963134091985,
+       "digestpp": 3.0584131496417233,
+       "kisa-neon": 1.8535664863504846,
+       "kisa-ref": 3.911385853939045,
+       "lsh256-rs": 2.0291654181470538,
+       "mcrypto": 1.4533246809431104,
+       "mcrypto-batch": 1.905393644796332,
+       "shimeji": 3.794484805571452,
+       "shimeji-batch": 2.354132769280833,
+       "shimeji-portable": 3.598701325444275
+      },
+      "rust_vs_c": {
+       "hi": 0.9551685300662034,
+       "lo": 0.9541690658331277,
+       "ratio": 0.9549239122227791
+      },
+      "technique": {
+       "hi": 1.4143569253447639,
+       "lo": 1.41265653342128,
+       "ratio": 1.413106103960348
+      },
+      "vs_best": {
+       "hi": 1.1221987232969206,
+       "lo": 1.1188984776495683,
+       "name": "mcrypto",
+       "ratio": 1.121031649805523
+      },
+      "vs_kisa": {
+       "hi": 1.349888971850243,
+       "lo": 1.3491561590688652,
+       "ratio": 1.3494088091797047
+      }
+     },
+     "256": {
+      "batch": {
+       "shimeji-batch": {
+        "hi": 1.8312512045976204,
+        "lo": 1.8276404848103258,
+        "ratio": 1.8303940455341505
+       }
+      },
+      "cyc": {
+       "allcrypt": 16.41525,
+       "cryptopp-ref": 32.5443,
+       "digestpp": 30.8246,
+       "kisa-neon": 12.80515,
+       "kisa-ref": 10.45155,
+       "lsh256-rs": 17.483249999999998,
+       "mcrypto": 8.85595,
+       "mcrypto-batch": 7.2799,
+       "shimeji": 7.9167000000000005,
+       "shimeji-batch": 5.71,
+       "shimeji-portable": 11.078
+      },
+      "ipc": {
+       "allcrypt": 3.5651909047988912,
+       "cryptopp-ref": 2.230498121022729,
+       "digestpp": 3.349094554349448,
+       "kisa-neon": 1.8721139541512595,
+       "kisa-ref": 3.9015648396649305,
+       "lsh256-rs": 2.048394892254015,
+       "mcrypto": 1.559245479028224,
+       "mcrypto-batch": 1.9418948062473385,
+       "shimeji": 3.7564010256798914,
+       "shimeji-batch": 2.355043782837128,
+       "shimeji-portable": 3.5839682253114287
+      },
+      "rust_vs_c": {
+       "hi": 0.9448759097689976,
+       "lo": 0.9418804805291949,
+       "ratio": 0.9434509839321177
+      },
+      "technique": {
+       "hi": 1.3998430896160758,
+       "lo": 1.3981525821004614,
+       "ratio": 1.3993204239140045
+      },
+      "vs_best": {
+       "hi": 1.1216532543779736,
+       "lo": 1.1163338879645037,
+       "name": "mcrypto",
+       "ratio": 1.1186416057195547
+      },
+      "vs_kisa": {
+       "hi": 1.3226143244936313,
+       "lo": 1.316972049298082,
+       "ratio": 1.3201902307779756
+      }
+     },
+     "4096": {
+      "batch": {
+       "shimeji-batch": {
+        "hi": 1.8852805839107207,
+        "lo": 1.8842300066093853,
+        "ratio": 1.8848213223337165
+       }
+      },
+      "cyc": {
+       "allcrypt": 9.45395,
+       "cryptopp-ref": 21.9659,
+       "digestpp": 8.79345,
+       "kisa-neon": 6.66585,
+       "kisa-ref": 7.128299999999999,
+       "lsh256-rs": 11.1021,
+       "mcrypto": 5.860950000000001,
+       "mcrypto-batch": 4.8342,
+       "shimeji": 5.2902000000000005,
+       "shimeji-batch": 3.78195,
+       "shimeji-portable": 7.4745
+      },
+      "ipc": {
+       "allcrypt": 3.643852569560871,
+       "cryptopp-ref": 2.241173819420101,
+       "digestpp": 3.0992386378497634,
+       "kisa-neon": 1.85535228065438,
+       "kisa-ref": 3.907495475779639,
+       "lsh256-rs": 1.9835076246836185,
+       "mcrypto": 1.4768936776461152,
+       "mcrypto-batch": 1.9076993090894048,
+       "shimeji": 3.789024989603417,
+       "shimeji-batch": 2.3554251113843385,
+       "shimeji-portable": 3.5930831493745403
+      },
+      "rust_vs_c": {
+       "hi": 0.9546830222031765,
+       "lo": 0.953240777893695,
+       "ratio": 0.9536825205699377
+      },
+      "technique": {
+       "hi": 1.4135518877734294,
+       "lo": 1.4118014066399456,
+       "ratio": 1.412895542701599
+      },
+      "vs_best": {
+       "hi": 1.1089944788988049,
+       "lo": 1.1068489526742946,
+       "name": "mcrypto",
+       "ratio": 1.1078881705795622
+      },
+      "vs_kisa": {
+       "hi": 1.3480735055015691,
+       "lo": 1.3465782413180667,
+       "ratio": 1.3474537824656911
+      }
+     },
+     "64": {
+      "batch": {
+       "shimeji-batch": {
+        "hi": 1.7421410416996022,
+        "lo": 1.7344876645981537,
+        "ratio": 1.7395782097292307
+       }
+      },
+      "cyc": {
+       "allcrypt": 29.405749999999998,
+       "cryptopp-ref": 44.61305,
+       "digestpp": 93.77799999999999,
+       "kisa-neon": 25.97925,
+       "kisa-ref": 14.323599999999999,
+       "lsh256-rs": 26.25115,
+       "mcrypto": 26.132849999999998,
+       "mcrypto-batch": 18.0865,
+       "shimeji": 11.10925,
+       "shimeji-batch": 8.23395,
+       "shimeji-portable": 15.34745
+      },
+      "ipc": {
+       "allcrypt": 3.502189197690928,
+       "cryptopp-ref": 2.24150108544473,
+       "digestpp": 3.4506419416067735,
+       "kisa-neon": 1.9119874515238122,
+       "kisa-ref": 3.8441872155044825,
+       "lsh256-rs": 2.2558592671178217,
+       "mcrypto": 1.541408610235776,
+       "mcrypto-batch": 1.7688496945235397,
+       "shimeji": 3.6751535882260282,
+       "shimeji-batch": 2.3540220671731062,
+       "shimeji-portable": 3.5286839181753322
+      },
+      "rust_vs_c": {
+       "hi": 0.938504285826627,
+       "lo": 0.929551591629018,
+       "ratio": 0.9332885919159208
+      },
+      "technique": {
+       "hi": 1.3879867342604895,
+       "lo": 1.3734086103738359,
+       "ratio": 1.3815019015685128
+      },
+      "vs_best": {
+       "hi": 1.2948974057669709,
+       "lo": 1.2815554829790756,
+       "name": "kisa-ref",
+       "ratio": 1.2893399644440444
+      },
+      "vs_kisa": {
+       "hi": 1.2948974057669709,
+       "lo": 1.2815382825851593,
+       "ratio": 1.2893399644440444
+      }
+     }
+    },
+    "over": {}
+   },
+   "lsh512": {
+    "geomean": {
+     "batch": {
+      "shimeji-batch": 0.9398972496023968
+     },
+     "batch_vs_kisa_best": {
+      "shimeji-batch": 0.9398972496023968
+     },
+     "batch_vs_shimeji": {
+      "shimeji-batch": 0.6911685433073851
+     },
+     "rust_vs_c": 1.0839146357161662,
+     "technique": 1.2545885918550286,
+     "vs_best": 1.3598669365142013,
+     "vs_kisa": 1.3598669365142013
+    },
+    "lengths": {
+     "1024": {
+      "batch": {
+       "shimeji-batch": {
+        "hi": 0.9333063474623643,
+        "lo": 0.9324100469989983,
+        "ratio": 0.9330012141301625
+       }
+      },
+      "cyc": {
+       "allcrypt": 7.4785,
+       "cryptopp-ref": 13.9064,
+       "digestpp": 22.906550000000003,
+       "kisa-neon": 6.77065,
+       "kisa-ref": 4.8412500000000005,
+       "lsh256-rs": 8.191849999999999,
+       "mcrypto": 5.71585,
+       "shimeji": 3.56815,
+       "shimeji-batch": 5.1889,
+       "shimeji-portable": 4.49245
+      },
+      "ipc": {
+       "allcrypt": 3.279975931002206,
+       "cryptopp-ref": 2.637404360582178,
+       "digestpp": 2.568143173022563,
+       "kisa-neon": 2.013809604690835,
+       "kisa-ref": 3.735812032016524,
+       "lsh256-rs": 2.8943401063251897,
+       "mcrypto": 1.9994751436794178,
+       "shimeji": 3.580679063380183,
+       "shimeji-batch": 2.524446414461639,
+       "shimeji-portable": 3.7113156518158243
+      },
+      "rust_vs_c": {
+       "hi": 1.0786113772588517,
+       "lo": 1.075917859365277,
+       "ratio": 1.0776413760865453
+      },
+      "technique": {
+       "hi": 1.25947513696039,
+       "lo": 1.2580156950672645,
+       "ratio": 1.2590418003727422
+      },
+      "vs_best": {
+       "hi": 1.3572769821473614,
+       "lo": 1.3543333519834386,
+       "name": "kisa-ref",
+       "ratio": 1.3567955383041632
+      },
+      "vs_kisa": {
+       "hi": 1.357289009726154,
+       "lo": 1.3543044968179594,
+       "ratio": 1.3567955383041632
+      }
+     },
+     "1048576": {
+      "batch": {
+       "shimeji-batch": {
+        "hi": 0.9237142788124743,
+        "lo": 0.9229980209489791,
+        "ratio": 0.9233656817303978
+       }
+      },
+      "cyc": {
+       "allcrypt": 5.23845,
+       "cryptopp-ref": 11.0896,
+       "digestpp": 7.1597,
+       "kisa-neon": 5.4538,
+       "kisa-ref": 3.8249500000000003,
+       "lsh256-rs": 6.1823999999999995,
+       "mcrypto": 4.37305,
+       "shimeji": 2.8297499999999998,
+       "shimeji-batch": 4.1424,
+       "shimeji-portable": 3.5645
+      },
+      "ipc": {
+       "allcrypt": 3.342000019089616,
+       "cryptopp-ref": 2.620671620256817,
+       "digestpp": 2.4455214603963853,
+       "kisa-neon": 2.0045472881293773,
+       "kisa-ref": 3.72347350945764,
+       "lsh256-rs": 2.9199663561076603,
+       "mcrypto": 1.9399275105475582,
+       "shimeji": 3.570704125806167,
+       "shimeji-batch": 2.5052385090768636,
+       "shimeji-portable": 3.709384205358395
+      },
+      "rust_vs_c": {
+       "hi": 1.0746495097350603,
+       "lo": 1.0726803690098983,
+       "ratio": 1.0730677514377895
+      },
+      "technique": {
+       "hi": 1.2608734087694484,
+       "lo": 1.2575538042902075,
+       "ratio": 1.2596519127131371
+      },
+      "vs_best": {
+       "hi": 1.3526810979060555,
+       "lo": 1.3508493131334534,
+       "name": "kisa-ref",
+       "ratio": 1.3516918455693967
+      },
+      "vs_kisa": {
+       "hi": 1.3526758869512927,
+       "lo": 1.3508440457691766,
+       "ratio": 1.3516918455693967
+      }
+     },
+     "16": {
+      "batch": {
+       "shimeji-batch": {
+        "hi": 0.9674011337294973,
+        "lo": 0.9603909884615328,
+        "ratio": 0.9660381621820777
+       }
+      },
+      "cyc": {
+       "allcrypt": 142.8628,
+       "cryptopp-ref": 184.2662,
+       "digestpp": 1011.03655,
+       "kisa-neon": 86.42689999999999,
+       "kisa-ref": 67.12265,
+       "lsh256-rs": 130.98680000000002,
+       "mcrypto": 94.08645,
+       "shimeji": 48.9959,
+       "shimeji-batch": 69.4824,
+       "shimeji-portable": 60.71625
+      },
+      "ipc": {
+       "allcrypt": 3.1721924811777455,
+       "cryptopp-ref": 2.6534356273695336,
+       "digestpp": 2.61619443926137,
+       "kisa-neon": 2.0002522362829165,
+       "kisa-ref": 3.657489684927518,
+       "lsh256-rs": 2.777957015516067,
+       "mcrypto": 2.0127818617877495,
+       "shimeji": 3.4531011778536573,
+       "shimeji-batch": 2.5100831289650327,
+       "shimeji-portable": 3.6079764478208056
+      },
+      "rust_vs_c": {
+       "hi": 1.1077548299593607,
+       "lo": 1.0993960658283333,
+       "ratio": 1.1055137627900273
+      },
+      "technique": {
+       "hi": 1.240099816880509,
+       "lo": 1.2380568141426604,
+       "ratio": 1.2392108319267532
+      },
+      "vs_best": {
+       "hi": 1.3714480069209032,
+       "lo": 1.3632664669138186,
+       "name": "kisa-ref",
+       "ratio": 1.3699646296935049
+      },
+      "vs_kisa": {
+       "hi": 1.3714480069209032,
+       "lo": 1.363260232403678,
+       "ratio": 1.3699646296935049
+      }
+     },
+     "16384": {
+      "batch": {
+       "shimeji-batch": {
+        "hi": 0.9241578417748815,
+        "lo": 0.9238674747861918,
+        "ratio": 0.9239872553482023
+       }
+      },
+      "cyc": {
+       "allcrypt": 5.3368,
+       "cryptopp-ref": 11.17095,
+       "digestpp": 8.0861,
+       "kisa-neon": 5.5042,
+       "kisa-ref": 3.857,
+       "lsh256-rs": 6.2928999999999995,
+       "mcrypto": 4.4379,
+       "shimeji": 2.8407,
+       "shimeji-batch": 4.1743,
+       "shimeji-portable": 3.58705
+      },
+      "ipc": {
+       "allcrypt": 3.3614525558387047,
+       "cryptopp-ref": 2.6435620963302138,
+       "digestpp": 2.480021271070108,
+       "kisa-neon": 2.0164238218088006,
+       "kisa-ref": 3.7539019963702356,
+       "lsh256-rs": 2.9240731618172866,
+       "mcrypto": 1.9524549899727348,
+       "shimeji": 3.6148836554370405,
+       "shimeji-batch": 2.5262439211364778,
+       "shimeji-portable": 3.7453339094799345
+      },
+      "rust_vs_c": {
+       "hi": 1.077778553964373,
+       "lo": 1.0749484363676904,
+       "ratio": 1.0752568266402756
+      },
+      "technique": {
+       "hi": 1.2633210072195808,
+       "lo": 1.25995880934359,
+       "ratio": 1.2627345372619425
+      },
+      "vs_best": {
+       "hi": 1.3583929011584914,
+       "lo": 1.3553204947989879,
+       "name": "kisa-ref",
+       "ratio": 1.357763931425353
+      },
+      "vs_kisa": {
+       "hi": 1.3583955486688266,
+       "lo": 1.3553204947989879,
+       "ratio": 1.357763931425353
+      }
+     },
+     "256": {
+      "batch": {
+       "shimeji-batch": {
+        "hi": 0.9483558053766884,
+        "lo": 0.946147747577181,
+        "ratio": 0.9474631993602463
+       }
+      },
+      "cyc": {
+       "allcrypt": 14.15175,
+       "cryptopp-ref": 22.5692,
+       "digestpp": 70.3942,
+       "kisa-neon": 10.8244,
+       "kisa-ref": 7.9973,
+       "lsh256-rs": 14.22975,
+       "mcrypto": 9.78765,
+       "shimeji": 5.8909,
+       "shimeji-batch": 8.440750000000001,
+       "shimeji-portable": 7.3848
+      },
+      "ipc": {
+       "allcrypt": 3.223438797321886,
+       "cryptopp-ref": 2.638245928078975,
+       "digestpp": 2.5982637774134805,
+       "kisa-neon": 2.009358486382617,
+       "kisa-ref": 3.704875395445963,
+       "lsh256-rs": 2.860155659797256,
+       "mcrypto": 2.0713347943581963,
+       "shimeji": 3.5310054490824827,
+       "shimeji-batch": 2.5200959630364594,
+       "shimeji-portable": 3.660925143538078
+      },
+      "rust_vs_c": {
+       "hi": 1.0838461329935754,
+       "lo": 1.0792738071134507,
+       "ratio": 1.0829406348174628
+      },
+      "technique": {
+       "hi": 1.2547780439325211,
+       "lo": 1.2509286148443302,
+       "ratio": 1.253594527152048
+      },
+      "vs_best": {
+       "hi": 1.3588567156063076,
+       "lo": 1.350188277806859,
+       "name": "kisa-ref",
+       "ratio": 1.357568453037736
+      },
+      "vs_kisa": {
+       "hi": 1.3588445199660153,
+       "lo": 1.350188277806859,
+       "ratio": 1.357568453037736
+      }
+     },
+     "4096": {
+      "batch": {
+       "shimeji-batch": {
+        "hi": 0.9266788487894017,
+        "lo": 0.9255553400495155,
+        "ratio": 0.9261872146118723
+       }
+      },
+      "cyc": {
+       "allcrypt": 5.76715,
+       "cryptopp-ref": 11.7117,
+       "digestpp": 11.05725,
+       "kisa-neon": 5.7597,
+       "kisa-ref": 4.0567,
+       "lsh256-rs": 6.6701,
+       "mcrypto": 4.69235,
+       "shimeji": 2.9883,
+       "shimeji-batch": 4.38,
+       "shimeji-portable": 3.7695999999999996
+      },
+      "ipc": {
+       "allcrypt": 3.3391536547514806,
+       "cryptopp-ref": 2.643535951228259,
+       "digestpp": 2.5149472065839156,
+       "kisa-neon": 2.0150355053214577,
+       "kisa-ref": 3.746937165676535,
+       "lsh256-rs": 2.9179022803256327,
+       "mcrypto": 1.964388845674342,
+       "shimeji": 3.604156209215942,
+       "shimeji-batch": 2.5242237442922377,
+       "shimeji-portable": 3.735754456706282
+      },
+      "rust_vs_c": {
+       "hi": 1.0777056190817695,
+       "lo": 1.075432177325273,
+       "ratio": 1.0761619269949068
+      },
+      "technique": {
+       "hi": 1.2618705035971223,
+       "lo": 1.2598145854948293,
+       "ratio": 1.2614530000334636
+      },
+      "vs_best": {
+       "hi": 1.3580800642656314,
+       "lo": 1.3568836034589458,
+       "name": "kisa-ref",
+       "ratio": 1.3575276913295184
+      },
+      "vs_kisa": {
+       "hi": 1.3580800642656314,
+       "lo": 1.3568836034589458,
+       "ratio": 1.3575276913295184
+      }
+     },
+     "64": {
+      "batch": {
+       "shimeji-batch": {
+        "hi": 0.960719815355217,
+        "lo": 0.9565733215648965,
+        "ratio": 0.9602522134839863
+       }
+      },
+      "cyc": {
+       "allcrypt": 35.49505,
+       "cryptopp-ref": 46.13575,
+       "digestpp": 252.76119999999997,
+       "kisa-neon": 21.510150000000003,
+       "kisa-ref": 16.6912,
+       "lsh256-rs": 33.7155,
+       "mcrypto": 34.02955,
+       "shimeji": 12.2025,
+       "shimeji-batch": 17.3821,
+       "shimeji-portable": 15.21185
+      },
+      "ipc": {
+       "allcrypt": 3.186630248443093,
+       "cryptopp-ref": 2.649455140536352,
+       "digestpp": 2.616172893624497,
+       "kisa-neon": 2.0063272455096777,
+       "kisa-ref": 3.6733488305214728,
+       "lsh256-rs": 2.6962791594370543,
+       "mcrypto": 1.8320518490547186,
+       "shimeji": 3.4662487195246876,
+       "shimeji-batch": 2.5084253341080767,
+       "shimeji-portable": 3.6001998442004095
+      },
+      "rust_vs_c": {
+       "hi": 1.1011779526312666,
+       "lo": 1.0922548830329941,
+       "ratio": 1.097249841406535
+      },
+      "technique": {
+       "hi": 1.2486413154518188,
+       "lo": 1.2444945940955625,
+       "ratio": 1.246617496414669
+      },
+      "vs_best": {
+       "hi": 1.3710152901180839,
+       "lo": 1.36361890989898,
+       "name": "kisa-ref",
+       "ratio": 1.3678508502356073
+      },
+      "vs_kisa": {
+       "hi": 1.3710005912883518,
+       "lo": 1.3636241078833087,
+       "ratio": 1.3678508502356073
+      }
+     }
+    },
+    "over": {}
+   },
+   "repetitions": 13230,
+   "repetitions_all": 13230,
+   "runs": [
+    {
+     "commit": "e4a255c",
+     "file": "oracle-2-1.tsv",
+     "repetitions": 4410,
+     "started": "2026-12-16T23:31:55Z"
+    },
+    {
+     "commit": "e4a255c",
+     "file": "oracle-2-2.tsv",
+     "repetitions": 4410,
+     "started": "2026-12-16T23:33:40Z"
+    },
+    {
+     "commit": "e4a255c",
+     "file": "oracle-2-3.tsv",
+     "repetitions": 4410,
+     "started": "2026-12-16T23:35:21Z"
+    }
+   ]
+  }
  },
  "spread": {
   "i9": {

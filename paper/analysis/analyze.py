@@ -11,6 +11,7 @@ results/ksphincs/ of each machine that has them, named the same way
 (SPHINCS+ and K-SPHINCS+ over KISA's C, on the i9 also KISA's AVX2 code,
 and shimeji),
 results/efficiency/<host>-<n>.tsv (each machine's efficiency cores),
+results/servers/<host>-<n>.tsv (each server in SERVERS),
 results/asm-barrier/*.tsv, paper/data/footprint-<host>.json (written by
 footprint.py on each machine), results/toolchains/ (stable against nightly
 rustc), results/fuzz/ (libFuzzer's final statistics), the earlier M6 run
@@ -80,6 +81,8 @@ MACHINES = {
         "ksphincs": "ns_per_op",
     },
 }
+# Servers, by the host name of their runs in results/servers/.
+SERVERS = {"n1": "oracle-2"}
 # The paper reports one digest per family. The others differ only in IV
 # and output length; `spread` below measures how little that changes.
 DIGESTS = {"lsh256": "lsh256-256", "lsh512": "lsh512-512"}
@@ -388,6 +391,8 @@ def main():
     numbers["unsafe"] = unsafe_lines()
     numbers["relative"] = relative(numbers)
     numbers["instructions"] = instructions(numbers)
+    # Last, so that its draws leave the other intervals as they are.
+    numbers["servers"] = servers()
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "numbers.json").write_text(json.dumps(numbers, indent=1, sort_keys=True) + "\n")
     figures(numbers)
@@ -487,16 +492,39 @@ def efficiency():
     speedup of shimeji's default code over KISA's C (vs_kisa), over the
     fastest other one-message implementation (vs_best, which names it) and
     over its own portable variant (technique), the speedup of the portable
-    variant over KISA's C (rust_vs_c), the speedup of each batch
-    over KISA's C, and every implementation's instructions per cycle; then
-    the geometric means of the speedups over the lengths."""
-    return {m: efficiency_on(spec) for m, spec in MACHINES.items()}
+    variant over KISA's C (rust_vs_c), the speedup of each batch over KISA's
+    C (batch), and every implementation's instructions per cycle; then the
+    geometric means of the speedups over the lengths, and of each batch's
+    over shimeji's default code (batch_vs_shimeji) and over KISA's fastest
+    code at each length (batch_vs_kisa_best)."""
+    return {m: core_runs("efficiency", spec["host"], spec["efficiency_cpus"]) for m, spec in MACHINES.items()}
 
 
-def efficiency_on(spec):
-    """One machine's entry of `efficiency`."""
-    paths = run_files("efficiency", spec["host"])
-    header, runs, rows = read_runs(paths, spec["efficiency_cpus"])
+def servers():
+    """The same as `efficiency` for each server in SERVERS, from the runs in
+    results/servers/, and on x86-64 the speedups of one implementation over
+    another that show what the lane-crossing permutes cost (`over`)."""
+    out = {}
+    for m, host in SERVERS.items():
+        out[m] = core_runs("servers", host)
+        for fam in DIGESTS:
+            per = out[m][fam]["lengths"]
+            pairs = [(v + "-avx2", v + "-ssse3") for v in ("kisa", "lsh-simd", "shimeji")] + [
+                ("shimeji", "shimeji-ssse3"), ("shimeji", "kisa-avx2"), ("shimeji", "kisa-ssse3"),
+            ]
+            out[m][fam]["over"] = {
+                f"{a}/{b}": geomean(c["cyc"][b] / c["cyc"][a] for c in per.values())
+                for a, b in pairs
+                if all(a in c["cyc"] and b in c["cyc"] for c in per.values())
+            }
+    return out
+
+
+def core_runs(kind, host, cpus=None):
+    """The runs results/<kind>/<host>-<n>.tsv of one kind of core, reduced as
+    `efficiency` describes."""
+    paths = run_files(kind, host)
+    header, runs, rows = read_runs(paths, cpus)
     _, _, all_rows = read_runs(paths)
     s = series(rows)
     cyc = "cycles_per_byte"
@@ -537,6 +565,8 @@ def efficiency_on(spec):
             "geomean": {
                 **{k: geomean(per[str(l)][k]["ratio"] for l in lengths) for k in ("vs_kisa", "vs_best", "technique", "rust_vs_c") if k in first},
                 "batch": {i: geomean(per[str(l)]["batch"][i]["ratio"] for l in lengths) for i in first["batch"]},
+                "batch_vs_shimeji": {i: geomean(per[str(l)]["cyc"]["shimeji"] / per[str(l)]["cyc"][i] for l in lengths) for i in first["batch"]},
+                "batch_vs_kisa_best": {i: geomean(min(v for k, v in per[str(l)]["cyc"].items() if k.startswith("kisa")) / per[str(l)]["cyc"][i] for l in lengths) for i in first["batch"]},
             },
         }
     return out

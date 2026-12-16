@@ -76,27 +76,66 @@ These speedups mix two comparisons, one between languages and one between techni
 
 Neither shimeji nor KISA's code allocates memory. Hashing a 1000-byte message, shimeji's default code uses #num(calc.min(..peaks)) to #num(calc.max(..peaks)) bytes of stack, measured in a fresh thread's stack filled with a known pattern. Every variant of KISA's code, which keeps its context and its expanded sub-messages there, uses at least #pct(calc.floor(extra * 100) / 100) more on the same machine and digest.
 
-== Efficiency Cores <efficiency>
+== Other Cores <cores>
 
 #let e = n.efficiency.m6
 #let ei = n.efficiency.i9
+#let a1 = n.servers.n1
 #let eg(fam, k) = e.at(fam).geomean.at(k)
 #let eig(fam, k) = ei.at(fam).geomean.at(k)
-#let e-others(x, fam) = lengths.map(l => x.at(fam).lengths.at(str(l)).vs_best)
-#let e-ipc = fams.map(f => integer.map(i => e.at(f).lengths.at(str(big)).ipc.at(i))).flatten()
-#assert(e.runs.len() == 3 and e.runs.all(r => r.commit == e.runs.at(0).commit) and e.repetitions == e.repetitions_all)
-#assert(fams.all(f => eg(f, "vs_kisa") > geo("m6", f) and eg(f, "rust_vs_c") > lang.m6.at(f).rust_vs_c and eg(f, "technique") > 1))
-#assert(calc.max(..e-ipc) < rate("m6", integer).at(0))
+#let ag(fam, k) = a1.at(fam).geomean.at(k)
+#let others(x, fam) = lengths.map(l => x.at(fam).lengths.at(str(l)).vs_best)
+#let at-big(x, fam, k, imp) = x.at(fam).lengths.at(str(big)).at(k).at(imp)
+#let rates(x, imps) = fams.map(f => imps.map(i => at-big(x, f, "ipc", i))).flatten()
+#let three-runs(x) = x.runs.len() == 3 and x.runs.all(r => r.commit == x.runs.at(0).commit) and x.repetitions == x.repetitions_all
+#assert((e, ei, a1).all(three-runs))
+#let xar = "shimeji-batch-xar"
+#let shift = "shimeji-batch"
+#let core-row(name, x, batch-512) = (name, ..fams.map(f => r2(x.at(f).geomean.vs_best)), r2(x.lsh256.geomean.batch_vs_kisa_best.at(shift)), r2(x.lsh512.geomean.batch_vs_kisa_best.at(batch-512)))
+#let main-row(name, m, batch-512) = (name, ..fams.map(f => r2(geo(m, f))), r2(batch-geo(m, "lsh256", shift, "vs_kisa_best")), r2(batch-geo(m, "lsh512", batch-512, "vs_kisa_best")))
 
-The M6’s six Efficiency cores run the integer code paths at #r1(calc.min(..e-ipc)) to #r1(calc.max(..e-ipc)) instructions per cycle on a 1 MiB message, against #r1(rate("m6", integer).at(0)) to #r1(rate("m6", integer).at(1)) on a Super core. macOS keeps a thread at the background quality of service on them, and three runs there, for LSH-256-256 and LSH-512-512 at commit #e.runs.at(0).commit, gave #num(e.repetitions) repetitions, all on CPUs 0 to 5, at a median clock of #r2(e.clock_ghz) GHz. As geometric means over the lengths, shimeji's default code runs #r2(eg("lsh256", "technique")) and #r2(eg("lsh512", "technique")) times as fast as its portable variant, against #r2(lang.m6.lsh256.technique) and #r2(lang.m6.lsh512.technique) on the Super cores, so the hybrid split still pays on the narrower core. Its speedup over KISA's C grows from #pair(geo("m6", "lsh256"), geo("m6", "lsh512")) to #r2(eg("lsh256", "vs_kisa")) and #r2(eg("lsh512", "vs_kisa")), because shimeji's portable variant, at #r2(lang.m6.lsh256.rust_vs_c) and #r2(lang.m6.lsh512.rust_vs_c) times the speed of KISA's C on a Super core, runs #r2(eg("lsh256", "rust_vs_c")) and #r2(eg("lsh512", "rust_vs_c")) times as fast as it here. The fastest other code on these cores is mcrypto's on most lengths, and over the fastest at each length the speedups are #pair(eg("lsh256", "vs_best"), eg("lsh512", "vs_best")).#assert(fams.all(f => { let c = e-others(e, f).filter(b => b.name == "mcrypto").len(); c > lengths.len() / 2 and e-others(e, f).all(b => b.name in ("mcrypto", "kisa-ref")) })) Both kinds of core are Apple's own designs, and we did not measure an Arm Cortex core.
+@tab:cores gives shimeji's geometric-mean speedups on every kind of core we measured, on one message over the fastest other code at each length, and per message of a batch, with XAR on the M6, over KISA's fastest code. The runs below measured LSH-256-256 and LSH-512-512 three times on each core, and we compare them in cycles.
+
+#figure(
+  table(
+    columns: (1fr, auto, auto, auto, auto),
+    align: (left, right, right, right, right),
+    stroke: none,
+    table.hline(),
+    table.header(
+      [], table.cell(colspan: 2, align: center)[One message], table.cell(colspan: 2, align: center)[Batch],
+      [Core], [LSH-256], [LSH-512], [LSH-256], [LSH-512],
+    ),
+    table.hline(stroke: 0.5pt),
+    ..main-row([Apple M6, Super], "m6", xar),
+    ..core-row([Apple M6, Efficiency], e, xar),
+    ..core-row([Arm Neoverse N1], a1, shift),
+    ..main-row([Intel i9-13900K, P-core], "i9", shift),
+    ..core-row([Intel i9-13900K, E-core], ei, shift),
+    table.hline(),
+  ),
+  caption: [Geometric-mean speedups of shimeji on each core],
+) <tab:cores>
+
+#assert(fams.all(f => eg(f, "vs_kisa") > geo("m6", f) and eg(f, "rust_vs_c") > lang.m6.at(f).rust_vs_c and eg(f, "technique") > 1))
+#assert(calc.max(..rates(e, integer)) < rate("m6", integer).at(0))
+#assert(fams.all(f => others(e, f).filter(b => b.name == "mcrypto").len() > lengths.len() / 2 and others(e, f).all(b => b.name in ("mcrypto", "kisa-ref"))))
+*M6 Efficiency cores.* macOS keeps a thread at the background quality of service on the M6’s six Efficiency cores. The runs there, at commit #e.runs.at(0).commit, gave #num(e.repetitions) repetitions, all on CPUs 0 to 5, at a median clock of #r2(e.clock_ghz) GHz. These cores run the integer code paths at #r1(calc.min(..rates(e, integer))) to #r1(calc.max(..rates(e, integer))) instructions per cycle on a 1 MiB message, against #r1(rate("m6", integer).at(0)) to #r1(rate("m6", integer).at(1)) on a Super core. The hybrid split still pays on the narrower core: shimeji's default code runs #r2(eg("lsh256", "technique")) and #r2(eg("lsh512", "technique")) times as fast as its portable variant, against #r2(lang.m6.lsh256.technique) and #r2(lang.m6.lsh512.technique) on the Super cores. Its speedup over KISA's C grows from #pair(geo("m6", "lsh256"), geo("m6", "lsh512")) to #r2(eg("lsh256", "vs_kisa")) and #r2(eg("lsh512", "vs_kisa")), because shimeji's portable variant, at #r2(lang.m6.lsh256.rust_vs_c) and #r2(lang.m6.lsh512.rust_vs_c) times the speed of KISA's C on a Super core, runs #r2(eg("lsh256", "rust_vs_c")) and #r2(eg("lsh512", "rust_vs_c")) times as fast as it here. The fastest other code is mcrypto's at most lengths.
+
+#let a-ins(fam, imp) = at-big(a1, fam, "cyc", imp) * at-big(a1, fam, "ipc", imp)
+#let a-mc = lengths.filter(l => a1.lsh256.lengths.at(str(l)).vs_best.name == "mcrypto")
+#let a-over = a-mc.map(l => a1.lsh256.lengths.at(str(l)).vs_best.ratio)
+#assert(a-mc == lengths.slice(2) and others(a1, "lsh256").slice(0, 2).all(b => b.name == "kisa-ref") and others(a1, "lsh512").all(b => b.name == "kisa-ref"))
+#assert(calc.min(..rates(a1, integer)) > 3.5 and calc.max(..rates(a1, integer)) < 4)
+*Neoverse N1.* This core, which Arm designed for servers, decodes four instructions per cycle and has three ALUs and two vector units @pellegrini2020neoverse. We measured one in a two-core virtual machine of Oracle Cloud on Linux #a1.header.os.split(" ").at(1), with every compiler at its default target for AArch64. The runs, at commit #a1.runs.at(0).commit, gave #num(a1.repetitions) repetitions. They cover the implementations of the M6 except go-krypto, whose NEON code executes an instruction of the SHA-3 extension without checking for it and crashes on the N1, which lacks that extension. KISA's C and shimeji's portable and hybrid variants nearly fill the decoder, at #r1(calc.min(..rates(a1, integer))) to #r1(calc.max(..rates(a1, integer))) instructions per cycle on a 1 MiB message, so their speed follows their instruction counts, as on the M6. The hybrid variant retires #r1(a-ins("lsh256", "shimeji")) per byte of LSH-256 against #r1(a-ins("lsh256", "kisa-ref")) for KISA's C, and #r1(a-ins("lsh512", "shimeji")) against #r1(a-ins("lsh512", "kisa-ref")) for LSH-512.#assert(fams.all(f => a-ins(f, "shimeji") < a-ins(f, "shimeji-portable") and a-ins(f, "shimeji") < a-ins(f, "kisa-ref"))) As geometric means it runs #r2(ag("lsh256", "vs_kisa")) and #r2(ag("lsh512", "vs_kisa")) times as fast as KISA's C, and #r2(ag("lsh256", "technique")) and #r2(ag("lsh512", "technique")) times as fast as the portable variant. KISA's C is the fastest other code for LSH-512, but for LSH-256 mcrypto's is from #size(a-mc.first()) on, and over it the speedup is #r2(calc.min(..a-over)) to #r2(calc.max(..a-over)).
 
 #let e-ssse3 = ("shimeji-ssse3", "kisa-ssse3", "lsh-simd-ssse3")
-#let e-rate(imps) = { let xs = imps.map(i => ei.lsh512.lengths.at(str(big)).ipc.at(i)); (calc.min(..xs), calc.max(..xs)) }
+#let e-rate(imps) = { let xs = imps.map(i => at-big(ei, "lsh512", "ipc", i)); (calc.min(..xs), calc.max(..xs)) }
 #let p-rate(imps) = (lo("i9", "lsh512", imps, ipc), hi("i9", "lsh512", imps, ipc))
-#let e256 = e-others(ei, "lsh256")
-#assert(ei.runs.len() == 3 and ei.runs.all(r => r.commit == ei.runs.at(0).commit) and ei.repetitions == ei.repetitions_all and r1(ei.clock_ghz) == "2.2")
-#assert(fams.all(f => e-others(ei, f).all(b => b.name in ("kisa-ssse3", "lsh-simd-ssse3"))))
+#let e256 = others(ei, "lsh256")
+#assert(r1(ei.clock_ghz) == "2.2")
+#assert(fams.all(f => others(ei, f).all(b => b.name in ("kisa-ssse3", "lsh-simd-ssse3"))))
 #assert(avx2-512.all(i => e-rate((i,)).at(1) < 0.6 * ipc("i9", "lsh512", big, i)) and e-ssse3.all(i => e-rate((i,)).at(0) > 0.9 * ipc("i9", "lsh512", big, i)))
-The i9’s sixteen E-cores run the same AVX2 instructions as its P-cores, but split a 256-bit instruction into two micro-operations, and `vpermq` takes six cycles on them instead of three @abel2019uops. Three runs pinned to one of them, CPU 28, at its #r1(ei.clock_ghz) GHz base clock and at commit #ei.runs.at(0).commit, gave #num(ei.repetitions) repetitions. The fastest other code there is the SSSE3 code of KISA or Kim et al. at every length. shimeji's LSH-256 kernel keeps its state in 128-bit registers and as a geometric mean runs at #r2(eig("lsh256", "vs_best")) times the speed of the fastest other code, between #r2(calc.min(..e256.map(b => b.ratio))) and #r2(calc.max(..e256.map(b => b.ratio))) at each length, with every 95% interval between #fix(calc.min(..e256.map(b => b.lo)), 3) and #fix(calc.max(..e256.map(b => b.hi)), 3). Its LSH-512 kernel fills 256-bit registers and runs at only #r2(eig("lsh512", "vs_best")) times that speed. On a 1 MiB message, the AVX2 kernels of LSH-512 retire #r1(e-rate(avx2-512).at(0)) to #r1(e-rate(avx2-512).at(1)) instructions per cycle here against #r1(p-rate(avx2-512).at(0)) to #r1(p-rate(avx2-512).at(1)) on a P-core, while the SSSE3 code of shimeji, KISA and Kim et al. keeps at least #pct(calc.floor(100 * calc.min(..e-ssse3.map(i => e-rate((i,)).at(0) / ipc("i9", "lsh512", big, i)))) / 100) of its rate. #let own = calc.pow(lengths.map(l => { let c = ei.lsh512.lengths.at(str(l)).cyc; calc.min(c.at("kisa-ssse3"), c.at("lsh-simd-ssse3")) / c.at("shimeji-ssse3") }).product(), 1 / lengths.len())
+*i9 E-cores.* The i9’s sixteen E-cores run the same AVX2 instructions as its P-cores, but split a 256-bit instruction into two micro-operations, and `vpermq` takes six cycles on them instead of three @abel2019uops. The runs, at commit #ei.runs.at(0).commit, were pinned to one of them, CPU 28, at its #r1(ei.clock_ghz) GHz base clock and gave #num(ei.repetitions) repetitions. The fastest other code there is the SSSE3 code of KISA or Kim et al. at every length. shimeji's LSH-256 kernel keeps its state in 128-bit registers and as a geometric mean runs at #r2(eig("lsh256", "vs_best")) times the speed of the fastest other code, between #r2(calc.min(..e256.map(b => b.ratio))) and #r2(calc.max(..e256.map(b => b.ratio))) at each length, with every 95% interval between #fix(calc.min(..e256.map(b => b.lo)), 3) and #fix(calc.max(..e256.map(b => b.hi)), 3). Its LSH-512 kernel fills 256-bit registers and runs at only #r2(eig("lsh512", "vs_best")) times that speed. On a 1 MiB message, the AVX2 kernels of LSH-512 retire #r1(e-rate(avx2-512).at(0)) to #r1(e-rate(avx2-512).at(1)) instructions per cycle here against #r1(p-rate(avx2-512).at(0)) to #r1(p-rate(avx2-512).at(1)) on a P-core, while the SSSE3 code of shimeji, KISA and Kim et al. keeps at least #pct(calc.floor(100 * calc.min(..e-ssse3.map(i => e-rate((i,)).at(0) / ipc("i9", "lsh512", big, i)))) / 100) of its rate. #let own = calc.pow(lengths.map(l => { let c = ei.lsh512.lengths.at(str(l)).cyc; calc.min(c.at("kisa-ssse3"), c.at("lsh-simd-ssse3")) / c.at("shimeji-ssse3") }).product(), 1 / lengths.len())
 #assert(lengths.all(l => { let x = ei.lsh512.lengths.at(str(l)); x.cyc.at("shimeji-ssse3") < x.cyc.shimeji and x.vs_best.name in ("kisa-ssse3", "lsh-simd-ssse3") }))
 Both kinds of core report the same CPU features, so `digest`, which chooses its kernel by them, runs the AVX2 kernel on both, although shimeji's SSSE3 kernel runs at #r2(own) times the speed of the fastest other code on an E-core.
