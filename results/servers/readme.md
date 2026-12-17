@@ -21,6 +21,20 @@ versions and every flag; each `-summary.txt` is `harness summary` of it.
   GHz by the clock on the wall, because the host shares its cores between
   virtual machines and the cycle counter counts only the thread. the paper
   compares implementations on this CPU by the cycles its counters report.
+- `ampereone-1.tsv`, `ampereone-2.tsv`, `ampereone-3.tsv`: an AmpereOne
+  A192-32X, which Linux reports as Ampere-1a, in a KVM virtual machine of
+  Cherry Servers with four cores, Ubuntu 24.04 on Linux 6.8.0. the `cpu`
+  line of the headers is empty, as on the N1. three runs of `harness bench
+  --cpu 2 --digest lsh256-256,lsh512-512 --reps 30`, one after the other,
+  with every implementation the harness builds there. 5,040 repetitions
+  each, all on CPU 2, with interrupts that can move kept off CPU 2 and
+  `kernel.perf_event_paranoid` at 1. the median clock is 3.17 GHz, and
+  single repetitions ran as low as 2.2 GHz by the clock on the wall.
+- the AmpereOne has the SHA-3 extension, so its harness was built with
+  `RUSTFLAGS="-C target-feature=+sha3"`, which `shimeji-batch-xar` needs.
+  of the implementations the N1 also ran, only shimeji's LSH-512 batch
+  retires a different number of instructions per byte with it; every other
+  one is within 0.1% of its count on the N1.
 - `epyc-9124p-1.tsv`, `epyc-9124p-2.tsv`, `epyc-9124p-3.tsv`: an AMD EPYC
   9124 (Zen 4), 16 cores of two threads each, a bare-metal server of Cherry
   Servers with Ubuntu 24.04 on Linux 6.8.0 and nothing else running. three
