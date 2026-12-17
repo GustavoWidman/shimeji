@@ -1,4 +1,4 @@
-# runs on servers, 2026-12-16
+# runs on servers, 2026-12-16 and 2026-12-17
 
 LSH-256-256 and LSH-512-512 on CPUs of other designs than the M6 and the i9,
 with rustc 1.102.0-nightly (2026-11-12), clang 21.1.8 and Mojo 1.0.0. each
@@ -21,5 +21,19 @@ versions and every flag; each `-summary.txt` is `harness summary` of it.
   GHz by the clock on the wall, because the host shares its cores between
   virtual machines and the cycle counter counts only the thread. the paper
   compares implementations on this CPU by the cycles its counters report.
+- `epyc-9124p-1.tsv`, `epyc-9124p-2.tsv`, `epyc-9124p-3.tsv`: an AMD EPYC
+  9124 (Zen 4), 16 cores of two threads each, a bare-metal server of Cherry
+  Servers with Ubuntu 24.04 on Linux 6.8.0 and nothing else running. three
+  runs of `harness bench --cpu 8 --digest lsh256-256,lsh512-512 --reps 30`,
+  one after the other, with every implementation the harness builds there.
+  7,980 repetitions each, all on CPU 8. the other thread of CPU 8's core
+  was offline, every core ran the `performance` governor, interrupts that
+  can move were kept off CPU 8, and `kernel.perf_event_paranoid` was 1 so
+  that the counters count. the median clock is 2.99 GHz.
+- on the EPYC, digestpp's LSH-512 ran up to 1.44 times slower in the first
+  run than in the other two, at the same instructions per byte and with
+  repetitions within 0.7% of each other inside each run. no other series
+  differs between runs by more than 10%, and digestpp is never the fastest
+  code there.
 - the runs are at commit e4a255c, whose library and reference code are those
   of the runs in `../batch/` and `../efficiency/`.
