@@ -26,8 +26,8 @@ machine's runs. With more than one run, each resample first draws as many
 runs as there are, with replacement and the same runs for every series of
 the machine, and then the repetitions within each drawn run, so the
 intervals hold the differences between runs as well. Speedups compare each machine's `metric`, and
-K-SPHINCS+ speedups its `ksphincs` metric: cycles on the M6, time on the
-i9. The M6 keeps only the repetitions that ran on its two Super cores, 6
+K-SPHINCS+ speedups its `ksphincs` metric: cycles on the M6 and the
+servers, time on the i9. The M6 keeps only the repetitions that ran on its two Super cores, 6
 and 7, as the runs' summaries do.
 
 Batched entries hash several messages per call and are timed per message:
@@ -82,7 +82,7 @@ MACHINES = {
     },
 }
 # Servers, by the host name of their runs in results/servers/.
-SERVERS = {"n1": "oracle-2"}
+SERVERS = {"n1": "oracle-2", "zen4": "epyc-9124p", "ampereone": "ampereone"}
 # The paper reports one digest per family. The others differ only in IV
 # and output length; `spread` below measures how little that changes.
 DIGESTS = {"lsh256": "lsh256-256", "lsh512": "lsh512-512"}
@@ -391,8 +391,11 @@ def main():
     numbers["unsafe"] = unsafe_lines()
     numbers["relative"] = relative(numbers)
     numbers["instructions"] = instructions(numbers)
-    # Last, so that its draws leave the other intervals as they are.
+    # Last, so that their draws leave the other intervals as they are.
     numbers["servers"] = servers()
+    numbers["ksphincs"].update(ksphincs({
+        m: {"host": host, "cpus": None, "ksphincs": "cycles_per_op"} for m, host in SERVERS.items()
+    }))
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "numbers.json").write_text(json.dumps(numbers, indent=1, sort_keys=True) + "\n")
     figures(numbers)
@@ -419,8 +422,8 @@ def derived(numbers):
     return out
 
 
-def ksphincs():
-    """K-SPHINCS+ on each machine with runs in results/ksphincs/, keyed by
+def ksphincs(machines=MACHINES):
+    """K-SPHINCS+ on each of `machines` with runs in results/ksphincs/, keyed by
     machine: for each parameter set and operation, the median cycles, time
     and instructions of every instance (provider and framework), and the
     speedup of each shimeji instance, in the machine's `ksphincs` metric,
@@ -431,7 +434,7 @@ def ksphincs():
     shimeji instance."""
     columns = {"cyc": "cycles_per_op", "ns": "ns_per_op", "ins": "instructions_per_op"}
     out = {}
-    for m, spec in MACHINES.items():
+    for m, spec in machines.items():
         paths = run_files("ksphincs", spec["host"])
         if not paths:
             continue
