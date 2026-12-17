@@ -21,4 +21,4 @@
 
 *Batches.* The batch speedups are for messages of equal length. When the lengths differ, the longer messages finish one at a time. XAR needs the SHA-3 extension at compile time, which Rust's Linux target for ARM does not enable by default, and without it the LSH-512 batch is no faster than `digest` on the M6’s Super cores and slower on the N1.
 
-*#KS.* Our instance fixes details that Sim et al. leave open, so other instances do not verify its signatures, and we timed it only on the M6 and on the i9’s P-cores.
+*#KS.* Our instance fixes details that Sim et al. leave open, so other instances do not verify its signatures, and we timed it only on the M6, the i9’s P-cores and the EPYC.

@@ -64,7 +64,7 @@
 #let batch-geo(m, fam, imp, vs) = n.batch_geomean.at(m).at(fam).at(imp).at(vs)
 // The batched K-SPHINCS+ instance of each machine: four LSH-256 messages in
 // NEON registers, eight in AVX2 registers.
-#let ks-batch = (m6: "shimeji-batch/x4", i9: "shimeji-batch/x8")
+#let ks-batch = (m6: "shimeji-batch/x4", i9: "shimeji-batch/x8", zen4: "shimeji-batch/x8")
 // K-SPHINCS+ signing with shimeji's batches over KISA's fastest code, in
 // the machine's metric, for each parameter set.
 #let ks-sign(m) = ("128f", "128s", "192f", "192s", "256f", "256s").map(s => n.ksphincs.at(m).sets.at(s).sign.vs_kisa_best.at(ks-batch.at(m)).ratio)
