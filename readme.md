@@ -42,11 +42,11 @@ state, so that a prefix the messages share is compressed once.
 
 The paper describes the implementation and measures it against nine other
 implementations in C, C++, Go, Mojo and Rust on an Apple M6 and an Intel
-Core i9-13900K, and against six of them on an Arm Neoverse N1. It also
-measures K-SPHINCS+, SPHINCS+ with LSH in place of SHA-2, built from the
-SPHINCS+ reference code with LSH from KISA's C code, from KISA's SSSE3 and
-AVX2 code on x86-64, or from shimeji (`ksphincs/readme.md` gives the
-construction).
+Core i9-13900K, against six of them on an Arm Neoverse N1, seven on an
+AmpereOne and all nine on an AMD EPYC 9124. It also measures K-SPHINCS+,
+SPHINCS+ with LSH in place of SHA-2, built from the SPHINCS+ reference code
+with LSH from KISA's C code, from KISA's SSSE3 and AVX2 code on x86-64, or
+from shimeji (`ksphincs/readme.md` gives the construction).
 
 ## Using the crate
 
