@@ -1,15 +1,35 @@
-//! LSH-256 and LSH-512, the hash functions of the Korean standard KS X 3262.
+//! LSH-256 and LSH-512, the cryptographic hash functions of the Korean
+//! standard KS X 3262, in pure Rust: `no_std`, no dependencies, and SIMD code
+//! for ARM and x86-64.
+//!
+//! This is not locality-sensitive hashing, which has the same abbreviation.
+//!
+//! # One message
 //!
 //! ```
-//! let digest = shimeji::Lsh256_256::digest(b"abc");
-//! assert_eq!(digest.len(), 32);
+//! use shimeji::Lsh256_256;
+//!
+//! let digest: [u8; 32] = Lsh256_256::digest(b"abc");
+//!
+//! // The same message, arriving in parts.
+//! let mut hasher = Lsh256_256::new();
+//! hasher.update(b"a");
+//! hasher.update(b"bc");
+//! assert_eq!(hasher.finalize(), digest);
 //! ```
 //!
-//! `digest_batch` hashes several independent messages at once, one per lane
-//! of a SIMD register: [`lsh256::LANES`] for LSH-256 and [`lsh512::LANES`]
-//! for LSH-512, 4 and 2 in a NEON register on aarch64, 8 and 4 in an AVX2
-//! register on x86-64. x86-64 CPUs without AVX2, and other targets, hash
-//! them one by one.
+//! The six types are named after the function and the length of the digest in
+//! bits, from [`Lsh256_224`] to [`Lsh512_512`]. They all give different
+//! digests of the same message, also where the lengths are equal. One message
+//! at a time, LSH-256 is the faster function up to 64 bytes and LSH-512 from
+//! 256 bytes up.
+//!
+//! # Several messages at once
+//!
+//! `digest_batch` hashes [`lsh256::LANES`] or [`lsh512::LANES`] independent
+//! messages, one per lane of a SIMD register: 4 and 2 on aarch64, 8 and 4 on
+//! x86-64 CPUs with AVX2. Other CPUs hash them one by one, with the same
+//! result. It pays off most when the messages have the same length.
 //!
 //! ```
 //! use shimeji::{Lsh256_256, lsh256};
@@ -19,6 +39,21 @@
 //! let digests = Lsh256_256::digest_batch(messages);
 //! assert_eq!(digests[2], Lsh256_256::digest(b"three"));
 //! ```
+//!
+//! When the messages share a prefix, such as a key, `finalize_batch`
+//! ([LSH-256](Lsh256::finalize_batch), [LSH-512](Lsh512::finalize_batch))
+//! finishes several of them from one hasher that has absorbed it.
+//!
+//! # Which code runs
+//!
+//! On x86-64, the first hash asks the CPU which features it has, and the crate
+//! runs its AVX2, SSSE3 or portable code. On aarch64, the choice is made when
+//! the crate is compiled: every such CPU has NEON, and LSH-512 batches are
+//! faster in builds with the `sha3` target feature, which Rust enables by
+//! default on macOS and not on Linux.
+//!
+//! The [readme](https://github.com/GustavoWidman/shimeji#how-fast) compares
+//! its speed with other implementations.
 #![no_std]
 #![allow(non_camel_case_types)]
 
@@ -50,3 +85,8 @@ pub type Lsh512_256 = Lsh512<32>;
 pub type Lsh512_384 = Lsh512<48>;
 /// LSH-512-512.
 pub type Lsh512_512 = Lsh512<64>;
+
+/// Runs the readme's examples with the documentation's.
+#[cfg(doctest)]
+#[doc = include_str!("../readme.md")]
+struct Readme;
