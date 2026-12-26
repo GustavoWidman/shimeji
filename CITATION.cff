@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use shimeji or its measurements, please cite the paper."
+title: shimeji
+type: software
+authors:
+  - family-names: Widman
+    given-names: Gustavo Wagon
+  - family-names: Wandermurem
+    given-names: João Victor
+repository-code: "https://github.com/GustavoWidman/shimeji"
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "Fast LSH-256 and LSH-512 in Pure Rust on ARM and x86"
+  authors:
+    - family-names: Widman
+      given-names: Gustavo Wagon
+    - family-names: Wandermurem
+      given-names: João Victor
+  institution:
+    name: "Instituto de Tecnologia e Liderança (Inteli)"
+  year: 2026
+  url: "https://github.com/GustavoWidman/shimeji/blob/main/fast_lsh_256_and_lsh_512_in_pure_rust_on_arm_and_x86.pdf"
