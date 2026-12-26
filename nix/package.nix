@@ -104,7 +104,7 @@ craneLib.buildPackage (
     };
 
     meta = {
-      description = "LSH-256 and LSH-512 (KS X 3262) hash functions";
+      description = "korea's standard hash functions, lsh-256 and lsh-512 (ks x 3262), in pure rust";
       homepage = "https://github.com/GustavoWidman/shimeji";
       license = lib.licenses.mit;
     };
