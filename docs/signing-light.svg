@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="260" viewBox="0 0 600 260" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<title>one k-sphincs+-128f signature, milliseconds (less is better). apple m6: shimeji, batches 5.4, shimeji, one by one 8.7, kisa&#x27;s c 10.0; intel core i9-13900k, held at 3 ghz: shimeji, batches 7.8, shimeji, one by one 17.2, kisa&#x27;s c 17.3</title>
+<text x="0" y="17" fill="#1f2328" font-size="16" font-weight="600" text-anchor="start">one k-sphincs+-128f signature, milliseconds (less is better)</text>
+<text x="0" y="50" fill="#59636e" font-size="14" font-weight="400" text-anchor="start">apple m6</text>
+<text x="0" y="78.5" fill="#1f2328" font-size="15" font-weight="600" text-anchor="start">shimeji, batches</text>
+<path fill="#d6002a" d="M212 66.0h97.9a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-97.9z"/>
+<text x="321.9" y="78.5" fill="#1f2328" font-size="15" font-weight="600" text-anchor="start">5.4</text>
+<text x="0" y="105.5" fill="#1f2328" font-size="15" font-weight="600" text-anchor="start">shimeji, one by one</text>
+<path fill="#d6002a" d="M212 93.0h159.9a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-159.9z"/>
+<text x="383.9" y="105.5" fill="#1f2328" font-size="15" font-weight="600" text-anchor="start">8.7</text>
+<text x="0" y="132.5" fill="#1f2328" font-size="15" font-weight="400" text-anchor="start">kisa&#x27;s c</text>
+<path fill="#8c959f" d="M212 120.0h184.0a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-184.0z"/>
+<text x="408.0" y="132.5" fill="#1f2328" font-size="15" font-weight="400" text-anchor="start">10.0</text>
+<text x="0" y="165" fill="#59636e" font-size="14" font-weight="400" text-anchor="start">intel core i9-13900k, held at 3 ghz</text>
+<text x="0" y="193.5" fill="#1f2328" font-size="15" font-weight="600" text-anchor="start">shimeji, batches</text>
+<path fill="#d6002a" d="M212 181.0h142.7a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-142.7z"/>
+<text x="366.7" y="193.5" fill="#1f2328" font-size="15" font-weight="600" text-anchor="start">7.8</text>
+<text x="0" y="220.5" fill="#1f2328" font-size="15" font-weight="600" text-anchor="start">shimeji, one by one</text>
+<path fill="#d6002a" d="M212 208.0h319.7a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-319.7z"/>
+<text x="543.7" y="220.5" fill="#1f2328" font-size="15" font-weight="600" text-anchor="start">17.2</text>
+<text x="0" y="247.5" fill="#1f2328" font-size="15" font-weight="400" text-anchor="start">kisa&#x27;s c</text>
+<path fill="#8c959f" d="M212 235.0h322.0a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-322.0z"/>
+<text x="546.0" y="247.5" fill="#1f2328" font-size="15" font-weight="400" text-anchor="start">17.3</text>
+</svg>
