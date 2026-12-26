@@ -1,6 +1,6 @@
 [package]
 name = "shimeji"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.94"
 description = "korea's standard hash functions, lsh-256 and lsh-512 (ks x 3262), in pure rust"
