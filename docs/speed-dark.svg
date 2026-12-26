@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="692" viewBox="0 0 600 692" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<title>lsh-256-256 on one thread, gigabytes per second. apple m6: shimeji, 4 at once 3.05, shimeji 1.87, mcrypto, 2 at once 1.58, kisa&#x27;s c 1.49, digestpp (c++) 1.20, allcrypt (rust) 1.14, mcrypto (mojo) 0.90, go-krypto (go) 0.81, lsh256 (rust) 0.58, crypto++ (c++) 0.37; intel core i9-13900k, held at 3 ghz: shimeji, 8 at once 2.19, shimeji 1.04, mcrypto, 2 at once 1.16, kim et al. (c) 0.99, kisa&#x27;s c 0.97, go-krypto (go) 0.95, mcrypto (mojo) 0.83, choi and seo (c) 0.56, digestpp (c++) 0.48, crypto++ (c++) 0.42, lsh256 (rust) 0.36, allcrypt (rust) 0.30</title>
+<text x="0" y="17" fill="#f0f6fc" font-size="16" font-weight="600" text-anchor="start">lsh-256-256 on one thread, gigabytes per second</text>
+<text x="0" y="50" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start">apple m6</text>
+<text x="0" y="78.5" fill="#f0f6fc" font-size="15" font-weight="600" text-anchor="start">shimeji, 4 at once</text>
+<path fill="#ff5066" d="M212 66.0h322.0a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-322.0z"/>
+<text x="546.0" y="78.5" fill="#f0f6fc" font-size="15" font-weight="600" text-anchor="start">3.05</text>
+<text x="0" y="105.5" fill="#f0f6fc" font-size="15" font-weight="600" text-anchor="start">shimeji</text>
+<path fill="#ff5066" d="M212 93.0h196.2a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-196.2z"/>
+<text x="420.2" y="105.5" fill="#f0f6fc" font-size="15" font-weight="600" text-anchor="start">1.87</text>
+<text x="0" y="132.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">mcrypto, 2 at once</text>
+<path fill="#7d8590" d="M212 120.0h164.4a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-164.4z"/>
+<text x="388.4" y="132.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">1.58</text>
+<text x="0" y="159.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">kisa&#x27;s c</text>
+<path fill="#7d8590" d="M212 147.0h154.8a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-154.8z"/>
+<text x="378.8" y="159.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">1.49</text>
+<text x="0" y="186.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">digestpp (c++)</text>
+<path fill="#7d8590" d="M212 174.0h123.7a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-123.7z"/>
+<text x="347.7" y="186.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">1.20</text>
+<text x="0" y="213.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">allcrypt (rust)</text>
+<path fill="#7d8590" d="M212 201.0h117.3a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-117.3z"/>
+<text x="341.3" y="213.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">1.14</text>
+<text x="0" y="240.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">mcrypto (mojo)</text>
+<path fill="#7d8590" d="M212 228.0h92.7a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-92.7z"/>
+<text x="316.7" y="240.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">0.90</text>
+<text x="0" y="267.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">go-krypto (go)</text>
+<path fill="#7d8590" d="M212 255.0h83.0a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-83.0z"/>
+<text x="307.0" y="267.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">0.81</text>
+<text x="0" y="294.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">lsh256 (rust)</text>
+<path fill="#7d8590" d="M212 282.0h57.5a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-57.5z"/>
+<text x="281.5" y="294.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">0.58</text>
+<text x="0" y="321.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">crypto++ (c++)</text>
+<path fill="#7d8590" d="M212 309.0h35.9a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-35.9z"/>
+<text x="259.9" y="321.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">0.37</text>
+<text x="0" y="354" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start">intel core i9-13900k, held at 3 ghz</text>
+<text x="0" y="382.5" fill="#f0f6fc" font-size="15" font-weight="600" text-anchor="start">shimeji, 8 at once</text>
+<path fill="#ff5066" d="M212 370.0h230.2a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-230.2z"/>
+<text x="454.2" y="382.5" fill="#f0f6fc" font-size="15" font-weight="600" text-anchor="start">2.19</text>
+<text x="0" y="409.5" fill="#f0f6fc" font-size="15" font-weight="600" text-anchor="start">shimeji</text>
+<path fill="#ff5066" d="M212 397.0h106.6a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-106.6z"/>
+<text x="330.6" y="409.5" fill="#f0f6fc" font-size="15" font-weight="600" text-anchor="start">1.04</text>
+<text x="0" y="436.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">mcrypto, 2 at once</text>
+<path fill="#7d8590" d="M212 424.0h120.4a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-120.4z"/>
+<text x="344.4" y="436.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">1.16</text>
+<text x="0" y="463.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">kim et al. (c)</text>
+<path fill="#7d8590" d="M212 451.0h101.5a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-101.5z"/>
+<text x="325.5" y="463.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">0.99</text>
+<text x="0" y="490.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">kisa&#x27;s c</text>
+<path fill="#7d8590" d="M212 478.0h99.3a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-99.3z"/>
+<text x="323.3" y="490.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">0.97</text>
+<text x="0" y="517.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">go-krypto (go)</text>
+<path fill="#7d8590" d="M212 505.0h97.4a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-97.4z"/>
+<text x="321.4" y="517.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">0.95</text>
+<text x="0" y="544.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">mcrypto (mojo)</text>
+<path fill="#7d8590" d="M212 532.0h84.3a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-84.3z"/>
+<text x="308.3" y="544.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">0.83</text>
+<text x="0" y="571.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">choi and seo (c)</text>
+<path fill="#7d8590" d="M212 559.0h56.1a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-56.1z"/>
+<text x="280.1" y="571.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">0.56</text>
+<text x="0" y="598.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">digestpp (c++)</text>
+<path fill="#7d8590" d="M212 586.0h47.0a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-47.0z"/>
+<text x="271.0" y="598.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">0.48</text>
+<text x="0" y="625.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">crypto++ (c++)</text>
+<path fill="#7d8590" d="M212 613.0h40.5a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-40.5z"/>
+<text x="264.5" y="625.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">0.42</text>
+<text x="0" y="652.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">lsh256 (rust)</text>
+<path fill="#7d8590" d="M212 640.0h34.9a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-34.9z"/>
+<text x="258.9" y="652.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">0.36</text>
+<text x="0" y="679.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">allcrypt (rust)</text>
+<path fill="#7d8590" d="M212 667.0h27.5a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-27.5z"/>
+<text x="251.5" y="679.5" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start">0.30</text>
+</svg>
