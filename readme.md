@@ -260,8 +260,9 @@ minute. commits are conventional commits with a scope, like
 `fix(neon): keep the last lane`. a pull request also raises the version in
 `Cargo.toml` and both lock files, unless it's labeled `no-release`.
 
-once a new version lands on `main`, ci publishes it to crates.io and tags the
-release.
+once a new version lands on `main`, ci publishes it to crates.io, tags the
+release and moves the `stable` branch to it. a merge that raises no version
+publishes nothing.
 
 ## license
 
