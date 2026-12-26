@@ -35,8 +35,8 @@ jobs:
           python3 .github/scripts/version.py commits --base "$BASE_SHA" --head "$HEAD_SHA"
 
   # rustfmt, clippy, rustdoc, the contents of the crate, and the tests on the pinned nightly, on
-  # stable and on the oldest supported compiler: with SSSE3 and AVX2 on x86_64-linux, with NEON
-  # and SHA-3 on aarch64-darwin, and under AddressSanitizer on linux.
+  # stable and on the oldest supported compiler: with SSSE3 and AVX2 on x86_64-linux, with NEON on
+  # aarch64-linux, with NEON and SHA-3 on aarch64-darwin, and under AddressSanitizer on linux.
   nix:
     name: nix ${{ matrix.system }}
     runs-on: ${{ matrix.runner }}
@@ -47,6 +47,8 @@ jobs:
         include:
           - system: x86_64-linux
             runner: ubuntu-24.04
+          - system: aarch64-linux
+            runner: ubuntu-24.04-arm
           - system: aarch64-darwin
             runner: macos-15
     steps:
@@ -71,6 +73,8 @@ jobs:
         include:
           - system: x86_64-linux
             runner: ubuntu-24.04
+          - system: aarch64-linux
+            runner: ubuntu-24.04-arm
           - system: aarch64-darwin
             runner: macos-15
     steps:
