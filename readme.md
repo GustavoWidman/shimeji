@@ -1,54 +1,43 @@
 # shimeji
 
-An implementation of LSH-256 and LSH-512, the hash functions of the Korean
-standard KS X 3262, in Rust.
+[![crates.io](https://img.shields.io/crates/v/shimeji?logo=rust&color=orange)](https://crates.io/crates/shimeji)
+[![docs.rs](https://img.shields.io/docsrs/shimeji)](https://docs.rs/shimeji)
+[![license](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
-Gustavo Wagon Widman and João Victor Wandermurem, Computer Engineering,
-Instituto de Tecnologia e Liderança (Inteli), São Paulo, Brazil. Advised by
-Bryan Kano Ferreira.
+korea's standard hash functions, in pure rust.
 
-The paper is [fast_lsh_256_and_lsh_512_in_pure_rust_on_arm_and_x86.pdf](fast_lsh_256_and_lsh_512_in_pure_rust_on_arm_and_x86.pdf). Its typst sources are in `paper/`.
+lsh-256 and lsh-512 are what korean cryptography uses where everyone else
+reaches for sha-2. shimeji implements both of them, in all six digest sizes,
+with simd code for arm and x86. it has no dependencies, it's `no_std`, and it
+can hash several messages at once, which is where most of the speed is.
 
-## Overview
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GustavoWidman/shimeji/main/docs/speed-dark.svg">
+  <img src="docs/speed-light.svg" alt="bar chart of lsh-256-256 speed on one thread, in gigabytes per second. apple m6: shimeji hashing 4 messages at once 3.05, shimeji 1.87, the fastest other code 1.58. intel core i9-13900k held at 3 ghz: shimeji hashing 8 messages at once 2.19, shimeji 1.04, the fastest other code 1.16">
+</picture>
 
-LSH is a family of wide-pipe Merkle–Damgård hash functions. Korean
-cryptography uses it where other standards use SHA-2, in PBKDF2 and in the
-hash-based signature schemes K-XMSS, K-SPHINCS+ and K-LMS. Its optimized
-implementations include KISA's reference code in C, Crypto++ in C++,
-go-krypto in Go and mcrypto in Mojo. The Rust implementations, among them
-the allcrypt and lsh256 crates, are portable code without SIMD.
+those are 1 MiB messages, and every other implementation is there with its
+fastest code for that cpu. [how fast](#how-fast) has the rest, including where
+shimeji loses.
 
-shimeji implements both functions and all six digest lengths in Rust, with a
-compression function for each kind of CPU:
+## do you need this?
 
-- On little-endian aarch64, the steps run on the integer units while NEON
-  registers hold and expand the message schedule.
-- On x86-64, the state lives in SSSE3 or AVX2 registers, in lane orders that
-  keep word permutations off the critical path of each step. The crate reads
-  the CPU's features with `cpuid` on first use and picks AVX2, then SSSE3,
-  then the portable code.
-- Elsewhere, the portable code runs.
+you need it when korea is on the other end. lsh is a national standard (ks x
+3262), korea's cryptographic module validation program (kcmvp) approves it, and
+it stands in for sha-2 in korean designs: pbkdf2, and the hash-based signatures
+k-xmss, k-sphincs+ and k-lms. if nobody asked you for lsh by name, sha-2 or
+blake3 is the easier choice.
 
-`digest_batch` hashes several messages at once, one per vector lane: four
-LSH-256 or two LSH-512 messages in a NEON register on aarch64, and eight or
-four in an AVX2 register on x86-64. When the build enables the SHA-3
-extension, as Rust's aarch64 target for macOS does, the LSH-512 lanes rotate
-with `xar`, which also absorbs the XOR of the step constant. Without that
-extension an LSH-512 batch is no faster than one `digest` per message on an
-Apple M6, and slower than that on an Arm Neoverse N1. On x86-64 CPUs without
-AVX2, and on other targets, `digest_batch` hashes the messages one after
-another. `finalize_batch` finishes as many hashes from one hasher's
-state, so that a prefix the messages share is compressed once.
+this is not locality-sensitive hashing, which goes by the same three letters.
+if you want similar things to land in the same bucket, you're looking for a
+different crate.
 
-The paper describes the implementation and measures it against nine other
-implementations in C, C++, Go, Mojo and Rust on an Apple M6 and an Intel
-Core i9-13900K, against six of them on an Arm Neoverse N1, seven on an
-AmpereOne and all nine on an AMD EPYC 9124. It also measures K-SPHINCS+,
-SPHINCS+ with LSH in place of SHA-2, built from the SPHINCS+ reference code
-with LSH from KISA's C code, from KISA's SSSE3 and AVX2 code on x86-64, or
-from shimeji (`ksphincs/readme.md` gives the construction).
+rust already had lsh, but only as portable code without simd. shimeji exists to
+find out how fast it gets in pure rust, and how much of that speed comes from
+the language and how much from the technique. it's mostly the technique, and
+[the paper](#the-paper) has the numbers.
 
-## Using the crate
+## using it
 
 ```sh
 cargo add shimeji
@@ -57,154 +46,223 @@ cargo add shimeji
 ```rust
 use shimeji::{Lsh256_256, Lsh512_512, lsh256};
 
-// A whole message in one call.
+// a whole message in one call
 let digest: [u8; 32] = Lsh256_256::digest(b"abc");
 
-// A message that arrives in parts.
+// a message that arrives in parts
 let mut hasher = Lsh512_512::new();
 hasher.update(b"a");
 hasher.update(b"bc");
 let digest: [u8; 64] = hasher.finalize();
 
-// lsh256::LANES messages at once, one per vector lane: four on aarch64,
-// eight on x86-64.
-let messages: [&[u8]; lsh256::LANES] = core::array::from_fn(|_| b"abc".as_slice());
+// several messages at once: LANES is 4 on arm and 8 on x86-64
+let messages: [&[u8]; lsh256::LANES] = [b"abc"; lsh256::LANES];
 let digests: [[u8; 32]; lsh256::LANES] = Lsh256_256::digest_batch(messages);
 ```
 
-The digest length in bytes is a type parameter. `Lsh256<28>` and
-`Lsh256<32>` are LSH-256-224 and LSH-256-256, and `Lsh512<28>`, `<32>`,
-`<48>` and `<64>` are LSH-512-224, -256, -384 and -512. The aliases
-`Lsh256_224` to `Lsh512_512` name the six, and any other length fails to
-compile. The crate is `no_std`, has no dependencies and needs Rust 1.94 or
-later. [docs.rs/shimeji](https://docs.rs/shimeji) has its documentation.
+there are six types, from `Lsh256_224` to `Lsh512_512`. the first number is the
+function and the second is the digest size in bits, so `Lsh256_256` gives you 32
+bytes. they all give different digests, so if you're talking to someone else's
+system, find out which one it uses. if the choice is yours: one message at a
+time, lsh-256 is faster up to 64 bytes and lsh-512 from 256 bytes up, on every
+cpu in the paper.
 
-## Testing
+`finalize_batch` is for messages that start the same way, like everything
+hashed under one key. feed the shared part to a hasher once, then finish several
+messages from there. [docs.rs/shimeji](https://docs.rs/shimeji) covers the
+whole api. it needs rust 1.94 or later.
 
-- **Known-answer tests.** `tests/kat.rs` checks the 735 test vectors that
-  Crypto++ publishes for LSH-256-224, LSH-256-256, LSH-512-256, LSH-512-384
-  and LSH-512-512. Each message is hashed in one call, in one `update`, and
-  in eight sequences of `update` calls cut at seeded random offsets, about
-  half of them within two bytes of a block boundary. `KAT_SEED` sets the
-  seed.
-- **Differential test.** The `harness` crate links the other implementations
-  into one binary: KISA's C code in each of its variants, Kim et al.'s and
-  Choi and Seo's SIMD C code, Crypto++, digestpp, go-krypto, mcrypto, the
-  lsh256 crate and allcrypt. `harness/tests/kat.rs` checks each of them,
-  every lane of a batch included, against the Crypto++ test vectors.
-  `harness/tests/differential.rs` hashes every length from 0 to 3000 bytes,
-  plus lengths around 64 KiB and 1 MiB, at varying buffer offsets, with
-  every implementation and code path the CPU runs and all six digests, and
-  requires the digest of shimeji's portable code. LSH-512-224 has no
-  published test vector, so this comparison and fuzzing check it.
-- **K-SPHINCS+ tests.** `ksphincs/tests/` builds the same SPHINCS+
-  frameworks with SHA-2 and requires the official SPHINCS+-SHA2 known-answer
-  checksums, then requires every LSH provider (KISA's C, KISA's SIMD code
-  where the CPU runs it, shimeji one message per call, shimeji's batches) to
-  give the same keys and signatures, and every signature to verify and to
-  fail once a bit of it or of the message flips. The small-signature
-  known-answer tests run with
-  `cargo test -p ksphincs --release -- --include-ignored`.
-- **Batch tests.** `tests/batch.rs` requires every lane of `digest_batch` to
-  equal `digest`, for all six digests, at every equal length from 0 to 2048
-  bytes and in 2000 batches of random unequal lengths: with AVX2 on x86-64,
-  and with `xar` and with `shl` and `sri` on aarch64. It also requires
-  `finalize_batch` to equal finishing each message alone. The known-answer
-  tests also hash every vector through `digest_batch`.
-- **Fuzzing and AddressSanitizer.** `fuzz/` holds two libFuzzer targets that
-  compare every code path and every batch lane, for all six digests, with the
-  lsh256 crate and with shimeji's portable code. All suites also run with the
-  Rust, C and C++ code built under AddressSanitizer. `testing.md` gives the
-  commands.
+## trying it
 
-GitHub Actions runs on every push: rustfmt, clippy and rustdoc, the crate's
-tests on the pinned nightly, stable and Rust 1.94, the known-answer and
-differential tests of the harness and the K-SPHINCS+ tests, on x86-64 Linux
-and on aarch64 macOS, then AddressSanitizer and a minute of each fuzz target
-on Linux. A push with a new version in `Cargo.toml` publishes it to
-crates.io once these pass.
+clone the repository and you can run two small programs with nothing but rust
+installed. `lshsum` is `sha256sum` for lsh:
 
-## Benchmarks
+```console
+$ printf abc | cargo run --release --example lshsum
+5fbf365daea5446a7053c52b57404d77a07a5f48a1f7c1963a0898ba1b714741  -
+```
 
-`harness bench` times every implementation on every digest at message
-lengths from 16 bytes to 1 MiB. Each repetition is one loop of at least
-20 ms; the implementations alternate in ABBA order, and the thread's cycle
-and instruction counters are read around each loop. A batched entry is
-timed per message. Before it times a digest and length, the benchmark checks
-that every implementation computes the same digests of the messages it is
-about to time as shimeji's portable code. `harness summary`
-reduces a results file to medians with 95% bootstrap intervals, and
-`harness footprint` prints the state and stack each implementation uses.
-`harness/readme.md` describes each implementation's build and the method in
-detail.
+`speed` measures your own machine in about four seconds, in gigabytes per
+second. this is an apple m6:
 
-`results/` holds the runs the paper reports, each with a readme that gives
-the machine, its settings and the commands. `paper/analysis/analyze.py`
-turns them into the numbers and the figures the paper prints.
+```console
+$ cargo run --release --example speed
+GB/s           message      digest    digest_batch
+lsh-256-256       64 B        0.88            1.32
+lsh-256-256      1 KiB        1.66            2.66
+lsh-256-256      1 MiB        1.90            3.03
+lsh-512-512       64 B        0.78            0.88
+lsh-512-512      1 KiB        2.70            2.94
+lsh-512-512      1 MiB        3.47            3.88
+```
 
-## Building
+## how fast
 
-`nix develop` opens a shell with the pinned Rust nightly toolchain, clang,
-Go 1.26, the Mojo 1.0.0 compiler, the pinned Crypto++, digestpp and mcrypto
-sources, Python with matplotlib, and typst with the TeX Gyre fonts the paper
-is set in. The Mojo compiler is under the Modular Community License, which
-is not a free software license, so `flake.nix` allows that one package by
-name and fetches it from Modular's conda channel. The crate uses no
-nightly features, and `nix develop .#stable` opens the same shell with
-stable Rust.
+the paper measures shimeji against nine other implementations, in c, c++, go,
+mojo and rust, on five cpus. this is how many times as fast it is, averaged
+(geometric mean) over messages from 16 bytes to 1 MiB:
+
+| cpu | lsh-256 | lsh-512 | lsh-256 batch | lsh-512 batch |
+| --- | ---: | ---: | ---: | ---: |
+| apple m6 | 1.25x | 1.25x | 1.55x | 1.10x |
+| intel core i9-13900k | 1.06x | 1.02x | 2.15x | 1.41x |
+| arm neoverse n1 | 1.16x | 1.36x | 1.38x | 0.69x |
+| ampereone | 0.95x | 1.19x | 1.89x | 1.22x |
+| amd epyc 9124 | 1.01x | 1.05x | 1.76x | 1.23x |
+
+- the first two columns are one message, against the fastest other code on that
+  cpu at each length.
+- the last two are a batch, per message, against shimeji hashing them one at a
+  time.
+
+on the m6 and the neoverse it's well ahead, one message at a time. on x86 the
+best c is simd code too, so that's close to a tie, and the gain is in the
+batches.
+
+batches matter because of signatures. a hash-based signature calls the hash
+thousands of times, mostly on short inputs that don't depend on each other. this
+is one k-sphincs+ signature, sphincs+ with lsh inside, with everything but the
+hash calls kept the same:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GustavoWidman/shimeji/main/docs/signing-dark.svg">
+  <img src="docs/signing-light.svg" alt="bar chart of the time to make one k-sphincs+-128f signature, in milliseconds. apple m6: shimeji in batches 5.4, shimeji one by one 8.7, kisa's c 10.0. intel core i9-13900k held at 3 ghz: shimeji in batches 7.8, shimeji one by one 17.2, kisa's c 17.3">
+</picture>
+
+kisa is the korea internet & security agency, which distributes lsh's c code.
+
+## how it works
+
+lsh goes over each block in 26 or 28 steps. a step mixes eight independent pairs
+of words with additions, rotations and xors, then shuffles the words. what makes
+that fast depends on the cpu:
+
+- **on arm**, the steps run on the ordinary integer registers while neon
+  prepares the message words on the side. running the steps in neon too takes
+  fewer instructions but more time: plain neon has no rotate, and it has fewer
+  independent things to do at once.
+- **on x86-64**, everything lives in ssse3 or avx2 registers, and the next step
+  has to wait for the shuffle. in lsh-256, shimeji keeps the words in an order
+  where the shuffle happens inside a rotation that was needed anyway. kisa's and
+  kim et al.'s avx2 code moves words between the halves of a register in every
+  step instead, which is why it's slower than their own ssse3 code. lsh-512
+  can't avoid that move, but shimeji makes it only every other step.
+- **in a batch**, each message gets its own lane of the register, so no word
+  ever has to change lanes. that's 4 lsh-256 or 2 lsh-512 messages with neon,
+  and 8 or 4 with avx2.
+- **everywhere else**, plain portable rust.
+
+on x86-64 the crate asks the cpu what it supports the first time it hashes
+something. there's nothing to configure.
+
+## is it correct?
+
+- the 735 test vectors that crypto++ publishes for lsh all pass: in one call, in
+  pieces cut at random places, and in every lane of a batch.
+- every length from 0 to 3000 bytes gives the same digest as the nine other
+  implementations, for every digest size each of them has.
+- two fuzzers compare it with an independent rust implementation. they ran 8
+  million inputs without a mismatch, and every push runs them for another
+  minute.
+- the tests also run under addresssanitizer, because the simd code uses
+  `unsafe`.
+
+lsh-512-224 has no published test vectors that i know of, so that one is only
+checked against the other implementations. [testing.md](testing.md) has every
+command.
+
+## sharp edges
+
+- **it isn't certified or audited.** kcmvp approves the algorithm, not this
+  crate. if you need a validated module, this isn't one.
+- **it doesn't implement the `digest` traits.** it won't plug into the `hmac` or
+  `pbkdf2` crates by itself.
+- **batches like messages of the same length.** when the lengths differ, the
+  longer messages finish one at a time. the digests are right either way.
+- **on arm linux, lsh-512 batches need a flag.** they're fast because of the
+  `xar` instruction, which rust enables by default on macs but not on linux. if
+  your cpu has it, build with `RUSTFLAGS="-C target-feature=+sha3"`. if it
+  doesn't, call `digest` in a loop: on a neoverse n1, which has no `xar`, the
+  batch runs at 0.69 times that speed.
+- **it isn't the fastest everywhere.** on an ampereone, mcrypto hashes lsh-256
+  faster from 256 bytes up. on intel's efficiency cores, lsh-512 runs at 0.76
+  times the speed of the fastest other code, since shimeji uses avx2 there too.
+- **it doesn't wipe memory.** if you hash secrets, traces of them can stay on
+  the stack.
+
+## the paper
+
+[fast lsh-256 and lsh-512 in pure rust on arm and x86](fast_lsh_256_and_lsh_512_in_pure_rust_on_arm_and_x86.pdf),
+by gustavo widman and joão victor wandermurem, advised by bryan kano ferreira,
+at inteli in são paulo. it explains everything above in detail, measures it and
+says where it doesn't help. the raw runs are in `results/`, and github's "cite
+this repository" button has the citation.
+
+## file structure
+
+```text
+.
+├── src/            # the crate, and the only thing on crates.io
+├── examples/       # lshsum and speed
+├── tests/          # the published vectors, and batches against single messages
+├── fuzz/           # the fuzzers and their seeds
+├── harness/        # the nine other implementations, the test that compares
+│                   # them all, and the benchmark
+├── ksphincs/       # k-sphincs+ on the sphincs+ reference code
+├── refs/           # other people's code and test vectors, pinned
+├── results/        # every benchmark run the paper reports
+├── paper/          # the paper's typst sources and its analysis scripts
+├── docs/           # the charts above, and the script that draws them
+└── nix/            # the crate's checks, and a mojo compiler
+```
+
+`harness/`, `ksphincs/`, `refs/` and each folder of `results/` have a readme of
+their own.
+
+## hacking on it
+
+the crate itself needs rust and nothing else:
 
 ```sh
-# known-answer tests, documentation examples and the differential test
+# the vectors, the batches and the examples in the docs. a few seconds
+cargo test
+```
+
+comparing it with everyone else takes clang, go, a mojo compiler and pinned
+copies of their code, so that part comes from nix:
+
+```sh
+nix develop
+
+# all of the above, plus every other implementation and k-sphincs+
 cargo test --workspace --release
 
-# the library's checks: format, lints, documentation, packaging and tests
+# what ci runs on the crate: format, lints, docs, packaging, and the tests on
+# nightly, stable and rust 1.94
 nix flake check
 
 # a benchmark run, and its summary
 cargo run -p harness --release -- bench --out results/run.tsv
 cargo run -p harness --release -- summary results/run.tsv
 
-# the numbers, the figures and the paper
+# the paper's numbers and figures, the paper, and the charts above
 python3 paper/analysis/analyze.py
 paper/build.sh
-
-# download the reference code and test vectors again, then check them
-# against refs/SHA256SUMS
-refs/fetch.sh
+python3 docs/charts.py
 ```
 
-## Repository layout
+mojo's compiler isn't free software, and `flake.nix` allows that one package by
+name. only the comparison needs it.
 
-```text
-src/        the crate: the LSH construction, the parameters of LSH-256 and
-            LSH-512, and the NEON and x86-64 code
-tests/      known-answer tests and batch tests
-fuzz/       libFuzzer targets and their seeds
-testing.md  how to run the tests, AddressSanitizer and the fuzz targets
-harness/    the other implementations, built side by side, the differential
-            test and the benchmark
-ksphincs/   K-SPHINCS+ on the SPHINCS+ reference code, with LSH from KISA or
-            from shimeji
-refs/       KISA's LSH code, Kim et al.'s SIMD code, the SPHINCS+ reference
-            code and the Crypto++ test vectors, pinned, with checksums
-results/    the benchmark and fuzzing runs the paper reports
-paper/      typst sources, bibliography, analysis scripts and figures
-fast_lsh_256_and_lsh_512_in_pure_rust_on_arm_and_x86.pdf
-            the compiled paper, named after its title by paper/build.sh
-flake.nix   the nix development shells, the crate's package and its checks
-nix/        the crate's package and checks, and the Mojo compiler, packaged
-            from Modular's conda channel
-.github/    the checks on every push and the releases to crates.io
-```
+when a new version in `Cargo.toml` lands on `main` and the checks pass, ci
+publishes it to crates.io and tags the release.
 
-## License
+## license
 
-shimeji is distributed under the MIT license, in `LICENSE`. The files in
-`refs/` keep their own terms. KISA's code is copyright 2016 NSR under the
-MIT license, Kim et al.'s code is copyright 2019 JuYoungjin under the MIT
-license, Crypto++ places its test vectors in the public domain, and the
-SPHINCS+ reference code is in the public domain and offered under CC0-1.0,
-0BSD or MIT-0. mcrypto, which `flake.nix` fetches, is under the MIT license.
-Choi and Seo's code has no license, so the harness downloads it at a pinned
-commit for each build instead of keeping it here. `refs/readme.md` gives the
-sources.
+shimeji is MIT. the code in `refs/` belongs to other people and keeps its own
+terms, all of them permissive or public domain.
+[refs/readme.md](refs/readme.md) lists each one with its source.
+
+---
+
+if you end up using this for something real, tell me. i'd like to know what.
