@@ -254,8 +254,14 @@ python3 docs/charts.py
 mojo's compiler isn't free software, and `flake.nix` allows that one package by
 name. only the comparison needs it.
 
-when a new version in `Cargo.toml` lands on `main` and the checks pass, ci
-publishes it to crates.io and tags the release.
+`main` only changes through pull requests. each one runs the tests above on
+x86-64 linux, arm linux and an apple silicon mac, and fuzzes every target for a
+minute. commits are conventional commits with a scope, like
+`fix(neon): keep the last lane`. a pull request also raises the version in
+`Cargo.toml` and both lock files, unless it's labeled `no-release`.
+
+once a new version lands on `main`, ci publishes it to crates.io and tags the
+release.
 
 ## license
 
