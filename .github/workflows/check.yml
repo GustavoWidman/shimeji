@@ -92,19 +92,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: nixbuild/nix-quick-install-action@v34
-        if: hashFiles('fuzz/Cargo.toml') != ''
         with:
           nix_conf: |
             max-jobs = auto
       - uses: Swatinem/rust-cache@v2
-        if: hashFiles('fuzz/Cargo.toml') != ''
         with:
           workspaces: fuzz -> target
           shared-key: fuzz
           # The nightly compiler comes from the flake's fenix.
           key: ${{ hashFiles('flake.lock') }}
       - name: Fuzz every target for 60 seconds
-        if: hashFiles('fuzz/Cargo.toml') != ''
         run: |
           nix shell --inputs-from . .#rust-nightly nixpkgs#cargo-fuzz \
             --command .github/scripts/fuzz-smoke 60
