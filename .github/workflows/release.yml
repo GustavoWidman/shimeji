@@ -1,23 +1,27 @@
 name: release
 
-# Every push to main is checked. One whose Cargo.toml holds a version with no release yet is
-# then published to crates.io, tagged and released at that commit.
+# A push to main that brings a version with no release yet is checked, published to crates.io,
+# tagged and released at that commit. A push that releases nothing, such as a pull request
+# labeled no-release, runs nothing else: its checks passed on the pull request.
+#
+# crates.io trusts the workflow file of this name, so a rename has to be made there as well.
 on:
   push:
     branches: [main]
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  check:
-    uses: ./.github/workflows/check.yml
-
   # A failed API request fails the run rather than passing for a missing release, and a
   # draft counts as a release, as in release-tag.sh.
   version:
     name: Find a version to release
-    # Forks and private copies check their pushes and release nothing.
+    # Forks and private copies release nothing.
     if: github.repository == 'GustavoWidman/shimeji'
     runs-on: ubuntu-24.04
     outputs:
@@ -38,13 +42,37 @@ jobs:
             printf 'release=true\n' >> "$GITHUB_OUTPUT"
           fi
 
-  release:
-    needs: [check, version]
+  checked:
+    name: Find a passing check of these files
+    needs: version
     if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-24.04
-    concurrency:
-      group: release-main
-      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run: ${{ steps.find.outputs.run }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if run=$(.github/scripts/checked-tree "$GITHUB_SHA"); then
+            echo "Reusing $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run"
+            printf 'run=%s\n' "$run" >> "$GITHUB_OUTPUT"
+          fi
+
+  # The tests run again only when no pull request passed them with these exact files.
+  check:
+    needs: checked
+    uses: ./.github/workflows/check.yml
+    with:
+      tests: ${{ needs.checked.outputs.run == '' }}
+
+  release:
+    needs: check
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
       # crates.io trusts this workflow and trades its OIDC token for a short-lived one
